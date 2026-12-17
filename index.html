@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ASC GameHub</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;color:#fff;background:radial-gradient(circle at 20% 15%,#4b3a8f 0,#2a2160 45%,#171238 100%)}
+h1{margin:0 0 6px;font-size:clamp(28px,6vw,52px);text-align:center;letter-spacing:1px}
+h1 span{color:#ffd166}
+p.sub{margin:0 0 30px;font-size:clamp(15px,2.6vw,20px);opacity:.85;text-align:center}
+.grid{display:flex;flex-wrap:wrap;gap:22px;justify-content:center;width:100%;max-width:1000px}
+a.game{flex:1 1 260px;max-width:310px;text-decoration:none;color:#fff;border-radius:22px;padding:26px 20px 22px;text-align:center;box-shadow:0 10px 0 rgba(0,0,0,.28),0 16px 30px rgba(0,0,0,.3);transition:transform .12s,box-shadow .12s;display:block}
+a.game:hover,a.game:focus-visible{transform:translateY(-4px);outline:none}
+a.game:active{transform:translateY(5px);box-shadow:0 5px 0 rgba(0,0,0,.28),0 8px 16px rgba(0,0,0,.3)}
+.ic{font-size:64px;line-height:1}
+.nm{margin-top:10px;font-size:26px;font-weight:800}
+.ds{margin-top:6px;font-size:15px;opacity:.9}
+.go{display:inline-block;margin-top:16px;padding:10px 26px;border-radius:999px;background:#fff;font-weight:800;font-size:18px}
+.b1{background:linear-gradient(160deg,#6a4c93,#352a63)}.b1 .go{color:#4b3a8f}
+.b2{background:linear-gradient(160deg,#2a6f97,#17405f)}.b2 .go{color:#1f5b82}
+.b3{background:linear-gradient(160deg,#a9692f,#5c3317)}.b3 .go{color:#7b4520}
+footer{margin-top:34px;font-size:13px;opacity:.6;text-align:center}
+</style>
+</head>
+<body>
+<h1>Welcome to <span>ASC GameHub</span></h1>
+<p class="sub">Pick a game and play!</p>
+<div class="grid">
+ <a class="game b1" href="Locked_Haunted_House_Firebase.html"><div class="ic">👻</div><div class="nm">Haunted House</div><div class="ds">Find the keys and escape the locked house!</div><span class="go">Play</span></a>
+ <a class="game b2" href="Mystery5_Moonlit_3D_Online.html"><div class="ic">🌙</div><div class="nm">Mystery 5</div><div class="ds">Solve the mystery under the moonlight!</div><span class="go">Play</span></a>
+ <a class="game b3" href="CoffeeShop.html"><div class="ic">☕</div><div class="nm">Coffee Shop</div><div class="ds">Collect ingredients and brew 4 coffees first!</div><span class="go">Play</span></a>
+</div>
+<footer>ASC GameHub</footer>
+</body>
+</html>
