@@ -25846,7 +25846,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
       const a = [];
       q.docs.forEach((x) => {
         const d = x.data();
-        if (d && Number.isInteger(d.i) && d.i >= 0 && d.i < 5) a[d.i] = { i: d.i, removed: !!d.removed, cpu: !!d.cpu, owner: String(d.owner || ""), name: clean(d.name), ci: Math.max(0, Math.min(7, d.ci | 0)), host: !!d.host };
+        if (d && Number.isInteger(d.i) && d.i >= 0 && d.i < 5) a[d.i] = { i: d.i, removed: !!d.removed, cpu: !!d.cpu, owner: String(d.owner || ""), name: clean(d.name), ci: Math.max(0, Math.min(7, d.ci | 0)), host: !!d.host, ready: !!d.ready };
       });
       NET.seats = a;
       maybeBegin();
@@ -25867,6 +25867,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
   }
   async function hostStart() {
     const ss = NET.seats.filter((s) => s && !s.removed);
+    if (ss.some((s) => !s.cpu && s.owner && !s.host && !s.ready)) {
+      setNetErr("Some players have not tapped Ready yet.");
+      return;
+    }
     if (ss.length < 2 || ss.some((s) => !s.cpu && !s.owner)) {
       setNetErr("Every seat needs a player or a computer first.");
       return;
@@ -25884,10 +25888,16 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
       netErr(e);
     }
   }
+  function seedFor(g) {
+    let x = 0;
+    const t = String(NET.rid) + g;
+    for (let i = 0; i < t.length; i++) x = Math.imul(x, 31) + t.charCodeAt(i) >>> 0;
+    return (x * 2654435761 >>> 0) % 2147483647 || 12345;
+  }
   async function hostRestart() {
     try {
       const g = (NET.room && NET.room.gen || NET.gen) + 1;
-      await RDOC().update({ gen: g, seed: Math.random() * 2147483647 >>> 0, state: "playing" });
+      await RDOC().update({ gen: g, seed: seedFor(g), state: "playing" });
       prune(g);
     } catch (e) {
       netErr(e);
@@ -25947,20 +25957,24 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
     const b = $("#box");
     b.innerHTML = html + '<div class="row"></div>';
     const row = b.querySelector(".row");
-    if (NET.isHost) {
-      const e = document.createElement("button");
-      e.className = "btn go";
-      e.textContent = "Play again";
-      e.onclick = () => {
-        e.disabled = true;
-        hostRestart();
-      };
-      row.appendChild(e);
-    } else {
-      const w = document.createElement("p");
-      w.textContent = "\u23F3 Waiting for the host to start a new game\u2026";
-      row.appendChild(w);
-    }
+    const e = document.createElement("button");
+    e.className = "btn go";
+    e.textContent = "\u{1F501} Play again";
+    e.onclick = () => {
+      e.disabled = true;
+      e.textContent = "Starting\u2026";
+      hostRestart();
+    };
+    row.appendChild(e);
+    const l = document.createElement("button");
+    l.className = "btn";
+    l.textContent = "\u{1F6AA} Leave room";
+    l.onclick = () => leaveRoom();
+    row.appendChild(l);
+    const w = document.createElement("p");
+    w.style.cssText = "font-size:12px;opacity:.8;width:100%";
+    w.textContent = "Anyone can start the next game. Everyone in the room joins it automatically.";
+    row.appendChild(w);
     $("#modal").classList.add("show");
   }
   async function sit(i, force) {
@@ -25984,14 +25998,16 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
       }
       const playing = NET.room && NET.room.state === "playing";
       const nm = lett(($("#myName") || {}).value) || clean(d.name) || "Player " + (i + 1);
-      await ref.update(playing ? { owner: NET.me } : { owner: NET.me, name: nm });
+      await ref.update(playing ? { owner: NET.me } : { owner: NET.me, name: nm, ready: false });
       if (playing && d.host) await RDOC().update({ host: NET.me });
     } catch (e) {
       netErr(e);
     }
   }
   function leaveRoom(text) {
-    const wasGame = NET.startedGen >= 0, host = NET.isHost && !text, db = NET.db, code = NET.code;
+    const wasGame = NET.startedGen >= 0, db = NET.db, code = NET.code, me = NET.me, wasHost = NET.isHost && !text;
+    const others = (NET.seats || []).filter((x) => x && !x.removed && !x.cpu && x.owner && x.owner !== me);
+    const mine = (NET.seats || []).find((x) => x && x.owner === me);
     unlisten();
     try {
       sessionStorage.removeItem("lhh_room");
@@ -26009,8 +26025,17 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
         renderHome();
       }
     };
-    if (host && db && code) db.doc("rooms/" + code).update({ state: "closed" }).then(done, done);
-    else done();
+    if (!db || !code || text) {
+      done();
+      return;
+    }
+    const jobs = [];
+    if (wasHost && !others.length) jobs.push(db.doc("rooms/" + code).update({ state: "closed" }));
+    else {
+      if (mine) jobs.push(db.doc("rooms/" + code + "/seats/s" + mine.i).update({ owner: "" }));
+      if (wasHost && others.length) jobs.push(db.doc("rooms/" + code).update({ host: others[0].owner }));
+    }
+    Promise.all(jobs).then(done, done);
   }
   function renderHome() {
     const local = MODE === "local", create = !local && NET.ui === "create", showCfg = local || create;
@@ -26107,7 +26132,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
     if (!L || MODE !== "net" || NET.ui !== "lobby") return;
     L.innerHTML = "";
     const playing = !!(NET.room && NET.room.state === "playing"), mine = mySeatIdx();
-    let ready = true, count = 0;
+    let ready = true, count = 0, waitN = 0;
     NET.seats.forEach((s) => {
       if (!s || s.removed) return;
       count++;
@@ -26118,6 +26143,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
       } else if (s.owner) {
         const me = s.owner === NET.me;
         row.append((me ? "\u2B50 " : "\u{1F9D1} ") + (s.name || "Player") + (me ? " (you)" : ""));
+        if (s.host) row.append(h("b", { class: "note" }, " \u{1F451} Host"));
+        else if (!playing) {
+          if (s.ready) row.append(h("b", { style: "color:#7ee08a" }, " \u2705 Ready"));
+          else {
+            waitN++;
+            row.append(h("b", { style: "color:#f0b95a" }, " \u23F3 Not ready"));
+          }
+        }
         if (me && !playing) {
           const sw = h("div", { class: "sw" });
           PAL.forEach((pp, ci) => {
@@ -26129,7 +26162,22 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
             sw.appendChild(d);
           });
           row.append(sw);
-          if (!s.host) row.append(h("button", { class: "btn", onclick: () => SDOC(s.i).update({ owner: "", name: "" }).catch(netErr) }, "Stand up"));
+          if (!s.host) {
+            row.append(s.ready ? h("button", { class: "btn", onclick: () => SDOC(s.i).update({ ready: false }).catch(netErr) }, "\u21A9 Not ready") : h("button", { class: "btn go", onmousedown: (e) => e.preventDefault(), onclick: () => {
+              const v = lett(($("#myName") || {}).value);
+              if (!v) {
+                setNetErr("Type your name first, then tap Ready.");
+                return;
+              }
+              setNetErr("");
+              try {
+                localStorage.setItem("lhh_name", v);
+              } catch (e) {
+              }
+              SDOC(s.i).update({ name: v, ready: true }).catch(netErr);
+            } }, "\u2705 I am ready"));
+            row.append(h("button", { class: "btn", onclick: () => SDOC(s.i).update({ owner: "", name: "", ready: false }).catch(netErr) }, "Stand up"));
+          }
         }
         if (playing && !me && mine < 0) row.append(h("button", { class: "btn go", onclick: () => sit(s.i, true) }, "Take this seat"));
       } else {
@@ -26144,10 +26192,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
       L.appendChild(row);
     });
     const note = $("#lobbyNote"), sb = $("#startBtn");
-    if (note) note.textContent = playing ? mine < 0 ? "A game is already running. Take your seat to jump back in." : "Joining the game\u2026" : NET.isHost ? "Waiting for friends. You can start when every seat is filled." : "Pick an open seat. The host will start the game.";
+    if (note) note.textContent = playing ? mine < 0 ? "A game is already running. Take your seat to jump back in." : "Joining the game\u2026" : NET.isHost ? !ready ? "Waiting for friends to sit down. Every seat needs a player or a computer." : waitN ? "Waiting for " + waitN + " player" + (waitN > 1 ? "s" : "") + " to tap \u2705 Ready\u2026" : "Everyone is ready. Start when you like!" : mine < 0 ? "Pick an open seat. The host will start the game." : "Type your name, then tap \u2705 I am ready so the host knows.";
     if (sb) {
       sb.style.display = NET.isHost && !playing ? "" : "none";
-      sb.disabled = !(ready && count >= 2);
+      sb.disabled = !(ready && count >= 2 && waitN === 0);
     }
   }
   var lostCount = 0;
@@ -26163,7 +26211,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
         "div",
         { id: "netLost", style: "position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:60;background:#8a1f1f;color:#fff;padding:8px 12px;border-radius:12px;display:flex;gap:10px;align-items:center;font:600 14px system-ui,sans-serif;box-shadow:0 4px 18px #000a;max-width:94vw" },
         h("span", { id: "netLostTxt" }),
-        h("button", { class: "btn go", id: "netLostBtn", onclick: () => rejoin() }, "\u{1F504} Rejoin")
+        h("button", { class: "btn go", id: "netLostBtn", onclick: () => rejoin() }, "\u{1F504} Rejoin"),
+        h("button", { class: "btn", id: "netLostLeave", onclick: () => leaveRoom() }, "\u{1F6AA} Leave")
       );
       document.body.append(b);
     }
@@ -26272,6 +26321,52 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
       tb.style.display = NET.on && NET.code ? "block" : "none";
     }, 1e3);
   })();
+  (function() {
+    const st = document.createElement("style");
+    st.textContent = "html,body{touch-action:manipulation!important;-webkit-text-size-adjust:100%}canvas{touch-action:none}";
+    document.head.append(st);
+    ["gesturestart", "gesturechange", "gestureend"].forEach((n) => document.addEventListener(n, (e) => e.preventDefault(), { passive: false }));
+    document.addEventListener("dblclick", (e) => {
+      if (!e.target.closest("input,textarea")) e.preventDefault();
+    }, { passive: false });
+    const VP = "width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover";
+    function fixZoom() {
+      const m = document.querySelector("meta[name=viewport]");
+      if (!m) return;
+      m.setAttribute("content", "width=device-width,initial-scale=1,maximum-scale=1.01,user-scalable=yes");
+      setTimeout(() => {
+        m.setAttribute("content", VP);
+        try {
+          window.scrollTo(0, 0);
+        } catch (e) {
+        }
+      }, 120);
+    }
+    function fixView() {
+      fixZoom();
+      try {
+        controls.maxDistance = Math.max(45, controls.maxDistance);
+        setView(G.view || "board");
+      } catch (e) {
+      }
+    }
+    const fb = h("button", { id: "fixViewBtn", class: "btn", style: "position:fixed;right:8px;bottom:8px;z-index:55;padding:6px 10px;font:600 13px system-ui,sans-serif;border-radius:10px;opacity:.85;display:none", onclick: fixView }, "\u{1F3AF} Fix view");
+    document.body.append(fb);
+    setInterval(() => {
+      const vv = window.visualViewport, zoomed = vv && Math.abs(vv.scale - 1) > 0.02;
+      fb.style.display = G.phase !== "setup" && G.view !== "box" ? "block" : "none";
+      if (zoomed) fb.style.outline = "2px solid #ffcc33";
+      else fb.style.outline = "none";
+      if (zoomed && !window.__zoomFixed) {
+        window.__zoomFixed = 1;
+        fixZoom();
+        setTimeout(() => {
+          window.__zoomFixed = 0;
+        }, 1500);
+      }
+    }, 800);
+  })();
+  window.__showGO = showGameOver;
   function fbAdapter(base) {
     base = String(base).replace(/\/+$/, "");
     const key = (p) => p.replace(/\//g, "~");

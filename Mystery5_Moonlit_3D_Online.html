@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Mystery 5 - Moonlit 3D board game</title>
 <meta name="claude:search" content="Mystery 5 is a 3 to 5 player digital board and card game. Players roll a dice, travel along a map of 30 numbered nodes, face guardians in five elemental areas (Fire, Water, Electric, Darkness, Light), identify crystals, draw Mission, Advantage, Trap, Item and Crystal cards, then return to Central Town to save the world. Dark twilight storybook look, played by passing one device around, like a fantasy race board game.">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
@@ -105,7 +105,7 @@ body:not(.net) #roomBtn{display:none}
   <div class="setupbtns"><button class="btn ghost" id="lbBack">← Back</button></div>
 </section>
 <div id="rcBanner" hidden><span>📡 Connection lost</span><button id="rcGo" type="button">🔄 Reconnect</button></div>
-<style>#rcBanner{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:99999;background:#7a1f1f;color:#fff;padding:8px 8px 8px 14px;border-radius:999px;font-weight:800;display:flex;gap:10px;align-items:center;box-shadow:0 6px 18px rgba(0,0,0,.45)}#rcBanner[hidden]{display:none}#rcGo{border:0;border-radius:999px;padding:8px 14px;font-weight:900;background:#ffd24a;color:#3a2600;font-family:inherit;cursor:pointer}#rcGo:disabled{opacity:.6}</style>
+<style>html,body,button,.btn,.chip,.ib{touch-action:manipulation}#lbRoom .bt.st.rd{background:#3a3f78;color:#ffd24a;white-space:nowrap}#lbRoom .bt.st.rd.ok{background:#1f6a3a;color:#fff}#lbRoom .bt.kick{min-width:0;padding-left:12px;padding-right:12px}#lbStart:disabled{opacity:.5;cursor:not-allowed}#rcBanner{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:99999;background:#7a1f1f;color:#fff;padding:8px 8px 8px 14px;border-radius:999px;font-weight:800;display:flex;gap:10px;align-items:center;box-shadow:0 6px 18px rgba(0,0,0,.45)}#rcBanner[hidden]{display:none}#rcGo{border:0;border-radius:999px;padding:8px 14px;font-weight:900;background:#ffd24a;color:#3a2600;font-family:inherit;cursor:pointer}#rcGo:disabled{opacity:.6}</style>
 
 <!-- APP -->
 <style>
@@ -5124,7 +5124,7 @@ function win(p){
  const rank=G.players.map((q,i)=>({q,i,sc:crystalCount(q)*10+q.missions.filter(m=>m.done).length*3+(q===p?1000:0)})).sort((x,y)=>y.sc-x.sc);
  const medal=['🥇','🥈','🥉','4️⃣','5️⃣'];
  const rows=rank.map((r,k)=>{const q=r.q,cn=EKEYS.filter(x=>q.crystals[x]).map(x=>`<span style="color:${ELEM[x].color}">${ELEM[x].emoji} ${ELEM[x].name}</span>`).join(' · ')||'<span style="opacity:.6">No crystals</span>';return `<div class="wrow ${q===p?'me':''}"><span class="wm">${medal[k]}</span><span class="pdot" style="background:${q.color.hex};border-color:${q.color.stroke}"></span><b>${esc(q.name)}</b><span class="ws">⭐ ${q.missions.filter(m=>m.done).length}/${q.missions.length} missions</span><div class="wc">💎 ${crystalCount(q)}/5: ${cn}</div></div>`}).join('');
- $('#winInner').innerHTML=`<div class="wtop"><div class="bigemoji" style="font-size:44px">🏆</div><h1>${esc(p.name)} saved the world!</h1></div><div class="wbot"><div class="wtable">${rows}</div><div class="wbtns"><button class="btn primary" id="againBtn">▶ Play again</button><button class="btn sec" id="viewBtn">👀 View board</button><button class="btn ghost" id="winHomeBtn">Players</button></div></div>`;
+ $('#winInner').innerHTML=`<div class="wtop"><div class="bigemoji" style="font-size:44px">🏆</div><h1>${esc(p.name)} saved the world!</h1></div><div class="wbot"><div class="wtable">${rows}</div><div class="wbtns"><button class="btn primary" id="againBtn">▶ Play again</button><button class="btn sec" id="viewBtn">👀 View board</button><button class="btn ghost" id="winHomeBtn">${NET.role==='guest'?'🚪 Leave room':NET.role==='host'?'🏠 Back to lobby':'Players'}</button></div></div>`;
  w.classList.add('open');
  for(let i=0;i<30;i++){const s=document.createElement('span');s.className='conf';s.textContent=['⭐','💎','✨','🎉','🔥','💧','⚡','🌙'][rnd(8)];s.style.left=rnd(100)+'%';s.style.animationDuration=(2.5+Math.random()*3)+'s';s.style.animationDelay=Math.random()*1.5+'s';w.appendChild(s);}
  const clear=()=>{$$('.conf',w).forEach(x=>x.remove());w.classList.remove('open');$('#winBack').style.display='none'};
@@ -5182,7 +5182,7 @@ function showSetup(){GEN++;M5_3D.endParty&&M5_3D.endParty();G=null;$('#app').hid
  if(NET.role==='guest'){NET.leave();document.body.classList.remove('botturn');}
  $('#setup').style.display='flex';renderSetup();}
 function startGame(){
- if(NET.role==='guest'){toast('Waiting for the host to start a new game',1);return;}
+ if(NET.role==='guest'){toast('Asked the host to play again. Waiting for the host…',1);NET.conn&&NET.conn.open&&NET.conn.send({t:'again'});return;}
  if(NET.role==='host')NET.prep();
  GEN++;$('#winBack').style.display='none';M5_3D.endParty&&M5_3D.endParty();
  const players=Array.from({length:setup.n},(_,i)=>({
@@ -5370,7 +5370,7 @@ Object.assign(NET,{
  },
  toLobby(){
   NET.phase='lobby';NET.snap={};NET.pending=false;
-  NET.seats.forEach((s,i)=>{if(i>0&&s.kind==='guest'&&!s.conn){s.kind='open';s.cid=null;s.name='';}});
+  NET.seats.forEach((s,i)=>{s.ready=false;if(i>0&&s.kind==='guest'&&!s.conn){s.kind='open';s.cid=null;s.name='';s.named=false;}});
   document.body.classList.remove('botturn','net');$('#overlay').classList.remove('spect','spectx');
   $('#app').hidden=true;$('#setup').style.display='none';$('#lobby').style.display='flex';
   NET.lobby=lobbyData();bcast(NET.lobby);renderLobbyRoom();
@@ -5391,7 +5391,7 @@ Object.assign(NET,{
 function lobbyData(){
  const n=setup.n;
  return{k:'lobby',code:NET.code,n,seats:Array.from({length:n},(_,i)=>{const s=NET.seats[i];
-  return{kind:s.kind,name:i===0?clean(setup.names[0],'Player 1'):s.kind==='guest'?(s.name||'Player '+(i+1)):s.kind==='bot'?'Computer '+(i+1):'',color:setup.colors[i],on:i===0||!!s.conn};})};
+  return{ready:i>0&&s.kind==='guest'&&!!s.ready,named:i>0&&s.kind==='guest'&&!!s.named,kind:s.kind,name:i===0?clean(setup.names[0],'Player 1'):s.kind==='guest'?(s.name||'Player '+(i+1)):s.kind==='bot'?'Computer '+(i+1):'',color:setup.colors[i],on:i===0||!!s.conn};})};
 }
 function lobbyChanged(){NET.lobby=lobbyData();bcast(NET.lobby);renderLobbyRoom();}
 function cycleColor(i){let c=setup.colors[i];const used=new Set(setup.colors.slice(0,setup.n));do{c=(c+1)%5;}while(used.has(c)&&c!==setup.colors[i]);setup.colors[i]=c;}
@@ -5579,7 +5579,10 @@ function hostData(c,m){
  switch(m.t){
   case'ping':send(c,{k:'pong'});break;
   case'bye':connClosed(c);break;
-  case'name':if(NET.phase==='lobby'){NET.seats[i].name=clean(m.v,'Player '+(i+1));lobbyChanged();}break;
+  case'name':if(NET.phase==='lobby'){const nn=clean(m.v,'');NET.seats[i].name=nn||('Player '+(i+1));NET.seats[i].named=!!nn;if(!nn)NET.seats[i].ready=false;lobbyChanged();}break;
+  case'ready':if(NET.phase==='lobby'){const sx=NET.seats[i];sx.ready=!!m.v&&!!sx.named;lobbyChanged();
+   const gs=NET.seats.filter((z,j)=>j>0&&j<setup.n&&z.kind==='guest'&&z.conn);if(sx.ready&&gs.length&&gs.every(z=>z.ready)){try{sfxGood()}catch(e){}toast('Everyone is ready! The host can start.',1);}}break;
+  case'again':toast((NET.seats[i].name||'A player')+' wants to play again.');break;
   case'cyc':if(NET.phase==='lobby'){cycleColor(i);lobbyChanged();}break;
   case'm':{if(!turnSeat(i))return;const sm=NET.snap.modal;if(!sm||sm.mid!==m.mid)return;const b=$('#modal [data-i="'+(m.i|0)+'"]');if(b&&!b.disabled&&$('#overlay').classList.contains('open'))remote(()=>b.click());break;}
   case'a':{if(!turnSeat(i))return;const sa=NET.snap.actions;if(!sa||sa.aid!==m.aid)return;const b=$('#actions').children[m.i|0];if(b&&!b.disabled)remote(()=>b.click());break;}
@@ -5597,9 +5600,9 @@ function onHello(c,m){
   if(NET.phase==='game'){send(c,{k:'reject',why:'started'});return;}
   i=NET.seats.findIndex((s,j)=>j>0&&j<setup.n&&s.kind==='open');
   if(i<0){send(c,{k:'reject',why:'full'});return;}
-  NET.seats[i]={kind:'guest',cid,name:name||('Player '+(i+1))};
+  NET.seats[i]={kind:'guest',cid,name:name||('Player '+(i+1)),named:!!name,ready:false};
  }
- const s=NET.seats[i];s.conn=c;s.seen=Date.now();if(name)s.name=name;
+ const s=NET.seats[i];s.conn=c;s.seen=Date.now();if(name){s.name=name;s.named=true;}if(NET.phase==='lobby')s.ready=false;
  send(c,{k:'welcome',seat:i,code:NET.code});
  if(NET.phase==='lobby'){lobbyChanged();}
  else{
@@ -5617,7 +5620,7 @@ function syncTo(c){
 function connClosed(c){
  const i=NET.seats.findIndex((s,j)=>j>0&&s.conn===c);if(i<0)return;
  const s=NET.seats[i];s.conn=null;try{c.close()}catch(e){}
- if(NET.phase==='lobby'){s.kind='open';s.cid=null;s.name='';lobbyChanged();}
+ if(NET.phase==='lobby'){s.kind='open';s.cid=null;s.name='';s.named=false;s.ready=false;lobbyChanged();}
  else{
   const p=G&&G.players&&G.players[i];
   if(p){p.away=true;p.bot=true;}
@@ -5697,7 +5700,7 @@ async function manualReconnect(){
 function hostLost(conn){
  if(NET.leaving||NET.role!=='guest'||NET.conn!==conn)return;
  NET.conn=null;
- if(NET.retry>=8){guestEnd('The connection to the host was lost.');return;}
+ if(NET.retry>=8){toast('Still disconnected. Tap Reconnect to try again.',1);return;}
  NET.retry++;toast('Connection lost. Reconnecting…',1);
  setTimeout(async()=>{
   if(NET.role!=='guest'||NET.leaving||NET.redial||NET.conn)return;
@@ -5789,17 +5792,20 @@ function renderLobbyRoom(){
   const nm=canName?`<input class="lbn" data-i="${i}" value="${esc(s.name)}" aria-label="Your name">`:`<input class="lbn" value="${s.kind==='open'?'Open seat':esc(s.name)}" readonly tabindex="-1" aria-label="Player ${i+1}">`;
   let st;
   if(i===0)st=`<span class="bt st">👑 Host</span>`;
-  else if(s.kind==='guest')st=host?`<button class="bt kick" data-i="${i}" aria-label="Remove player">✖ Remove</button>`:`<span class="bt st">${s.on?'✅ Online':'⏳'}</span>`;
+  else if(s.kind==='guest'){const rd=`<span class="bt st rd ${s.ready?'ok':''}">${s.ready?'✅ Ready':'⏳ Not ready'}</span>`;st=host?rd+`<button class="bt kick" data-i="${i}" aria-label="Remove player">✖</button>`:rd;}
   else if(s.kind==='bot')st=host?`<button class="bt on tog" data-i="${i}" aria-label="Make this seat open for a friend">🤖 Computer</button>`:`<span class="bt st">🤖 Computer</span>`;
   else st=host?`<button class="bt tog" data-i="${i}" aria-label="Let a computer play this seat">⏳ Open</button>`:`<span class="bt st">⏳ Open</span>`;
   return `<div class="prow">${sw}${nm}${st}</div>`;
  }).join('');
+ const meS=L.seats[me]||{};
+ const gl=L.seats.filter((z,j)=>j>0&&j<L.n&&z.kind==='guest');const rdyN=gl.filter(z=>z.ready).length;
+ const rdyTxt=gl.length?(rdyN===gl.length?'✅ Everyone is ready!':'⏳ '+rdyN+' of '+gl.length+' friends ready'):'Waiting for friends to join…';
  const seg=host?`<div class="seg" id="lbSeg">${[3,4,5].map(n=>`<button class="${L.n===n?'on':''}" data-n="${n}" ${n<minN?'disabled':''} aria-label="${n} players">${n}</button>`).join('')}</div>`:'';
  $('#lbRoom').innerHTML=`<h2>Room code</h2><div class="rcode">${esc(L.code)}</div>
   <div class="rbtns"><button class="btn sec" id="lbCopy">📋 Copy code</button>${link?'<button class="btn sec" id="lbLink">🔗 Copy invite link</button>':''}</div>
   <p class="hintsmall">Friends open the game, tap <b>Play online</b>, and type this code.</p>
   <h2 style="margin-top:16px">${host?'How many players?':'Players'}</h2>${seg}${rows}
-  ${host?'<p class="hintsmall">Seats still open when you start are played by the computer.</p><button class="btn primary" id="lbStart" style="width:100%;margin-top:10px">▶ Start game</button>':'<p class="hintsmall" style="text-align:center">⏳ Waiting for the host to start the game…</p>'}`;
+  ${host?`<p class="hintsmall" id="lbRdy">${rdyTxt}</p><p class="hintsmall">Seats still open when you start are played by the computer.</p><button class="btn primary" id="lbStart" style="width:100%;margin-top:10px" ${gl.length&&rdyN<gl.length?'disabled':''}>${gl.length&&rdyN<gl.length?'⏳ Waiting for everyone to be ready ('+rdyN+'/'+gl.length+')':'▶ Start game'}</button>`:`<button class="btn ${meS.ready?'sec':'primary'}" id="lbReady" style="width:100%;margin-top:10px" ${meS.named?'':'disabled'}>${meS.ready?'↩ Not ready':'✅ I am ready'}</button><p class="hintsmall" style="text-align:center">${meS.named?(meS.ready?'⏳ Waiting for the host to start the game…':'Tap Ready so the host knows you are set.'):'Type your name above, then tap Ready.'}</p>`}`;
  $('#lbCopy').onclick=()=>copyText(L.code,'Code copied!');
  if(link)$('#lbLink').onclick=()=>copyText(link,'Invite link copied!');
  $$('#lbRoom .sw').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i!==NET.me())return;if(host){cycleColor(0);lobbyChanged();}else NET.conn&&send(NET.conn,{t:'cyc'});});
@@ -5809,8 +5815,8 @@ function renderLobbyRoom(){
   $$('#lbSeg button').forEach(b=>b.onclick=()=>{if(b.disabled)return;setup.n=+b.dataset.n;lobbyChanged();});
   $$('#lbRoom .tog').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,s=NET.seats[i];s.kind=s.kind==='bot'?'open':'bot';lobbyChanged();});
   $$('#lbRoom .kick').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,s=NET.seats[i];if(s&&s.conn){const c=s.conn;send(c,{k:'end'});connClosed(c);}});
-  $('#lbStart').onclick=hostStart;
- }
+  $('#lbStart').onclick=()=>{const gl2=L.seats.filter((z,j)=>j>0&&j<L.n&&z.kind==='guest');if(gl2.some(z=>!z.ready))return;hostStart();};
+ }else{const rb=$('#lbReady');if(rb)rb.onclick=()=>{if(NET.conn)send(NET.conn,{t:'ready',v:!meS.ready});};}
  if(keepF){const el=$(`#lbRoom input.lbn[data-i="${keepF.i}"]:not([readonly])`);if(el){el.value=keepF.v;el.focus();try{el.setSelectionRange(keepF.s,keepF.s)}catch(e){}}}
 }
 function backFromLobby(){
@@ -5834,6 +5840,9 @@ function leaveNow(){
  $('#lobby').style.display='none';$('#setup').style.display='flex';renderSetup();
 }
 $('#roomBtn').onclick=openRoomSheet;
+/* stop double-tap / pinch zoom */
+['gesturestart','gesturechange','gestureend'].forEach(n=>document.addEventListener(n,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault();},{passive:false});
 $('#rcGo').onclick=manualReconnect;
 setInterval(()=>{const lost=NET.role==='guest'&&NET.seat>=0&&!NET.conn&&!NET.leaving;$('#rcBanner').hidden=!lost;$('#rcGo').disabled=!!NET.redial;},600);
 const newBtnHost=$('#newBtn').onclick;
