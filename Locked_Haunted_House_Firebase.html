@@ -26234,6 +26234,44 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
     renderHome();
     joinRoom(sv);
   });
+  (function() {
+    let tb = null;
+    function mk() {
+      tb = h("button", { id: "netReconn", class: "btn", style: "position:fixed;left:8px;bottom:8px;z-index:55;padding:6px 10px;font:600 13px system-ui,sans-serif;border-radius:10px;opacity:.85;display:none", onclick: () => {
+        manual();
+      } }, "\u{1F504} Reconnect");
+      document.body.append(tb);
+    }
+    function toast(t) {
+      let x = $("#netToast");
+      if (!x) {
+        x = h("div", { id: "netToast", style: "position:fixed;left:50%;bottom:52px;transform:translateX(-50%);z-index:61;background:#1d5e2f;color:#fff;padding:7px 12px;border-radius:10px;font:600 13px system-ui,sans-serif;box-shadow:0 4px 18px #000a" });
+        document.body.append(x);
+      }
+      x.textContent = t;
+      x.style.display = "block";
+      clearTimeout(x._t);
+      x._t = setTimeout(() => x.style.display = "none", 2500);
+    }
+    async function manual() {
+      tb.disabled = true;
+      tb.textContent = "\u{1F504} Reconnecting\u2026";
+      try {
+        await rejoin();
+      } catch (e) {
+      }
+      setTimeout(() => {
+        tb.disabled = false;
+        tb.textContent = "\u{1F504} Reconnect";
+        const ok = NET.on && NET.room && (!NET.db || !NET.db.alive || NET.db.alive());
+        toast(ok ? "\u2705 Reconnected" : "\u{1F4E1} Still offline \u2014 try again");
+      }, 5e3);
+    }
+    setInterval(() => {
+      if (!tb) mk();
+      tb.style.display = NET.on && NET.code ? "block" : "none";
+    }, 1e3);
+  })();
   function fbAdapter(base) {
     base = String(base).replace(/\/+$/, "");
     const key = (p) => p.replace(/\//g, "~");

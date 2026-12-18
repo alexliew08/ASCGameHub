@@ -269,6 +269,7 @@ function Local(ns){
     async create(p,v){return mutate(t=>{if(getAt(t,p)!==null)return false;setAt(t,p,clone(v));return true})},
     listen(p,cb){const s={p,cb,init:false,last:null};subs.add(s);setTimeout(()=>{if(subs.has(s)&&!s.init){const v=clone(getAt(load(),p));s.init=true;s.last=v;cb(clone(v))}},0);return()=>subs.delete(s)},
     onDisconnectSet(p,v){drops.push([p,clone(v)])},
+    async reconnect(){},
     simulateDrop(){const d=drops.splice(0);if(!d.length)return;locked(()=>{const t=load();d.forEach(([p,v])=>setAt(t,p,v));save(t);setTimeout(fire,0)})}};
   if(root.addEventListener)root.addEventListener('pagehide',()=>b.simulateDrop());
   return b;
@@ -296,7 +297,8 @@ function Firebase(config,sdkIn){
     async remove(p){await sdk.remove(R(p))},
     async create(p,v){const r=await sdk.runTransaction(R(p),cur=>cur===null||cur===undefined?clean(v):undefined);return !!r.committed},
     listen(p,cb){return sdk.onValue(R(p),s=>cb(s.val()))},
-    onDisconnectSet(p,v){sdk.onDisconnect(R(p)).set(v)}};
+    onDisconnectSet(p,v){sdk.onDisconnect(R(p)).set(v)},
+    async reconnect(){try{sdk.goOffline(db);sdk.goOnline(db)}catch(e){}}};
   return b;
 }
 const api={Local,Firebase,_h:{getAt,setAt}};
@@ -358,7 +360,14 @@ const R=(code,p)=>'rooms/'+code+(p?'/'+p:'');
 
 class Guest{
   constructor(b,UID,code){this.b=b;this.UID=UID;this.code=code;this.on={};this.unsubs=[];this.timers=[];this.seq=Date.now();
-    this.meta=null;this.pl={};this.pub=null;this.hand=null;this.view=null;this.viewKey=null;this.curQ=null;this.overShown=null;this.closed=false}
+    this.meta=null;this.pl={};this.pub=null;this.hand=null;this.view=null;this.viewKey=null;this.curQ=null;this.overShown=null;this.closed=false;this.lastOk=Date.now()}
+  alive(){return Date.now()-this.lastOk<12000}
+  async reconnect(){
+    const b=this.b,c=this.code;await b.reconnect();
+    const t=new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),7000));
+    try{await Promise.race([(async()=>{const m=await b.get(R(c,'meta'));if(!m)throw Object.assign(new Error('gone'),{code:'NOROOM'});
+      await b.update(R(c,'players/'+this.UID),{seen:b.now(),connected:true});b.onDisconnectSet(R(c,'players/'+this.UID+'/connected'),false)})(),t]);this.lastOk=Date.now();return true}catch(e){if(e&&e.code==='NOROOM')throw e;return false}
+  }
   players(){return Object.entries(this.pl).map(([id,p])=>({id,name:p.name,seat:p.seat==null?99:p.seat,bot:!!p.bot,host:!!p.host,me:id===this.UID,connected:p.connected!==false})).sort((a,z)=>a.seat-z.seat||String(a.name).localeCompare(z.name)||(a.id<z.id?-1:1))}
   start(){
     const b=this.b,c=this.code,N=root.NET;
@@ -371,7 +380,7 @@ class Guest{
     this.unsubs.push(b.listen(R(c,'pub'),v=>{this.pub=v;this.refresh()}));
     this.unsubs.push(b.listen(R(c,'hands/'+this.UID),v=>{this.hand=v||[];this.refresh()}));
     this.unsubs.push(b.listen(R(c,'ask/'+this.UID),v=>this.onAsk(v)));
-    this.timers.push(setInterval(()=>{b.update(R(c,'players/'+this.UID),{seen:b.now(),connected:true})},4000));
+    this.timers.push(setInterval(()=>{b.update(R(c,'players/'+this.UID),{seen:b.now(),connected:true}).then(()=>{this.lastOk=Date.now()},()=>{})},4000));
   }
   hook(){const N=root.NET,self=this;N.role='guest';N.send=it=>self.send(it)}
   send(it){
@@ -438,14 +447,20 @@ const R=(code,p)=>'rooms/'+code+(p?'/'+p:'');
 
 class Host{
   constructor(b,UID,code,opt){this.b=b;this.UID=UID;this.code=code;this.opt=opt||{};this.pl={};this.pend={};this.acks={};this.since={};
-    this.q=0;this.gen=0;this.last={};this.timers=[];this.unsubs=[];this.done=new Set();this.pumping=false;this.on={};this.max=6}
+    this.q=0;this.gen=0;this.last={};this.timers=[];this.unsubs=[];this.done=new Set();this.pumping=false;this.on={};this.max=6;this.lastOk=Date.now()}
+  alive(){return Date.now()-this.lastOk<12000}
+  async reconnect(){
+    const b=this.b,c=this.code;await b.reconnect();
+    const t=new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),7000));
+    try{await Promise.race([(async()=>{await b.update(R(c,'players/'+this.UID),{seen:b.now(),connected:true});b.onDisconnectSet(R(c,'players/'+this.UID+'/connected'),false);this.last={};this.schedule(true);if(root.NET.getG()&&this.pend)Object.keys(this.pend).forEach(id=>{const pd=this.pend[id];if(pd)b.set(R(c,'ask/'+id),{qid:pd.qid,spec:pd.spec})})})(),t]);this.lastOk=Date.now();return true}catch(e){return false}
+  }
   async setMax(n){n=Math.max(2,Math.min(6,+n||6));await this.fresh();const k=this.players().length;if(n<k)n=k;this.max=n;await this.b.update(R(this.code,'meta'),{max:n});if(this.on.lobby)this.on.lobby(this.players())}
   async setup(name){
     const b=this.b,c=this.code;
     await b.set(R(c,'players/'+this.UID),{name:NC.cleanName(name,'Host'),seat:0,connected:true,seen:b.now(),host:true});
     b.onDisconnectSet(R(c,'players/'+this.UID+'/connected'),false);
     this.unsubs.push(b.listen(R(c,'players'),v=>{this.pl=v||{};if(this.on.lobby)this.on.lobby(this.players())}));
-    this.timers.push(setInterval(()=>{b.update(R(c,'players/'+this.UID),{seen:b.now(),connected:true})},4000));
+    this.timers.push(setInterval(()=>{b.update(R(c,'players/'+this.UID),{seen:b.now(),connected:true}).then(()=>{this.lastOk=Date.now()},()=>{})},4000));
     this.timers.push(setInterval(()=>this.checkAbsence(),root.NET&&root.NET.tickMs||1000));
   }
   players(){return Object.entries(this.pl).map(([id,p])=>({id,name:p.name,seat:p.seat==null?99:p.seat,bot:!!p.bot,host:id===this.UID,connected:p.connected!==false})).sort((a,z)=>a.seat-z.seat||String(a.name).localeCompare(z.name)||(a.id<z.id?-1:1))}
@@ -699,6 +714,22 @@ function confirmLeave(){
  $('#oy').onclick=()=>leave();
  $('#on2').onclick=()=>{const o=$('#ov');o.style.display='none';o.innerHTML=''};
 }
+function netBar(){
+ const a=S.host||S.guest;let bar=$('#cnb');
+ const bad=a&&((root.navigator&&root.navigator.onLine===false)||!a.alive());
+ if(!bad){if(bar)bar.remove();return}
+ if(bar)return;
+ bar=document.createElement('div');bar.id='cnb';
+ bar.style.cssText='position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:99999;background:#c0392b;color:#fff;padding:8px 12px;border-radius:14px;font:700 15px/1.2 system-ui,sans-serif;box-shadow:0 4px 14px #0006;display:flex;gap:10px;align-items:center;max-width:94vw';
+ bar.innerHTML='<span id="cnt">📡 Connection lost</span><button id="cnr" style="font:inherit;padding:6px 12px;border:0;border-radius:10px;background:#fff;color:#c0392b;cursor:pointer">Reconnect</button>';
+ document.body.appendChild(bar);
+ $('#cnr').onclick=async()=>{const t=$('#cnt'),btn=$('#cnr');btn.disabled=true;t.textContent='⏳ Reconnecting…';
+  try{const ok=await a.reconnect();if(ok){netBar()}else{t.textContent='📡 Still offline. Check your Wi-Fi';btn.disabled=false}}
+  catch(e){if(e&&e.code==='NOROOM'){store.del('cs-guest');S.guest=null;bar.remove();ov('<h2>This room is closed</h2><div class="mb"><button class="pri" id="ok">OK</button></div>');$('#ok').onclick=()=>root.setup()}else{t.textContent='📡 Still offline. Check your Wi-Fi';btn.disabled=false}}}
+}
+setInterval(()=>{try{netBar()}catch(e){}},2000);
+if(root.addEventListener){root.addEventListener('online',()=>{const a=S.host||S.guest;if(a)a.reconnect().then(()=>netBar())});
+ document.addEventListener('visibilitychange',()=>{const a=S.host||S.guest;if(a&&!document.hidden)a.reconnect().then(()=>netBar())})}
 async function boot(){
  if(!visible())return;
  const q=new URLSearchParams(location.search),room=NC.cleanCode(q.get('room')||'');
@@ -706,6 +737,13 @@ async function boot(){
  if(sg&&(!room||sg.code===room)){
   try{UI='lobby';S.guest=await root.NetGuest.join({backend:backend(),code:sg.code,name:sg.name});wireGuest();lobby();return}
   catch(e){store.del('cs-guest');S.guest=null}}
+ const rh=store.get('cs-host');
+ if(rh&&!room){try{await backend().init();const m=await backend().get('rooms/'+rh+'/meta');
+   if(m&&m.status==='playing'){const sv=await backend().get('rooms/'+rh+'/save');if(sv){
+    ov(`<h2>↩ Your room ${esc(rh)} is still running</h2><div>Resume the game where you left off?</div><div class="mb"><button class="pri" id="orr">Resume room</button><button id="ord">Not now</button></div><div id="onote" style="color:#c0392b;min-height:18px"></div>`);
+    $('#ord').onclick=()=>{const o=$('#ov');o.style.display='none';o.innerHTML=''};
+    $('#orr').onclick=async()=>{try{S.host=await root.NetHost.resume({backend:backend(),code:rh});wireHost();UI='game'}catch(e){store.del('cs-host');note('Could not resume that room.')}};return}}
+   else if(!m)store.del('cs-host')}catch(e){}}
  if(room){joinScreen(room)}
 }
 root.Online={visible,show:menu,boot,confirmLeave,_S:S,active:()=>!!(S.host||S.guest)};

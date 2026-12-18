@@ -104,6 +104,8 @@ body:not(.net) #roomBtn{display:none}
   <div class="card-setup" id="lbRoom" hidden></div>
   <div class="setupbtns"><button class="btn ghost" id="lbBack">← Back</button></div>
 </section>
+<div id="rcBanner" hidden><span>📡 Connection lost</span><button id="rcGo" type="button">🔄 Reconnect</button></div>
+<style>#rcBanner{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:99999;background:#7a1f1f;color:#fff;padding:8px 8px 8px 14px;border-radius:999px;font-weight:800;display:flex;gap:10px;align-items:center;box-shadow:0 6px 18px rgba(0,0,0,.45)}#rcBanner[hidden]{display:none}#rcGo{border:0;border-radius:999px;padding:8px 14px;font-weight:900;background:#ffd24a;color:#3a2600;font-family:inherit;cursor:pointer}#rcGo:disabled{opacity:.6}</style>
 
 <!-- APP -->
 <style>
@@ -5515,6 +5517,7 @@ class FbPeer extends Emitter{
   return c;
  }
  reconnect(){}
+ relisten(){if(this.destroyed||!this.id)return;try{this.es&&this.es.close()}catch(e){}this._listen();}
  _final(){
   const ka=(u,o)=>{try{fetch(u,Object.assign({keepalive:true},o)).catch(()=>{})}catch(e){}};
   this._conns.forEach(c=>{if(c.open)ka(this._u('inbox/'+c.peer,'?print=silent'),{method:'POST',body:JSON.stringify({j:JSON.stringify([{a:'cclose',from:this.id,cid:c.cid}])})});});
@@ -5672,13 +5675,32 @@ function dial(){
   conn.on('error',()=>{});
  });
 }
+async function manualReconnect(){
+ if(NET.role==='guest'){
+  if(NET.redial||NET.leaving)return;NET.redial=true;toast('Reconnecting…',1);
+  const old=NET.conn;NET.conn=null;try{old&&old.close()}catch(e){}
+  try{
+   if(NET.peer){const p=NET.peer;NET.peer=null;try{p.destroy()}catch(e){}}
+   await ensurePeer();await dial();NET.retry=0;toast('Reconnected!',1);
+  }catch(e){
+   if(NET.role!=='guest')return;
+   if(e&&e.type==='reject'){guestEnd(netErr(e));}
+   else toast('Could not reconnect yet. Tap Reconnect to try again.',1);
+  }finally{NET.redial=false;}
+ }else if(NET.role==='host'){
+  const p=NET.peer;if(!p)return;
+  try{if(p.relisten)p.relisten();else if(p.disconnected&&p.reconnect)p.reconnect();}catch(e){}
+  NET.seats.forEach(x=>{if(x.conn)syncTo(x.conn);});
+  toast('Reconnected. Players were refreshed.',1);
+ }
+}
 function hostLost(conn){
  if(NET.leaving||NET.role!=='guest'||NET.conn!==conn)return;
  NET.conn=null;
  if(NET.retry>=8){guestEnd('The connection to the host was lost.');return;}
  NET.retry++;toast('Connection lost. Reconnecting…',1);
  setTimeout(async()=>{
-  if(NET.role!=='guest'||NET.leaving)return;
+  if(NET.role!=='guest'||NET.leaving||NET.redial||NET.conn)return;
   try{await ensurePeer();await dial();toast('Back in the game!',1);}
   catch(e){if(NET.role!=='guest')return;if(e&&(e.type==='reject')){guestEnd(netErr(e));return;}NET.conn=null;hostLost(null);}
  },2500);
@@ -5800,7 +5822,8 @@ function backFromLobby(){
 function openRoomSheet(){
  if(NET.role==='off')return;
  const rows=((G&&G.players)||[]).map((p,i)=>`<div class="crow"><span class="pdot" style="background:${p.color.hex};border-color:${p.color.stroke}"></span><span><b>${esc(p.name)}</b>${i===NET.me()?' (you)':''}<br><span class="mute">${i===0?'Host':p.away?'Away. A computer plays for them.':p.bot?'Computer':'Online'}</span></span></div>`).join('');
- openSheet(`<div class="top"><h2>Online room</h2>${xbtn}</div><div class="rcode">${esc(NET.code)}</div><p class="mute" style="text-align:center;margin:0 0 10px">If someone gets disconnected they can rejoin with this code and take their seat back.</p>${rows}<div class="setupbtns" style="margin:12px 0 0;width:100%"><button class="btn ghost" id="rmLeave">${NET.role==='host'?'End the game for everyone':'Leave the room'}</button></div>`);
+ openSheet(`<div class="top"><h2>Online room</h2>${xbtn}</div><div class="rcode">${esc(NET.code)}</div><p class="mute" style="text-align:center;margin:0 0 10px">If someone gets disconnected they can rejoin with this code and take their seat back.</p>${rows}<div class="setupbtns" style="margin:12px 0 0;width:100%"><button class="btn sec" id="rmRe">🔄 Reconnect</button><button class="btn ghost" id="rmLeave">${NET.role==='host'?'End the game for everyone':'Leave the room'}</button></div>`);
+ $('#rmRe').onclick=()=>{closeSheet();manualReconnect();};
  $('#rmLeave').onclick=()=>{closeSheet();leaveNow();};
 }
 function leaveNow(){
@@ -5811,6 +5834,8 @@ function leaveNow(){
  $('#lobby').style.display='none';$('#setup').style.display='flex';renderSetup();
 }
 $('#roomBtn').onclick=openRoomSheet;
+$('#rcGo').onclick=manualReconnect;
+setInterval(()=>{const lost=NET.role==='guest'&&NET.seat>=0&&!NET.conn&&!NET.leaving;$('#rcBanner').hidden=!lost;$('#rcGo').disabled=!!NET.redial;},600);
 const newBtnHost=$('#newBtn').onclick;
 $('#newBtn').onclick=()=>{
  if(NET.role==='guest'){
