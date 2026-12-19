@@ -105,7 +105,7 @@ body:not(.net) #roomBtn{display:none}
   <div class="setupbtns"><button class="btn ghost" id="lbBack">← Back</button></div>
 </section>
 <div id="rcBanner" hidden><span>📡 Connection lost</span><button id="rcGo" type="button">🔄 Reconnect</button></div>
-<style>html,body,button,.btn,.chip,.ib{touch-action:manipulation}#lbRoom .bt.st.rd{background:#3a3f78;color:#ffd24a;white-space:nowrap}#lbRoom .bt.st.rd.ok{background:#1f6a3a;color:#fff}#lbRoom .bt.kick{min-width:0;padding-left:12px;padding-right:12px}#lbStart:disabled{opacity:.5;cursor:not-allowed}#rcBanner{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:99999;background:#7a1f1f;color:#fff;padding:8px 8px 8px 14px;border-radius:999px;font-weight:800;display:flex;gap:10px;align-items:center;box-shadow:0 6px 18px rgba(0,0,0,.45)}#rcBanner[hidden]{display:none}#rcGo{border:0;border-radius:999px;padding:8px 14px;font-weight:900;background:#ffd24a;color:#3a2600;font-family:inherit;cursor:pointer}#rcGo:disabled{opacity:.6}</style>
+<style>html,body,button,.btn,.chip,.ib{touch-action:manipulation}#lbRoom .bt.st.rd{background:#3a3f78;color:#ffd24a;white-space:nowrap}#lbRoom .bt.st.rd.ok{background:#1f6a3a;color:#fff}#lbRoom .bt.kick{min-width:0;padding-left:12px;padding-right:12px}#lbStart:disabled{opacity:.5;cursor:not-allowed}#turnBar{position:fixed;top:calc(env(safe-area-inset-top,0px) + 4px);left:50%;transform:translateX(-50%);z-index:60;padding:6px 16px;border-radius:999px;font-weight:800;font-size:15px;background:#2a3382;color:#fff;border:2px solid #5461d0;box-shadow:0 4px 12px rgba(0,0,0,.4);pointer-events:none;display:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}#turnBar.show{display:block}#turnBar.mine{background:#1f8a4a;border-color:#7cf0a4;animation:tbp 1.2s ease-in-out infinite}@keyframes tbp{50%{transform:translateX(-50%) scale(1.07)}}body.net header .ib{width:44px!important;height:44px!important}#lbRoom .sw{min-width:48px;min-height:48px}#lbRoom .bt{min-height:44px}#rcBanner{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:99999;background:#7a1f1f;color:#fff;padding:8px 8px 8px 14px;border-radius:999px;font-weight:800;display:flex;gap:10px;align-items:center;box-shadow:0 6px 18px rgba(0,0,0,.45)}#rcBanner[hidden]{display:none}#rcGo{border:0;border-radius:999px;padding:8px 14px;font-weight:900;background:#ffd24a;color:#3a2600;font-family:inherit;cursor:pointer}#rcGo:disabled{opacity:.6}</style>
 
 <!-- APP -->
 <style>
@@ -5802,12 +5802,13 @@ function renderLobbyRoom(){
  const rdyTxt=gl.length?(rdyN===gl.length?'✅ Everyone is ready!':'⏳ '+rdyN+' of '+gl.length+' friends ready'):'Waiting for friends to join…';
  const seg=host?`<div class="seg" id="lbSeg">${[3,4,5].map(n=>`<button class="${L.n===n?'on':''}" data-n="${n}" ${n<minN?'disabled':''} aria-label="${n} players">${n}</button>`).join('')}</div>`:'';
  $('#lbRoom').innerHTML=`<h2>Room code</h2><div class="rcode">${esc(L.code)}</div>
-  <div class="rbtns"><button class="btn sec" id="lbCopy">📋 Copy code</button>${link?'<button class="btn sec" id="lbLink">🔗 Copy invite link</button>':''}</div>
+  <div class="rbtns"><button class="btn sec" id="lbCopy">📋 Copy code</button>${link?'<button class="btn sec" id="lbLink">🔗 Copy invite link</button>':''}${link&&navigator.share?'<button class="btn primary" id="lbShare">📤 Share with friends</button>':''}</div>
   <p class="hintsmall">Friends open the game, tap <b>Play online</b>, and type this code.</p>
   <h2 style="margin-top:16px">${host?'How many players?':'Players'}</h2>${seg}${rows}
   ${host?`<p class="hintsmall" id="lbRdy">${rdyTxt}</p><p class="hintsmall">Seats still open when you start are played by the computer.</p><button class="btn primary" id="lbStart" style="width:100%;margin-top:10px" ${gl.length&&rdyN<gl.length?'disabled':''}>${gl.length&&rdyN<gl.length?'⏳ Waiting for everyone to be ready ('+rdyN+'/'+gl.length+')':'▶ Start game'}</button>`:`<button class="btn ${meS.ready?'sec':'primary'}" id="lbReady" style="width:100%;margin-top:10px" ${meS.named?'':'disabled'}>${meS.ready?'↩ Not ready':'✅ I am ready'}</button><p class="hintsmall" style="text-align:center">${meS.named?(meS.ready?'⏳ Waiting for the host to start the game…':'Tap Ready so the host knows you are set.'):'Type your name above, then tap Ready.'}</p>`}`;
  $('#lbCopy').onclick=()=>copyText(L.code,'Code copied!');
  if(link)$('#lbLink').onclick=()=>copyText(link,'Invite link copied!');
+ const shB=$('#lbShare');if(shB)shB.onclick=()=>{navigator.share({title:'Mystery 5',text:'Join my Mystery 5 game! Room code: '+L.code,url:link}).catch(()=>{});};
  $$('#lbRoom .sw').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i!==NET.me())return;if(host){cycleColor(0);lobbyChanged();}else NET.conn&&send(NET.conn,{t:'cyc'});});
  $$('#lbRoom input.lbn:not([readonly])').forEach(inp=>inp.addEventListener('change',()=>{
   if(host){setup.names[0]=clean(inp.value,'Player 1');lobbyChanged();}else NET.conn&&send(NET.conn,{t:'name',v:inp.value});}));
@@ -5862,6 +5863,24 @@ try{new MutationObserver(()=>{if(NET.role!=='off')NET.paint(NET.theirTurn());}).
 window.addEventListener('pagehide',()=>{if(NET.role==='guest'&&NET.conn)send(NET.conn,{t:'ping'});});
 {const q=(new URLSearchParams(location.search).get('room')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5);if(q)showLobbyHome(q);else{const r=ss.get('room');if(r){showLobbyHome(r);guestJoin(true);}}}
 window.__m5net=NET;
+}
+
+/* ---- turn banner, alert, wake lock ---- */
+{
+ const bar=document.createElement('div');bar.id='turnBar';document.body.appendChild(bar);
+ let was=null,wl=null;
+ const wake=async()=>{try{if(!wl&&navigator.wakeLock){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null;});}}catch(e){}};
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&NET.role!=='off')wake();});
+ setInterval(()=>{
+  const on=NET.role!=='off'&&!$('#app').hidden&&G&&G.players&&G.players.length&&!G.over&&G.players[G.cur];
+  if(!on){bar.className='';was=null;return;}
+  wake();
+  const mine=!NET.theirTurn();
+  if(mine){bar.className='show mine';bar.textContent='🎲 YOUR TURN!';}
+  else{bar.className='show';bar.textContent='⏳ '+G.players[G.cur].name+"'s turn…";}
+  if(mine&&was===false){try{navigator.vibrate&&navigator.vibrate([200,100,200]);}catch(e){}try{[660,880].forEach((f,i)=>setTimeout(()=>beep(f,.15,'triangle',.07),i*140));}catch(e){}}
+  was=mine;
+ },500);
 }
 
 renderSetup();

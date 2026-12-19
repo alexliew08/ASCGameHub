@@ -25949,7 +25949,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
     G.over = false;
     G.busy = false;
     $("#leaveBtn").style.display = "";
-    $("#leaveBtn").textContent = "\u{1F6AA} " + NET.code;
+    $("#leaveBtn").textContent = leaveLbl();
     await newGame(r.seed);
     setView("board");
   }
@@ -26118,6 +26118,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
       P.append(
         h("div", { class: "note" }, "Room code. Tell your friends:"),
         h("div", { class: "code", id: "roomCode" }, NET.code),
+        h("button", { class: "btn", id: "shareBtn", onclick: shareRoom }, "\u{1F4E4} Share room"),
         h("div", { class: "note", id: "lobbyNote" }),
         h("div", { class: "cr" }, h("span", null, "Your name"), nm),
         h("div", { id: "seatList" }),
@@ -26275,8 +26276,17 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
     }, 1500);
   });
   window.addEventListener("load", () => {
-    const sv = savedRoom();
+    let q = "";
+    try {
+      q = (new URLSearchParams(location.search).get("room") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4);
+    } catch (e) {
+    }
+    const sv = savedRoom() || (q.length === 4 ? q : "");
     if (!sv || NET.on) return;
+    try {
+      if (q) history.replaceState(null, "", location.pathname);
+    } catch (e) {
+    }
     MODE = "net";
     NET.ui = "menu";
     document.querySelectorAll("#modeSeg .btn").forEach((x) => x.classList.toggle("on", x.dataset.m === "net"));
@@ -26367,6 +26377,103 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
     }, 800);
   })();
   window.__showGO = showGameOver;
+  function leaveLbl() {
+    return innerWidth < 640 ? "\u{1F6AA}" : "\u{1F6AA} " + (NET.code || "");
+  }
+  function mToast(t, ms, id) {
+    let x = $("#" + (id || "mToast"));
+    if (!x) {
+      x = h("div", { id: id || "mToast", style: "position:fixed;left:50%;bottom:64px;transform:translateX(-50%);z-index:62;background:#222a;color:#fff;padding:8px 14px;border-radius:12px;font:600 14px system-ui,sans-serif;box-shadow:0 4px 18px #000a;backdrop-filter:blur(6px);max-width:92vw;text-align:center" });
+      document.body.append(x);
+    }
+    x.textContent = t;
+    x.style.display = "block";
+    clearTimeout(x._t);
+    if (ms) x._t = setTimeout(() => x.style.display = "none", ms);
+  }
+  async function shareRoom() {
+    const code = NET.code;
+    if (!code) return;
+    let url = "";
+    try {
+      url = location.origin + location.pathname + "?room=" + code;
+    } catch (e) {
+    }
+    const text = "Join my Locked Haunted House game! Room code: " + code;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: "The Locked Haunted House", text, url });
+        return;
+      }
+    } catch (e) {
+      if (e && e.name === "AbortError") return;
+    }
+    try {
+      await navigator.clipboard.writeText(text + (url.startsWith("http") ? "\n" + url : ""));
+      mToast("\u{1F4CB} Copied! Paste it to your friends.", 2500);
+    } catch (e) {
+      mToast("Room code: " + code, 3e3);
+    }
+  }
+  (function() {
+    const st = document.createElement("style");
+    st.textContent = "@media (pointer:coarse){.btn{min-height:48px!important;min-width:44px}.views{gap:6px!important}.views .btn{padding:10px 12px!important;font-size:14px!important}.seat .btn,.seg .btn{min-height:48px!important}#acts .btn{min-height:52px!important}.sw i{width:30px!important;height:30px!important}}@media (pointer:coarse) and (max-width:640px){#top h1{display:none!important}#top{justify-content:center!important}.views{gap:4px!important}.views .btn{padding:8px 4px!important;font-size:11px!important;min-width:38px!important;flex:0 0 auto}#rotHint{bottom:150px!important}}#turnBanner{position:fixed;left:50%;top:18%;transform:translateX(-50%) scale(.9);z-index:70;background:linear-gradient(135deg,#d9a21b,#f0c64a);color:#1a1200;padding:14px 22px;border-radius:18px;font:800 22px system-ui,sans-serif;box-shadow:0 8px 30px #000b;pointer-events:none;opacity:0;transition:opacity .25s,transform .25s;max-width:90vw;text-align:center}#turnBanner.show{opacity:1;transform:translateX(-50%) scale(1)}";
+    document.head.append(st);
+    const tb = h("div", { id: "turnBanner" });
+    document.body.append(tb);
+    let tt = 0;
+    const _msg = msg;
+    msg = function(t) {
+      _msg(t);
+      try {
+        if (typeof t === "string" && t.includes("turn \u2014 roll to move")) {
+          tb.textContent = t.includes("(you)") ? "\u{1F3B2} Your turn \u2014 roll!" : "\u{1F3B2} " + t.replace(" \u2014 roll to move!", " \u2014 roll!");
+          tb.className = "show";
+          clearTimeout(tt);
+          tt = setTimeout(() => tb.className = "", 2200);
+          try {
+            navigator.vibrate && navigator.vibrate([120, 60, 120]);
+          } catch (e) {
+          }
+        }
+      } catch (e) {
+      }
+    };
+    let wl = null;
+    async function lock() {
+      try {
+        if ("wakeLock" in navigator && !wl && !document.hidden) {
+          wl = await navigator.wakeLock.request("screen");
+          wl.addEventListener("release", () => {
+            wl = null;
+          });
+        }
+      } catch (e) {
+        wl = null;
+      }
+    }
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && (NET.on || G.phase !== "setup")) lock();
+    });
+    let hinted = false;
+    setInterval(() => {
+      const playing = G.phase !== "setup" && G.view !== "box";
+      if (NET.on || playing) lock();
+      let seen = false;
+      try {
+        seen = !!sessionStorage.getItem("lhh_rot");
+      } catch (e) {
+      }
+      if (playing && !hinted && !seen && innerHeight > innerWidth && innerWidth < 700) {
+        hinted = true;
+        try {
+          sessionStorage.setItem("lhh_rot", "1");
+        } catch (e) {
+        }
+        mToast("\u{1F4F1} Turn your phone sideways for a bigger board", 6e3, "rotHint");
+      }
+    }, 1500);
+  })();
   function fbAdapter(base) {
     base = String(base).replace(/\/+$/, "");
     const key = (p) => p.replace(/\//g, "~");
@@ -27721,7 +27828,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
       b.textContent = "Tap again to leave";
       setTimeout(() => {
         leaveArm = 0;
-        b.textContent = "\u{1F6AA} " + (NET.code || "");
+        b.textContent = leaveLbl();
       }, 3e3);
     } else {
       leaveArm = 0;
