@@ -25128,9 +25128,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
         else await peekGhost();
       }
       scheduleScare();
-    }, (free0() ? 18e3 : 8e3) + Math.random() * 3e4);
+    }, scareDelay());
   }
-  var free0 = () => true;
   var bats = [];
   for (let i = 0; i < 7; i++) {
     const g = new Group();
@@ -25519,8 +25518,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
     return !p.cpu && ownerOf(p) === NET.me;
   }
   var PRIV = null;
-  var mineP = (p) => !netGame() || !!p && !p.cpu && ownerOf(p) === NET.me;
-  var kn = (p) => netGame() ? p.known : G.crossed;
+  var mineP = (p) => netGame() ? !!p && !p.cpu && ownerOf(p) === NET.me : !(p && p.cpu);
+  var kn = (p) => netGame() || p && p.cpu ? p.known : G.crossed;
   var viewKn = () => {
     if (!netGame()) return G.crossed;
     const q = G.players.find((q2) => mineP(q2));
@@ -26928,7 +26927,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
     }
     const card = G.deck.shift();
     updateDeckMesh();
-    await showCard(card, true, netGame() && !mineP(p));
+    await showCard(card, true, !mineP(p));
     await applyCard(card, p);
     refreshUI();
   }
@@ -27005,7 +27004,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
   }
   async function applyCard(card, p) {
     const prev = PRIV;
-    PRIV = netGame() && !mineP(p) ? `<h2>\u{1F0CF} ${PNAME[p.c]} drew a card</h2><p>Only ${PNAME[p.c]} can see it.</p>` : null;
+    PRIV = !mineP(p) ? `<h2>\u{1F0CF} ${PNAME[p.c]} drew a card</h2><p>Only ${PNAME[p.c]} can see it.</p>` : null;
     try {
       await applyCard0(card, p);
     } finally {
@@ -27178,7 +27177,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
       } else {
         const c = G.deck.splice(ix, 1)[0];
         updateDeckMesh();
-        await showCard(c, true, netGame() && !mineP(p));
+        await showCard(c, true, !mineP(p));
         await applyCard(c, p);
       }
     }
@@ -27228,7 +27227,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
       p.keys--;
       G.deck.push({ t: "Key" });
       updateDeckMesh();
-      if (netGame()) G.players.forEach((q) => q.known.add(rm));
+      G.players.forEach((q) => q.known.add(rm));
       await modal(`<h2>\u{1F6AA} Wrong room!</h2><p>The ${NICE[rooms[rm].name]} is not the Locked Room. ${PNAME[p.c]} loses 1 Key.</p>`, [["OK", 1]]);
       G.busy = false;
       nextTurn();
@@ -27810,6 +27809,515 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
     const nc = CFG.slice(0, G.n).filter((c) => c.cpu).length;
     $("#cpuHint").textContent = nc === G.n ? "Tip: switch at least one seat to \u{1F464} Player so a person can play." : nc ? nc + " computer player" + (nc > 1 ? "s" : "") + " will play by themselves." : "Tap \u{1F464} Player to make a seat a \u{1F916} Computer.";
   }
+  var SCARE_LV = 2;
+  try {
+    const v = localStorage.getItem("lhh_scare");
+    if (v !== null) SCARE_LV = Math.max(0, Math.min(3, +v | 0));
+  } catch (e) {
+  }
+  var LV_NAME = ["Scares off", "Spooky", "Scary \u{1F631}", "EXTREME \u{1F480}"];
+  function scareDelay() {
+    const r = Math.random();
+    return SCARE_LV <= 1 ? 18e3 + r * 3e4 : SCARE_LV === 2 ? 5e3 + r * r * 42e3 : 3e3 + Math.pow(r, 2.2) * 26e3;
+  }
+  function sting() {
+    try {
+      navigator.vibrate && navigator.vibrate(SCARE_LV >= 3 ? [200, 60, 200, 60, 300] : [220]);
+    } catch (e) {
+    }
+    if (!music.on) return;
+    try {
+      const a = getAC(), t = a.currentTime, vol = SCARE_LV >= 3 ? 1.4 : 1;
+      const o = a.createOscillator();
+      o.type = "sine";
+      o.frequency.setValueAtTime(95, t);
+      o.frequency.exponentialRampToValueAtTime(26, t + 0.8);
+      const g = a.createGain();
+      g.gain.setValueAtTime(1e-4, t);
+      g.gain.exponentialRampToValueAtTime(0.7 * vol, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(1e-4, t + 0.9);
+      o.connect(g);
+      g.connect(a.destination);
+      o.start(t);
+      o.stop(t + 1);
+      const n = sfxN(a, 0.5), f = a.createBiquadFilter();
+      f.type = "highpass";
+      f.frequency.value = 1200;
+      const ng = a.createGain();
+      ng.gain.setValueAtTime(0.55 * vol, t);
+      ng.gain.exponentialRampToValueAtTime(1e-4, t + 0.45);
+      n.connect(f);
+      f.connect(ng);
+      ng.connect(a.destination);
+      n.start(t);
+      [1, 1.5, 2.01].forEach((m) => {
+        const s = a.createOscillator();
+        s.type = "sawtooth";
+        s.frequency.setValueAtTime(880 * m, t);
+        s.frequency.linearRampToValueAtTime(1180 * m, t + 0.5);
+        const sg = a.createGain();
+        sg.gain.setValueAtTime(1e-4, t);
+        sg.gain.exponentialRampToValueAtTime(0.09 * vol, t + 0.03);
+        sg.gain.exponentialRampToValueAtTime(1e-4, t + 0.6);
+        s.connect(sg);
+        sg.connect(a.destination);
+        s.start(t);
+        s.stop(t + 0.7);
+      });
+    } catch (e) {
+    }
+  }
+  var BX = (w, h2, d) => new BoxGeometry(w, h2, d);
+  var BUILD3 = {
+    tallman() {
+      const g = new Group();
+      const suit = sm(460554, { roughness: 0.9, emissive: 789524, emissiveIntensity: 0.6 }), sk = sm(15328476, { emissive: 5920592, emissiveIntensity: 0.8 });
+      const head = MM(SPH(0.32, 20, 16), sk, 0, 0.55, 0);
+      head.scale.set(0.85, 1.3, 0.9);
+      g.add(head);
+      g.add(MM(CYL(0.1, 0.12, 0.35, 10), sk, 0, 0.12, 0));
+      g.add(MM(BX(0.95, 0.24, 0.36), suit, 0, -0.08, 0));
+      g.add(MM(BX(0.56, 2.8, 0.34), suit, 0, -1.5, 0));
+      g.add(MM(BX(0.1, 1.2, 0.02), bm(15263976), 0, -0.55, 0.18));
+      g.add(MM(BX(0.07, 0.9, 0.02), bm(7995392), 0, -0.62, 0.19));
+      g.userData.arms = [-1, 1].map((sx) => {
+        const a = MM(CYL(0.065, 0.05, 2.4, 6), suit, sx * 0.55, -1.3, 0.05);
+        a.rotation.z = sx * 0.07;
+        g.add(a);
+        return a;
+      });
+      g.userData.head = head;
+      g.visible = false;
+      camera.add(g);
+      return g;
+    },
+    crawler() {
+      const g = new Group(), sk = sm(13619920, { emissive: 4737608, emissiveIntensity: 0.9 }), hair = bm(263174);
+      const head = MM(SPH(0.4, 18, 14), sk, 0, 0, 0);
+      head.scale.set(0.9, 1.1, 0.9);
+      g.add(head);
+      const face = new Group();
+      face.rotation.z = Math.PI;
+      g.add(face);
+      [-1, 1].forEach((sx) => {
+        face.add(MM(SPH(0.075, 8, 8), bm(16777215), sx * 0.14, -0.02, 0.34));
+        face.add(MM(SPH(0.032, 6, 6), bm(0), sx * 0.14, -0.02, 0.41));
+      });
+      const mo = MM(SPH(0.12, 10, 8), bm(1441792), 0, -0.24, 0.34);
+      mo.scale.set(1.3, 0.35, 0.4);
+      face.add(mo);
+      g.userData.mouth = mo;
+      g.userData.hair = [];
+      for (let i = 0; i < 70; i++) {
+        const a = Math.random() * 6.283, r = 0.28 + Math.random() * 0.16, h2 = MM(CYL(0.014, 8e-3, 1.5 + Math.random() * 1.2, 4), hair, Math.cos(a) * r, -0.5 - 0.7, Math.sin(a) * r * 0.9);
+        h2.userData.b = h2.rotation.z = (Math.random() - 0.5) * 0.1;
+        g.add(h2);
+        g.userData.hair.push(h2);
+      }
+      g.userData.arms = [-1, 1].map((sx) => {
+        const a = new Group();
+        a.position.set(sx * 1.05, 0.9, 0.1);
+        a.add(MM(CYL(0.055, 0.04, 2, 6), sk, 0, -1, 0));
+        for (let f = 0; f < 4; f++) {
+          const fg = MM(CYL(0.014, 8e-3, 0.34, 4), sk, (f - 1.5) * 0.05, -2.15, 0);
+          fg.rotation.z = (f - 1.5) * 0.12;
+          a.add(fg);
+        }
+        a.rotation.z = sx * 0.3;
+        g.add(a);
+        return a;
+      });
+      g.userData.head = head;
+      g.visible = false;
+      camera.add(g);
+      return g;
+    },
+    twins() {
+      const g = new Group();
+      const mk = (x) => {
+        const t = new Group(), sk = sm(14210256, { emissive: 4736580, emissiveIntensity: 0.9 });
+        t.add(MM(SPH(0.3, 16, 12), sk, 0, 0.9, 0));
+        t.add(MM(CON(0.55, 1.5, 14), sm(3829416, { emissive: 1058378, emissiveIntensity: 0.9 }), 0, 0, 0));
+        t.add(MM(SPH(0.325, 14, 10), bm(1708554), 0, 0.97, -0.05).translateZ(0));
+        [-1, 1].forEach((sx) => {
+          const e = MM(SPH(0.075, 8, 8), bm(0), sx * 0.11, 0.9, 0.26);
+          e.scale.set(0.8, 1.3, 0.5);
+          t.add(e);
+          t.add(MM(CYL(0.03, 0.025, 0.9, 5), bm(1708554), sx * 0.3, 0.5, -0.02));
+        });
+        t.position.x = x;
+        g.add(t);
+        return t;
+      };
+      g.userData.a = mk(-0.5);
+      g.userData.b = mk(0.5);
+      g.visible = false;
+      camera.add(g);
+      return g;
+    },
+    hanged() {
+      const g = new Group(), cloth = sm(7035456, { roughness: 1, emissive: 2760720, emissiveIntensity: 0.9 });
+      g.add(MM(CYL(0.03, 0.03, 8, 6), bm(2760720), 0, 4.3, 0));
+      const head = MM(SPH(0.38, 16, 12), cloth, 0, 0, 0);
+      head.scale.set(0.9, 1.15, 0.9);
+      g.add(head);
+      [-1, 1].forEach((sx) => {
+        g.add(MM(SPH(0.06, 8, 8), bm(16722448), sx * 0.14, 0.08, 0.32));
+      });
+      g.add(MM(BX(0.34, 0.025, 0.02), bm(0), 0, -0.18, 0.34));
+      for (let i = 0; i < 6; i++) g.add(MM(BX(0.012, 0.08, 0.02), bm(0), -0.14 + i * 0.056, -0.18, 0.345));
+      g.add(MM(CON(0.75, 2.3, 12), cloth, 0, -1.4, 0));
+      g.userData.arms = [-1, 1].map((sx) => {
+        const a = MM(CYL(0.06, 0.05, 1.4, 6), cloth, sx * 0.5, -1.1, 0);
+        a.rotation.z = sx * 0.12;
+        g.add(a);
+        return a;
+      });
+      g.userData.head = head;
+      g.visible = false;
+      camera.add(g);
+      return g;
+    },
+    mirror() {
+      const g = new Group(), gold = sm(8018460, { roughness: 0.4, metalness: 0.5, emissive: 2759686, emissiveIntensity: 0.9 });
+      g.add(MM(BX(2.5, 0.2, 0.22), gold, 0, 1.4, 0));
+      g.add(MM(BX(2.5, 0.2, 0.22), gold, 0, -1.4, 0));
+      [-1, 1].forEach((sx) => g.add(MM(BX(0.2, 3, 0.22), gold, sx * 1.2, 0, 0)));
+      g.add(MM(new PlaneGeometry(2.2, 2.7), bm(660512), 0, 0, -0.03));
+      const face = new Group();
+      const sk = bm(14541542);
+      const fh = MM(SPH(0.55, 18, 14), sk, 0, 0.05, 0);
+      fh.scale.set(1, 1.25, 0.5);
+      face.add(fh);
+      [-1, 1].forEach((sx) => {
+        const e = MM(SPH(0.1, 8, 8), bm(0), sx * 0.2, 0.2, 0.24);
+        e.scale.set(0.9, 1.5, 0.4);
+        face.add(e);
+      });
+      const mo = MM(SPH(0.16, 10, 8), bm(0), 0, -0.28, 0.25);
+      mo.scale.set(1, 0.4, 0.3);
+      face.add(mo);
+      g.userData.mouth = mo;
+      g.userData.hands = [-1, 1].map((sx) => {
+        const h2 = new Group();
+        h2.add(MM(BX(0.3, 0.36, 0.06), sk, 0, 0, 0));
+        for (let f = 0; f < 5; f++) h2.add(MM(BX(0.04, 0.3, 0.04), sk, (f - 2) * 0.065, 0.3, 0));
+        h2.position.set(sx * 0.8, -0.5, 0.06);
+        h2.rotation.z = -sx * 0.2;
+        g.add(h2);
+        return h2;
+      });
+      face.position.z = 0.02;
+      g.add(face);
+      g.userData.face = face;
+      g.userData.cracks = [];
+      for (let i = 0; i < 10; i++) {
+        const c = MM(BX(0.02, 0.5 + Math.random() * 0.7, 0.01), bm(16777215), (Math.random() - 0.5) * 0.6, (Math.random() - 0.5) * 0.6, 0.04);
+        c.rotation.z = Math.random() * 3.14;
+        c.visible = false;
+        g.add(c);
+        g.userData.cracks.push(c);
+      }
+      g.visible = false;
+      camera.add(g);
+      return g;
+    },
+    painting() {
+      const g = new Group(), gold = sm(6965780, { roughness: 0.5, metalness: 0.4, emissive: 2759172, emissiveIntensity: 0.9 }), skin = bm(13218954);
+      g.add(MM(BX(2.3, 0.22, 0.25), gold, 0, 1.45, 0));
+      g.add(MM(BX(2.3, 0.22, 0.25), gold, 0, -1.45, 0));
+      [-1, 1].forEach((sx) => g.add(MM(BX(0.22, 3.1, 0.25), gold, sx * 1.1, 0, 0)));
+      g.add(MM(BX(2, 2.7, 0.05), bm(1708554), 0, 0, -0.05));
+      g.add(MM(BX(1.6, 1, 0.06), bm(920072), 0, -1, 0));
+      const head = MM(SPH(0.55, 18, 14), skin, 0, 0.1, 0.03);
+      head.scale.set(0.9, 1.15, 0.3);
+      g.add(head);
+      {
+        const hr = MM(SPH(0.58, 14, 10), bm(9079434), 0, 0.45, -0.02);
+        hr.scale.set(1, 1, 0.2);
+        g.add(hr);
+      }
+      g.userData.pupils = [];
+      g.userData.lids = [];
+      [-1, 1].forEach((sx) => {
+        g.add(MM(SPH(0.1, 10, 8), bm(15921894), sx * 0.2, 0.2, 0.2));
+        const p = MM(SPH(0.045, 8, 8), bm(0), sx * 0.2, 0.2, 0.29);
+        g.add(p);
+        g.userData.pupils.push(p);
+        const l = MM(SPH(0.108, 10, 8), skin, sx * 0.2, 0.2, 0.21);
+        g.add(l);
+        g.userData.lids.push(l);
+      });
+      const mo = MM(SPH(0.13, 10, 8), bm(0), 0, -0.22, 0.2);
+      mo.scale.set(1, 0.15, 0.3);
+      g.add(mo);
+      g.userData.mouth = mo;
+      g.visible = false;
+      camera.add(g);
+      return g;
+    },
+    crows() {
+      const g = new Group();
+      g.userData.crows = [];
+      for (let i = 0; i < 18; i++) {
+        const c = new Group(), blk = bm(328966);
+        c.add(MM(SPH(0.2, 10, 8), blk, 0, 0, 0).translateZ(0));
+        c.children[0].scale.set(0.7, 0.7, 1.4);
+        c.add(MM(SPH(0.11, 8, 8), blk, 0, 0.06, 0.3));
+        const bk = MM(CON(0.04, 0.22, 6), bm(3813410), 0, 0.05, 0.47);
+        bk.rotation.x = Math.PI / 2;
+        c.add(bk);
+        c.add(MM(SPH(0.025, 6, 6), bm(16726560), 0.05, 0.1, 0.36));
+        const wings = [-1, 1].map((sx) => {
+          const p = new Group();
+          p.position.x = sx * 0.12;
+          const w = MM(new PlaneGeometry(0.6, 0.4), new MeshBasicMaterial({ color: 526346, side: DoubleSide }), sx * 0.3, 0, 0);
+          w.rotation.x = -Math.PI / 2;
+          p.add(w);
+          c.add(p);
+          return p;
+        });
+        c.userData = { wings, ph: Math.random() * 6, x: (Math.random() - 0.5) * 3.2, y: (Math.random() - 0.5) * 2.2, d: Math.random() * 0.4 };
+        g.add(c);
+        g.userData.crows.push(c);
+      }
+      g.visible = false;
+      camera.add(g);
+      return g;
+    },
+    burnt() {
+      const g = new Group(), ch = sm(788486, { roughness: 1, emissive: 2362372, emissiveIntensity: 1 }), em = bm(16734736);
+      const head = MM(SPH(0.45, 18, 14), ch, 0, 0, 0);
+      head.scale.set(0.9, 1.15, 0.9);
+      g.add(head);
+      g.userData.cracks = [];
+      for (let i = 0; i < 16; i++) {
+        const a = Math.random() * 2.2 - 1.1, b = Math.random() * 2 - 1, c = MM(BX(0.012, 0.12 + Math.random() * 0.2, 0.012), em, Math.sin(a) * 0.4, b * 0.45, Math.cos(a) * 0.38);
+        c.rotation.z = Math.random() * 3;
+        g.add(c);
+        g.userData.cracks.push(c);
+      }
+      [-1, 1].forEach((sx) => {
+        const e = MM(SPH(0.09, 8, 8), bm(16773328), sx * 0.17, 0.12, 0.36);
+        e.scale.set(1, 1.3, 0.5);
+        g.add(e);
+        g.add(MM(SPH(0.035, 6, 6), bm(0), sx * 0.17, 0.1, 0.4));
+      });
+      g.add(MM(SPH(0.12, 10, 8), bm(16726528), 0, -0.25, 0.3).translateZ(0));
+      g.children[g.children.length - 1].scale.set(1.2, 1, 0.4);
+      const jaw = new Group();
+      jaw.position.set(0, -0.3, 0);
+      jaw.add(MM(BX(0.5, 0.2, 0.4), ch, 0, -0.1, 0.18));
+      g.add(jaw);
+      g.userData.jaw = jaw;
+      g.add(MM(BX(1, 1.8, 0.5), ch, 0, -1.4, 0));
+      g.userData.arms = [-1, 1].map((sx) => {
+        const a = MM(CYL(0.08, 0.05, 1.6, 6), ch, sx * 0.7, -0.7, 0.5);
+        a.rotation.z = sx * 0.9;
+        a.rotation.x = -0.8;
+        g.add(a);
+        return a;
+      });
+      g.visible = false;
+      camera.add(g);
+      return g;
+    }
+  };
+  Object.keys(BUILD3).forEach((k) => {
+    Object.defineProperty(scareChars, k, { configurable: true, enumerable: false, get() {
+      const o = BUILD3[k]();
+      Object.defineProperty(scareChars, k, { value: o, writable: true, configurable: true, enumerable: true });
+      return o;
+    } });
+  });
+  Object.assign(EXTRA, {
+    tallman: () => {
+      const g = getChar("tallman");
+      return lunge(g, { S: 1.05, z0: -17, y0: 0.1, y1: 0.15, inMs: 240, dark: true, sf: "growl", scream: true, fx: "#000000cc", hold: 1500, idle: (k, t, g2) => {
+        const s = Math.floor(k * 16);
+        g2.userData.head.rotation.z = (s * 7 % 5 - 2) * 0.12;
+        g2.userData.head.rotation.y = (s * 3 % 4 - 1.5) * 0.1;
+        g2.visible = Math.random() > 0.05;
+        g2.userData.arms.forEach((a, i) => a.rotation.x = Math.sin(t * 0.3 + i) * 0.06);
+      } });
+    },
+    crawler: () => {
+      const g = getChar("crawler");
+      return lunge(g, { S: 1.1, y0: 5.5, z0: -2.9, y1: 0.7, inMs: 200, lin: true, dark: true, sf: "hiss", scream: true, fx: "#300000bb", hold: 1500, idle: (k, t, g2) => {
+        g2.userData.head.rotation.z = Math.sin(t * 1.7) * 0.12;
+        g2.userData.mouth.scale.set(1.3, 0.35 + Math.abs(Math.sin(t * 0.6)) * 1.3, 0.4);
+        g2.userData.hair.forEach((h2, i) => h2.rotation.z = h2.userData.b + Math.sin(t * 0.8 + i) * 0.05);
+        g2.userData.arms.forEach((a, i) => a.rotation.x = Math.sin(t * 0.7 + i * 2) * 0.12);
+      }, up: true });
+    },
+    twins: () => {
+      const g = getChar("twins");
+      return lunge(g, { S: 1.15, z0: -8, y0: -0.95, y1: -0.95, inMs: 140, dark: true, sf: "laugh", fx: "#6090ff55", hold: 1700, idle: (k, t, g2) => {
+        const s = k > 0.35 ? 1 : 0;
+        g2.userData.a.rotation.z = s * 0.22;
+        g2.userData.b.rotation.z = -s * 0.22;
+        g2.visible = !(k > 0.6 && k < 0.64);
+      } });
+    },
+    hanged: () => {
+      const g = getChar("hanged");
+      return lunge(g, { S: 1.15, y0: 6, z0: -2.8, y1: 0.1, inMs: 170, lin: true, dark: true, sf: "growl", scream: true, fx: "#900000aa", hold: 1500, idle: (k, t, g2) => {
+        g2.rotation.z = Math.sin(t * 0.35) * 0.14;
+        g2.userData.arms.forEach((a, i) => a.rotation.z = (i ? 1 : -1) * (0.12 + Math.sin(t * 0.5 + i) * 0.08));
+      }, up: true });
+    },
+    mirror: () => {
+      const g = getChar("mirror");
+      g.userData.cracks.forEach((c) => c.visible = false);
+      g.userData.face.position.z = 0.02;
+      return lunge(g, { S: 1.25, z0: -4.4, y0: 0, y1: 0, inMs: 120, dark: true, sf: "hiss", scream: true, fx: "#ffffffcc", hold: 1700, idle: (k, t, g2) => {
+        g2.userData.cracks.forEach((c, i) => c.visible = k > (i + 1) / 12);
+        g2.userData.face.position.z = 0.02 + k * 0.55;
+        g2.userData.face.scale.setScalar(1 + k * 0.25);
+        g2.userData.mouth.scale.set(1 + k, 0.4 + k * 5, 0.3);
+        g2.userData.hands.forEach((h2, i) => h2.position.z = 0.06 + Math.sin(t * 3 + i) * 0.03);
+        if (Math.random() < 0.1) flashFx("#ffffff44");
+      } });
+    },
+    painting: () => {
+      const g = getChar("painting");
+      return lunge(g, { S: 1.2, z0: -3.6, y0: 0, y1: 0, inMs: 110, dark: true, sf: "growl", scream: true, fx: "#ffcc6666", hold: 1800, idle: (k, t, g2) => {
+        const o = Math.min(1, k * 5);
+        g2.userData.lids.forEach((l) => l.scale.setScalar(Math.max(0.02, 1 - o)));
+        g2.userData.pupils.forEach((p) => {
+          p.position.x = Math.sign(p.position.x) * 0.2 * (1 - k * 0.5);
+        });
+        g2.userData.mouth.scale.set(1 + k * 0.8, 0.15 + Math.max(0, k - 0.35) * 9, 0.3);
+        g2.rotation.z = Math.sin(t * 1.2) * 0.02 * k;
+      } });
+    },
+    crows: async () => {
+      const g = getChar("crows");
+      g.visible = true;
+      g.scale.setScalar(AS());
+      sfx("flutter");
+      setTimeout(() => sfx("cackle"), 120);
+      setTimeout(sting, 300);
+      await anim(1500, (k) => {
+        g.userData.crows.forEach((c) => {
+          const u = c.userData, e = Math.pow(Math.max(0, Math.min(1, (k - u.d) / (1 - u.d))), 1.7);
+          c.position.set(u.x * (1 + e * 1.4), u.y + Math.sin(k * 30 + u.ph) * 0.08, -15 + e * 16.5);
+          c.rotation.set(0, 0, 0);
+          c.rotation.x = 0.15;
+          const f = Math.sin(k * 70 + u.ph) * 0.9;
+          u.wings[0].rotation.z = f;
+          u.wings[1].rotation.z = -f;
+        });
+        camera.rotation.z = (Math.random() - 0.5) * 0.03;
+      });
+      flashFx("#000000dd");
+      g.visible = false;
+      camera.rotation.z = 0;
+    },
+    burnt: () => {
+      const g = getChar("burnt");
+      return lunge(g, { S: 1.35, z0: -10, y0: -0.1, y1: -0.2, inMs: 150, dark: true, sf: "growl", scream: true, fx: "#ff5a10bb", hold: 1500, idle: (k, t, g2) => {
+        g2.userData.jaw.rotation.x = 0.25 + Math.abs(Math.sin(t * 0.7)) * 0.5;
+        g2.userData.cracks.forEach((c) => c.visible = Math.random() > 0.15);
+        g2.userData.arms.forEach((a, i) => a.rotation.x = -0.8 + Math.sin(t * 0.8 + i * 2) * 0.2);
+        g2.rotation.z = Math.sin(t * 0.5) * 0.05;
+        if (Math.random() < 0.1) flashFx("#ff6a1044");
+      } });
+    }
+  });
+  ["tallman", "crawler", "twins", "hanged", "mirror", "painting", "crows", "burnt"].forEach((k) => SCARES.push(k));
+  Object.assign(SCARE_LINES, {
+    tallman: [["Don't look at me.", 0.1, 0.45, 1], ["I have been watching you all night.", 0.15, 0.5, 1]],
+    crawler: [["Behind you... above you.", 0.3, 0.5, 1], ["Why are you looking down?", 0.25, 0.55, 1]],
+    twins: [["Come play with us.", 1.8, 0.7, 1], ["Forever... and ever... and ever.", 1.7, 0.65, 1]],
+    hanged: [["Stay with me.", 0.1, 0.45, 1], ["I wait for you.", 0.15, 0.5, 1]],
+    mirror: [["Is that really you?", 0.4, 0.55, 1], ["I take your place.", 0.3, 0.5, 1]],
+    painting: [["The eyes follow you.", 0.2, 0.5, 1], ["I am watching.", 0.15, 0.45, 1]],
+    crows: [["Caw! Caw! Caw!", 1.6, 1.2, 0]],
+    burnt: [["It burns... it burns!", 0.1, 0.5, 1], ["Join the fire.", 0.1, 0.45, 1]]
+  });
+  var _lunge = lunge;
+  lunge = function(g, o) {
+    if (SCARE_LV >= 2) {
+      o = Object.assign({}, o);
+      o.inMs = Math.max(90, (o.inMs || 520) * (SCARE_LV >= 3 ? 0.22 : 0.35));
+      delete o.sf0;
+      const en = o.enter;
+      let st = 0;
+      o.enter = (k, gg) => {
+        if (!st && k > 0.7) {
+          st = 1;
+          sting();
+        }
+        en && en(k, gg);
+      };
+      const id = o.idle, amp = SCARE_LV >= 3 ? 0.07 : 0.04;
+      o.idle = (k, t, gg) => {
+        id && id(k, t, gg);
+        camera.rotation.z = (Math.random() - 0.5) * amp;
+        if (SCARE_LV >= 3 && Math.random() < 0.1) flashFx("#ff000055");
+      };
+      o.hold = (o.hold || 1e3) * 1.1;
+    }
+    return _lunge(g, o);
+  };
+  var _jumpScare = jumpScare;
+  jumpScare = async function(kind) {
+    if (!scareOn || scaring || G.phase === "setup" || G.over) return;
+    let k = kind;
+    if (!k) {
+      do {
+        k = SCARES[rnd(SCARES.length)];
+      } while (k === lastScare);
+    }
+    if (SCARE_LV >= 2 && !EXTRA[k]) setTimeout(sting, 260);
+    await _jumpScare(k);
+    if (SCARE_LV >= 3 && Math.random() < 0.3) {
+      await sleep(1100 + Math.random() * 1400);
+      if (scareOn && !G.over) await jumpScare();
+    }
+  };
+  var _peek = peekGhost;
+  peekGhost = async function() {
+    if (SCARE_LV >= 2) return jumpScare();
+    return _peek();
+  };
+  var lastAmb = 0;
+  document.addEventListener("click", (e) => {
+    if (SCARE_LV < 2 || !scareOn || scaring || !e.target.closest("button")) return;
+    const now2 = Date.now();
+    if (now2 - lastAmb < (SCARE_LV >= 3 ? 15e3 : 3e4)) return;
+    if (Math.random() < (SCARE_LV >= 3 ? 0.14 : 0.07)) {
+      lastAmb = now2;
+      setTimeout(() => {
+        const free = !showCard.cur && !$("#modal").classList.contains("show") && G.phase !== "setup" && G.view !== "box" && !G.over;
+        if (free) jumpScare();
+      }, 250 + Math.random() * 900);
+    }
+  }, true);
+  function applyScareLv() {
+    scareOn = SCARE_LV > 0;
+    const b = $("#scareBtn");
+    b.style.opacity = scareOn ? 1 : 0.4;
+    b.textContent = ["\u{1F47B}", "\u{1F47B}", "\u{1F631}", "\u{1F480}"][SCARE_LV];
+    b.title = "Scare level: " + LV_NAME[SCARE_LV];
+    try {
+      localStorage.setItem("lhh_scare", SCARE_LV);
+    } catch (e) {
+    }
+  }
+  $("#scareBtn").onclick = () => {
+    SCARE_LV = (SCARE_LV + 1) % 4;
+    applyScareLv();
+    mToast("\u{1F47B} " + LV_NAME[SCARE_LV] + (SCARE_LV === 3 ? " \u2014 really scary! Not for little ones." : ""), 2600);
+  };
+  applyScareLv();
+  window.__scare = (k) => jumpScare(k);
+  window.__SC = () => SCARES.slice();
+  window.__lv = (v) => {
+    SCARE_LV = v;
+    applyScareLv();
+  };
   renderCfg();
   $("#modeSeg").onclick = (e) => {
     const b = e.target.closest("[data-m]");

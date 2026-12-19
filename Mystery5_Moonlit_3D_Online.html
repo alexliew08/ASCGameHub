@@ -105,7 +105,7 @@ body:not(.net) #roomBtn{display:none}
   <div class="setupbtns"><button class="btn ghost" id="lbBack">← Back</button></div>
 </section>
 <div id="rcBanner" hidden><span>📡 Connection lost</span><button id="rcGo" type="button">🔄 Reconnect</button></div>
-<style>html,body,button,.btn,.chip,.ib{touch-action:manipulation}#lbRoom .bt.st.rd{background:#3a3f78;color:#ffd24a;white-space:nowrap}#lbRoom .bt.st.rd.ok{background:#1f6a3a;color:#fff}#lbRoom .bt.kick{min-width:0;padding-left:12px;padding-right:12px}#lbStart:disabled{opacity:.5;cursor:not-allowed}#turnBar{position:fixed;top:calc(env(safe-area-inset-top,0px) + 4px);left:50%;transform:translateX(-50%);z-index:60;padding:6px 16px;border-radius:999px;font-weight:800;font-size:15px;background:#2a3382;color:#fff;border:2px solid #5461d0;box-shadow:0 4px 12px rgba(0,0,0,.4);pointer-events:none;display:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}#turnBar.show{display:block}#turnBar.mine{background:#1f8a4a;border-color:#7cf0a4;animation:tbp 1.2s ease-in-out infinite}@keyframes tbp{50%{transform:translateX(-50%) scale(1.07)}}body.net header .ib{width:44px!important;height:44px!important}#lbRoom .sw{min-width:48px;min-height:48px}#lbRoom .bt{min-height:44px}#rcBanner{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:99999;background:#7a1f1f;color:#fff;padding:8px 8px 8px 14px;border-radius:999px;font-weight:800;display:flex;gap:10px;align-items:center;box-shadow:0 6px 18px rgba(0,0,0,.45)}#rcBanner[hidden]{display:none}#rcGo{border:0;border-radius:999px;padding:8px 14px;font-weight:900;background:#ffd24a;color:#3a2600;font-family:inherit;cursor:pointer}#rcGo:disabled{opacity:.6}</style>
+<style>html,body,button,.btn,.chip,.ib{touch-action:manipulation}#lbRoom .bt.st.rd{background:#3a3f78;color:#ffd24a;white-space:nowrap}#lbRoom .bt.st.rd.ok{background:#1f6a3a;color:#fff}#lbRoom .bt.kick{min-width:0;padding-left:12px;padding-right:12px}#lbStart:disabled{opacity:.5;cursor:not-allowed}body.cpuTurn #overlay{opacity:0!important;pointer-events:none!important;transition:none!important}body.cpuTurn #turnBar.show:not(.mine){background:#4a2f8a;border-color:#b394ff}#turnBar{position:fixed;top:calc(env(safe-area-inset-top,0px) + 4px);left:50%;transform:translateX(-50%);z-index:60;padding:6px 16px;border-radius:999px;font-weight:800;font-size:15px;background:#2a3382;color:#fff;border:2px solid #5461d0;box-shadow:0 4px 12px rgba(0,0,0,.4);pointer-events:none;display:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}#turnBar.show{display:block}#turnBar.mine{background:#1f8a4a;border-color:#7cf0a4;animation:tbp 1.2s ease-in-out infinite}@keyframes tbp{50%{transform:translateX(-50%) scale(1.07)}}body.net header .ib{width:44px!important;height:44px!important}#lbRoom .sw{min-width:48px;min-height:48px}#lbRoom .bt{min-height:44px}#rcBanner{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:99999;background:#7a1f1f;color:#fff;padding:8px 8px 8px 14px;border-radius:999px;font-weight:800;display:flex;gap:10px;align-items:center;box-shadow:0 6px 18px rgba(0,0,0,.45)}#rcBanner[hidden]{display:none}#rcGo{border:0;border-radius:999px;padding:8px 14px;font-weight:900;background:#ffd24a;color:#3a2600;font-family:inherit;cursor:pointer}#rcGo:disabled{opacity:.6}</style>
 
 <!-- APP -->
 <style>
@@ -4733,7 +4733,7 @@ if(!window.M5_NET.firebase&&!window.M5_NET.relay)window.M5_NET.firebase='https:/
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 let GEN=0;
 const hang=()=>new Promise(()=>{});
-async function sleep(ms){const g=GEN;await new Promise(r=>setTimeout(r,window.__fast?Math.min(ms,3):ms));if(g!==GEN)await hang();}
+async function sleep(ms){const g=GEN;try{const _c=G&&G.players&&G.players[G.cur];if(_c&&_c.bot)ms=Math.round(ms*.4);}catch(e){}await new Promise(r=>setTimeout(r,window.__fast?Math.min(ms,3):ms));if(g!==GEN)await hang();}
 const rnd=n=>Math.floor(Math.random()*n);
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -5227,9 +5227,9 @@ function botTick(){
  if(!G||!G.players||!G.players.length)return;const p=G.players[G.cur];const isBot=!!(p&&p.bot&&!G.over&&(G.started||G.phase==='pick'));
  document.body.classList.toggle('botturn',isBot||NET.tick());if(!isBot)return;
  const now=Date.now(),ov=$('#overlay').classList.contains('open');let key,delay,fn;
- if(ov){key='m|'+$('#modal').textContent.slice(0,80)+$('#modal').querySelectorAll('.btn').length;delay=1700;fn=()=>botModal(p)}
- else if(G.pick){key='p|'+G.cur+'|'+[...G.pick.ids].join(',');delay=800;fn=()=>{const ids=[...G.pick.ids];onNode(G.phase==='pick'?ids[rnd(ids.length)]:botChooseNode(p,ids),true)}}
- else if(G.waiter&&G.phase==='roll'){key='r|'+G.cur+'|'+G.log.length+'|'+p.node+'|'+p.hand.length;delay=1000;fn=()=>{const nd=NODES[p.node];act((nd.type==='area'&&!p.crystals[p.node])?{t:'guard',_bot:1}:{t:'roll',_bot:1})}}
+ if(ov){key='m|'+$('#modal').textContent.slice(0,80)+$('#modal').querySelectorAll('.btn').length;delay=550;fn=()=>botModal(p)}
+ else if(G.pick){key='p|'+G.cur+'|'+[...G.pick.ids].join(',');delay=300;fn=()=>{const ids=[...G.pick.ids];onNode(G.phase==='pick'?ids[rnd(ids.length)]:botChooseNode(p,ids),true)}}
+ else if(G.waiter&&G.phase==='roll'){key='r|'+G.cur+'|'+G.log.length+'|'+p.node+'|'+p.hand.length;delay=400;fn=()=>{const nd=NODES[p.node];act((nd.type==='area'&&!p.crystals[p.node])?{t:'guard',_bot:1}:{t:'roll',_bot:1})}}
  else return;
  if(key!==BOT.key){BOT.key=key;BOT.t=now;return}
  if(now-BOT.t<delay)return;
@@ -5872,16 +5872,19 @@ window.__m5net=NET;
  const wake=async()=>{try{if(!wl&&navigator.wakeLock){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null;});}}catch(e){}};
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&NET.role!=='off')wake();});
  setInterval(()=>{
-  const on=NET.role!=='off'&&!$('#app').hidden&&G&&G.players&&G.players.length&&!G.over&&G.players[G.cur];
+  const on=!$('#app').hidden&&G&&G.players&&G.players.length&&!G.over&&G.players[G.cur]&&(NET.role!=='off'||G.players[G.cur].bot);
   if(!on){bar.className='';was=null;return;}
-  wake();
-  const mine=!NET.theirTurn();
+  if(NET.role!=='off')wake();
+  const mine=!NET.theirTurn()&&!G.players[G.cur].bot;
   if(mine){bar.className='show mine';bar.textContent='🎲 YOUR TURN!';}
-  else{bar.className='show';bar.textContent='⏳ '+G.players[G.cur].name+"'s turn…";}
+  else{bar.className='show';bar.textContent=(G.players[G.cur].bot?'🤖 ':'⏳ ')+G.players[G.cur].name+"'s turn…";}
   if(mine&&was===false){try{navigator.vibrate&&navigator.vibrate([200,100,200]);}catch(e){}try{[660,880].forEach((f,i)=>setTimeout(()=>beep(f,.15,'triangle',.07),i*140));}catch(e){}}
   was=mine;
  },500);
 }
+
+/* ---- computer turns: hide card/effect pop-ups, show only whose turn it is ---- */
+setInterval(()=>{try{const c=G&&G.players&&!G.over&&!$('#app').hidden&&G.players[G.cur];document.body.classList.toggle('cpuTurn',!!(c&&c.bot));}catch(e){}},150);
 
 renderSetup();
 })();

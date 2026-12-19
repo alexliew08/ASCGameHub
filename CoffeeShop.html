@@ -347,7 +347,7 @@ function viewFor(pub,hand,myId,view){
   return g;
 }
 function defaultAnswer(sp){return String(sp.kind==='cofPick'?sp.keys[0]:sp.kind==='ingPick'?sp.items[0].key:sp.kind==='playerPick'?sp.opts[0].v:sp.kind==='deckPick'?sp.items[0].id:1)}
-function validAnswer(sp,v){v=String(v);
+function validAnswer(sp,v){v=String(v);if(sp.cancel&&v==='cancel')return true;
   if(sp.kind==='cofPick')return sp.keys.some(k=>String(k)===v);
   if(sp.kind==='ingPick')return sp.items.some(x=>String(x.key)===v);
   if(sp.kind==='playerPick')return sp.opts.some(o=>String(o.v)===v);
@@ -388,6 +388,9 @@ class Guest{
     this.unsubs.push(b.listen(R(c,'pub'),v=>{this.pub=v;this.refresh()}));
     this.unsubs.push(b.listen(R(c,'hands/'+this.UID),v=>{this.hand=v||[];this.refresh()}));
     this.unsubs.push(b.listen(R(c,'ask/'+this.UID),v=>this.onAsk(v)));
+    this.timers.push(setInterval(async()=>{try{const v=await b.get(R(c,'ask/'+this.UID));if(!v||!v.qid||v.qid===this.curQ)return;const la=this.lastAns;
+      if(la&&la.qid===v.qid){if(Date.now()-la.at>3000){la.at=Date.now();this.send({t:'answer',qid:la.qid,value:la.value})}return}
+      this.onAsk(v)}catch(e){}},1500));
     this.timers.push(setInterval(()=>{b.update(R(c,'players/'+this.UID),{seen:b.now(),connected:true}).then(()=>{this.lastOk=Date.now()},()=>{})},4000));
   }
   setReady(v){return this.b.update(R(this.code,'players/'+this.UID),{ready:!!v})}
@@ -420,7 +423,7 @@ class Guest{
     if(!v){if(this.curQ){this.curQ=null;if(o){o.style.display='none';o.innerHTML=''}}return}
     if(v.qid===this.curQ)return;this.curQ=v.qid;
     const bd=root.buildAsk(v.spec);const val=await root.modal(bd.html,bd.btns);
-    if(this.curQ===v.qid){this.curQ=null;this.send({t:'answer',qid:v.qid,value:String(val)})}
+    if(this.curQ===v.qid){this.curQ=null;this.lastAns={qid:v.qid,value:String(val),at:Date.now()};this.send({t:'answer',qid:v.qid,value:String(val)})}
   }
   teardown(){this.timers.forEach(clearInterval);this.timers=[];this.unsubs.forEach(u=>u());this.unsubs=[]}
   async leave(){
@@ -471,6 +474,7 @@ class Host{
     b.onDisconnectSet(R(c,'players/'+this.UID+'/connected'),false);
     this.unsubs.push(b.listen(R(c,'players'),v=>{this.pl=v||{};if(this.on.lobby)this.on.lobby(this.players())}));
     this.timers.push(setInterval(()=>{b.update(R(c,'players/'+this.UID),{seen:b.now(),connected:true}).then(()=>{this.lastOk=Date.now()},()=>{})},4000));
+    this.timers.push(setInterval(()=>{const t=Date.now();for(const id of Object.keys(this.pend)){const pd=this.pend[id];if(pd&&t-(pd.at||0)>3500){pd.at=t;this.b.set(R(c,'ask/'+id),{qid:pd.qid,spec:pd.spec})}}},1500));
     this.timers.push(setInterval(()=>this.checkAbsence(),root.NET&&root.NET.tickMs||1000));
   }
   players(){return Object.entries(this.pl).map(([id,p])=>({id,name:p.name,seat:p.seat==null?99:p.seat,bot:!!p.bot,host:id===this.UID,connected:p.connected!==false,ready:!!p.ready})).sort((a,z)=>a.seat-z.seat||String(a.name).localeCompare(z.name)||(a.id<z.id?-1:1))}
@@ -526,7 +530,7 @@ class Host{
   askRemote(p,sp){
     const qid='q'+(++this.q)+Math.random().toString(36).slice(2,6);
     return new Promise(res=>{
-      this.pend[p.id]={qid,spec:sp,resolve:v=>{delete this.pend[p.id];this.b.remove(R(this.code,'ask/'+p.id));res(v)}};
+      this.pend[p.id]={qid,spec:sp,at:Date.now(),resolve:v=>{delete this.pend[p.id];this.b.remove(R(this.code,'ask/'+p.id));res(v)}};
       this.b.set(R(this.code,'ask/'+p.id),{qid,spec:sp});
     });
   }
@@ -815,11 +819,12 @@ function modal(html,btns=[],noClose){return new Promise(res=>{
 })}
 const isAsk=p=>!!(p&&p.remote&&!p.covered);
 function buildAsk(sp){
+ const cb=sp.cancel?[{l:'↩ Cancel',v:'cancel'}]:[];
  const cof=x=>`<div data-v="${x}">${cardHTML({id:x,type:'cof',key:x},'click')}</div>`;
- if(sp.kind==='cofPick')return{html:`<h2>${sp.title}</h2><div class="pick">${sp.keys.map(cof).join('')}</div>`,btns:[]};
+ if(sp.kind==='cofPick')return{html:`<h2>${sp.title}</h2><div class="pick">${sp.keys.map(cof).join('')}</div>`,btns:cb};
  if(sp.kind==='ingPick')return{html:`<h2>${sp.title}</h2><div class="pick">${sp.items.map(x=>`<div data-v="${x.key}">${cardHTML({id:x.key,type:'ing',key:x.key},'click',`<span class="badge">×${x.n}</span>`)}</div>`).join('')}</div>`,btns:[]};
- if(sp.kind==='deckPick')return{html:`<h2>${sp.title}</h2><div class="pick">${sp.items.map(x=>`<div data-v="${x.id}">${cardHTML({id:x.id,type:x.type,key:x.key},'click',`<span class="badge">×${x.n}</span>`)}</div>`).join('')}</div>`,btns:[]};
- if(sp.kind==='playerPick')return{html:`<h2>${sp.title}</h2>`,btns:sp.opts.map(o=>({l:o.l,v:o.v}))};
+ if(sp.kind==='deckPick')return{html:`<h2>${sp.title}</h2><div class="pick">${sp.items.map(x=>`<div data-v="${x.id}">${cardHTML({id:x.id,type:x.type,key:x.key},'click',`<span class="badge">×${x.n}</span>`)}</div>`).join('')}</div>`,btns:cb};
+ if(sp.kind==='playerPick')return{html:`<h2>${sp.title}</h2>`,btns:sp.opts.map(o=>({l:o.l,v:o.v})).concat(cb)};
  return{html:`<h2>${sp.title}</h2>${sp.card?`<div style="--w:110px" class="big">${cardHTML(sp.card)}</div>`:''}${sp.body?`<div>${sp.body}</div>`:''}`,btns:[{l:'OK',v:1,c:'pri'}]};
 }
 function ask(p,sp){if(isAsk(p))return NET.askRemote(p,sp);const b=buildAsk(sp);return modal(b.html,b.btns)}
@@ -957,35 +962,38 @@ async function playAction(p,c){
   const vs=G.players.filter(q=>q!==p&&(cof?q.coffees.some(x=>!p.coffees.includes(x)):q.hand.length));
   if(!vs.length){if(p.human)await modal(cof?'<h2>Nobody has a coffee you can take!</h2>':'<h2>Nobody has cards to take!</h2>',[{l:'OK',v:1}]);else if(isAsk(p))await ask(p,{kind:'notice',title:cof?'Nobody has a coffee you can take!':'Nobody has cards to take!'});return false}
   let v;
-  if(isAsk(p)||p.human){const vopts=vs.map(q=>({l:cof?`${q.name} – ${q.coffees.filter(x=>!p.coffees.includes(x)).map(x=>COF[x].t[0]+COF[x].t.slice(1).toLowerCase()).join(', ')}`:`${q.name} (${q.hand.length} cards)`,v:G.players.indexOf(q)}));const i=await ask(p,{kind:'playerPick',title:cof?'Steal a coffee from…':'Take a card from…',opts:vopts});v=G.players[+i]}
+  if(isAsk(p)||p.human){const vopts=vs.map(q=>({l:cof?`${q.name} – ${q.coffees.filter(x=>!p.coffees.includes(x)).map(x=>COF[x].t[0]+COF[x].t.slice(1).toLowerCase()).join(', ')}`:`${q.name} (${q.hand.length} cards)`,v:G.players.indexOf(q)}));const i=await ask(p,{kind:'playerPick',title:cof?'Steal a coffee from…':'Take a card from…',opts:vopts,cancel:true});if(i==='cancel')return false;v=G.players[+i]}
   else if(vs.length===1)v=vs[0];
   else v=vs.slice().sort((a,b)=>cof?(b.coffees.length-a.coffees.length):(b.hand.length-a.hand.length))[0];
-  p.hand=p.hand.filter(x=>x!==c);G.discard.push(c);
+  const spend=()=>{p.hand=p.hand.filter(x=>x!==c);G.discard.push(c)};
   if(cof){
    const opts=v.coffees.filter(x=>!p.coffees.includes(x));
    let ck;
-   if(isAsk(p)&&opts.length>1)ck=await ask(p,{kind:'cofPick',title:`Which coffee do you steal from ${v.name}?`,keys:opts});
-   else if(p.human&&opts.length>1)ck=await modal(`<h2>Which coffee do you steal from ${v.name}?</h2><div class="pick">${opts.map(x=>`<div data-v="${x}">${cardHTML({id:x,type:'cof',key:x},'click')}</div>`).join('')}</div>`);
+   if(isAsk(p)&&opts.length>1)ck=await ask(p,{kind:'cofPick',title:`Which coffee do you steal from ${v.name}?`,keys:opts,cancel:true});
+   else if(p.human&&opts.length>1)ck=await modal(`<h2>Which coffee do you steal from ${v.name}?</h2><div class="pick">${opts.map(x=>`<div data-v="${x}">${cardHTML({id:x,type:'cof',key:x},'click')}</div>`).join('')}</div>`,[{l:'↩ Cancel',v:'cancel'}]);
    else ck=opts.slice().sort((a,b)=>COF[b].d.length-COF[a].d.length)[0];
+   if(ck==='cancel')return false;spend();
    v.coffees=v.coffees.filter(x=>x!==ck);p.coffees.push(ck);
    log(p.human?`You steal <b>${COF[ck].t}</b> from ${v.name}! Wow, very lucky!`:v.human?`Someone steals <b>${COF[ck].t}</b> from you!`:`${p.name} steals <b>${COF[ck].t}</b> from ${v.name}! Wow, very lucky!`);
    if(v.human&&!G.hot)await modal(`<h2>Someone stole your coffee!</h2><div class="big">${cardHTML({id:ck,type:'cof',key:ck})}</div>`,[{l:'OK',v:1}]);
    else if(isAsk(v))await ask(v,{kind:'notice',title:'Someone stole your coffee!',card:{id:ck,type:'cof',key:ck}});
    render();if(p.coffees.length>=G.target)win(p);return true}
+  spend();
   const st=v.hand.splice(Math.floor(Math.random()*v.hand.length),1)[0];p.hand.push(st);if(typeof T3!=='undefined'&&T3.flyTo){if(v.human)T3.flyTo(st.id,G.players.indexOf(p));if(p.human)T3.flyFrom(st.id,G.players.indexOf(v))}
   log(p.human?`You take <b>${cardName(st)}</b> from ${v.name}!`:v.human?`Someone takes <b>${cardName(st)}</b> from you!`:`${p.name} takes a card from ${v.name}!`);
   if(v.human&&!G.hot)await modal(`<h2>Someone took your ${st.type==='ing'?'ingredient':'card'}!</h2><div class="big">${cardHTML(st)}</div>`,[{l:'OK',v:1}]);
   else if(isAsk(v))await ask(v,{kind:'notice',title:`Someone took your ${st.type==='ing'?'ingredient':'card'}!`,card:{id:st.id,type:st.type,key:st.key}});
   render();return true;
  }
- p.hand=p.hand.filter(x=>x!==c);G.discard.push(c);
+ if(k!=='choose'){p.hand=p.hand.filter(x=>x!==c);G.discard.push(c)}
  if(k==='draw2'){log(p.human?'You draw 2 cards.':`${p.name} plays Take 2 Cards.`);await drawCard(p);await drawCard(p)}
  if(k==='choose'){
   const kinds=[];G.deck.forEach(x=>{if(x.type!=='pun'&&!kinds.find(y=>y.key===x.key&&y.type===x.type))kinds.push(x)});
   let pick=null;
-  if(isAsk(p)&&kinds.length){const id=await ask(p,{kind:'deckPick',title:'Choose a card from the deck',items:kinds.map(x=>({id:x.id,type:x.type,key:x.key,n:G.deck.filter(y=>y.key===x.key&&y.type===x.type).length}))});pick=G.deck.find(x=>x.id==id)}
-  else if(p.human&&kinds.length){const id=await modal(`<h2>Choose a card from the deck</h2><div class="pick">${kinds.map(x=>`<div data-v="${x.id}">${cardHTML(x,'click',`<span class="badge">×${G.deck.filter(y=>y.key===x.key&&y.type===x.type).length}</span>`)}</div>`).join('')}</div>`);pick=G.deck.find(x=>x.id==id)}
+  if(isAsk(p)&&kinds.length){const id=await ask(p,{kind:'deckPick',cancel:true,title:'Choose a card from the deck',items:kinds.map(x=>({id:x.id,type:x.type,key:x.key,n:G.deck.filter(y=>y.key===x.key&&y.type===x.type).length}))});if(id==='cancel')return false;pick=G.deck.find(x=>x.id==id)}
+  else if(p.human&&kinds.length){const id=await modal(`<h2>Choose a card from the deck</h2><div class="pick">${kinds.map(x=>`<div data-v="${x.id}">${cardHTML(x,'click',`<span class="badge">×${G.deck.filter(y=>y.key===x.key&&y.type===x.type).length}</span>`)}</div>`).join('')}</div>`,[{l:'↩ Cancel',v:'cancel'}]);if(id==='cancel')return false;pick=G.deck.find(x=>x.id==id)}
   else if(kinds.length){const nd=needs(p);const held=handCount(p);const ing=kinds.filter(x=>x.type==='ing').sort((a,b)=>((nd[b.key]||0)-(held[b.key]||0))-((nd[a.key]||0)-(held[a.key]||0)));pick=ing[0]||kinds[0];pick=G.deck.find(x=>x.key===pick.key&&x.type===pick.type)}
+  p.hand=p.hand.filter(x=>x!==c);G.discard.push(c);
   if(pick){G.deck=shuffle(G.deck.filter(x=>x!==pick));p.hand.push(pick);log(p.human?`You pick <b>${cardName(pick)}</b> from the deck.`:`${p.name} searches the deck.`)}
  }
  render();return true;
@@ -1026,7 +1034,7 @@ async function botTurn(p){
 /* human UI */
 function humanMsg(){
  if(G.over)setMsg('Game over');
- else if(G.phase==='draw')setMsg('Your turn — pick ONE: draw, play a booster, or make coffee');
+ else if(G.phase==='draw')setMsg('Your turn — pick 1 action');
  else if(G.phase==='main')setMsg('Make more coffees, or End turn');
  else if(G.phase==='discard')setMsg(`Too many cards! Tap ${P().hand.length-LIMIT} card(s) to discard`);
 }
@@ -1043,7 +1051,7 @@ function render(keepMsg){
  const me=G.players[0];
  const dots=p=>{let d='';for(let i=0;i<G.target;i++)d+=`<i class="${i<p.coffees.length?'on':''}"></i>`;return d};
  const rr=recRows();
- $('#opps').innerHTML=G.players.map((p,i)=>`<div class="pl ${G.cur===i&&!G.over?'cur':''} ${i===0?'me':''}" data-pi="${i}"><span class="av" style="background:${AVC[(p.ci==null?i:p.ci)%6]}">${((i===0&&!G.hot)?'You':p.name)[0]}</span><span class="pn"><b>${(i===0&&!G.hot)?'You':p.name}</b><em>🃏 ${p.hand.length}${p.online===false?' 💤':''}</em></span><span class="dots">${dots(p)}</span><span class="cc">☕ ${p.coffees.length}/${G.target}</span></div>`).join('')+`<button id="bRec" class="recb">📖<span class="rt"> Recipes</span>${rr.ready?`<span class="bd">${rr.ready}</span>`:''}</button>`;
+ $('#opps').innerHTML=G.players.map((p,i)=>`<div class="pl ${G.cur===i&&!G.over?'cur':''} ${i===0?'me':''}" data-pi="${i}"><span class="av" style="background:${AVC[(p.ci==null?i:p.ci)%6]}">${((i===0&&!G.hot)?'You':p.name)[0]}</span><span class="pn"><b>${(i===0&&!G.hot)?'You':p.name}</b><em>${p.hand.length} cards${p.online===false?' 💤':''}</em></span><span class="dots">${dots(p)}</span><span class="cc">☕ ${p.coffees.length}/${G.target}</span></div>`).join('')+`<button id="bRec" class="recb">📖<span class="rt"> Recipes</span>${rr.ready?`<span class="bd">${rr.ready}</span>`:''}</button>`;
  document.querySelectorAll('#opps .pl').forEach(e=>e.onclick=()=>showCoffees(+e.dataset.pi));
  $('#bRec').onclick=e=>{e.stopPropagation();$('#rec').classList.toggle('open');$('#menu').classList.remove('open')};
  $('#recl').innerHTML=rr.rows;
