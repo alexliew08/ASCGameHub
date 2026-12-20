@@ -28318,6 +28318,113 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
     SCARE_LV = v;
     applyScareLv();
   };
+  var UX = (() => {
+    let o = { vib: true, low: false, big: false };
+    try {
+      Object.assign(o, JSON.parse(localStorage.getItem("lhh_ux") || "{}"));
+    } catch (e) {
+    }
+    return o;
+  })();
+  var uxSave = () => {
+    try {
+      localStorage.setItem("lhh_ux", JSON.stringify(UX));
+    } catch (e) {
+    }
+  };
+  var vib = (p) => {
+    if (UX.vib && !FF) try {
+      navigator.vibrate && navigator.vibrate(p);
+    } catch (e) {
+    }
+  };
+  {
+    const st = document.createElement("style");
+    st.textContent = `
+#openBox{position:sticky;bottom:-6px;margin-top:8px;box-shadow:0 -12px 14px 6px #0f1218;z-index:2}
+@media (pointer:coarse){#msg{max-width:calc(100vw - 120px)!important;background:#07080ccc;border:1px solid #ffffff22;border-radius:14px;padding:6px 12px}#msg:empty{display:none}}
+@media (max-height:500px){#top h1{display:none}#home .card{max-height:94vh}}
+.bigtxt #msg{font-size:19px!important}.bigtxt #nb{font-size:12px!important}.bigtxt .btn{font-size:16px!important}
+@media (min-width:641px){.bigtxt #players small{font-size:14px!important}.bigtxt #players b{font-size:16px!important}}
+#uxBtn{position:fixed;right:8px;bottom:56px;z-index:55;padding:6px 10px;font:600 15px system-ui,sans-serif;border-radius:10px;opacity:.85;display:none;min-height:40px}
+#uxPanel{position:fixed;right:8px;bottom:104px;z-index:56;background:#0f1218f2;border:2px solid #2b3240;border-radius:14px;padding:8px;display:none;flex-direction:column;gap:6px;min-width:190px}
+#uxPanel.show{display:flex}#uxPanel button{text-align:left;min-height:44px;font-size:14px}#uxPanel button.on{background:#2b6fd6}`;
+    document.head.append(st);
+    for (const [n, c] of [["theme-color", "#07080c"], ["apple-mobile-web-app-capable", "yes"], ["mobile-web-app-capable", "yes"], ["apple-mobile-web-app-status-bar-style", "black-translucent"], ["apple-mobile-web-app-title", "Haunted House"]]) {
+      const m = document.createElement("meta");
+      m.name = n;
+      m.content = c;
+      document.head.append(m);
+    }
+  }
+  function uxApply() {
+    document.body.classList.toggle("bigtxt", UX.big);
+    try {
+      renderer.setPixelRatio(UX.low ? 1 : Math.min(devicePixelRatio, 2));
+      renderer.shadowMap.enabled = !UX.low;
+      scene.traverse((o) => {
+        if (o.material) [].concat(o.material).forEach((m) => {
+          m.needsUpdate = true;
+        });
+      });
+      layout();
+    } catch (e) {
+    }
+    [["vib", "\u{1F4F3} Vibration"], ["low", "\u{1FAB6} Low graphics"], ["big", "\u{1F520} Big text"]].forEach(([k, t]) => {
+      const b = $("#ux_" + k);
+      if (b) {
+        b.textContent = t + (UX[k] ? ": ON" : ": off");
+        b.classList.toggle("on", !!UX[k]);
+      }
+    });
+  }
+  {
+    const btn = document.createElement("button");
+    btn.id = "uxBtn";
+    btn.className = "btn";
+    btn.textContent = "\u2699";
+    btn.title = "Settings";
+    const pan = document.createElement("div");
+    pan.id = "uxPanel";
+    [["vib"], ["low"], ["big"]].forEach(([k]) => {
+      const b = document.createElement("button");
+      b.className = "btn";
+      b.id = "ux_" + k;
+      b.onclick = () => {
+        UX[k] = !UX[k];
+        uxSave();
+        uxApply();
+        if (k === "vib") vib(40);
+      };
+      pan.append(b);
+    });
+    btn.onclick = () => pan.classList.toggle("show");
+    document.body.append(btn, pan);
+    setInterval(() => {
+      const on = G.phase !== "setup" && G.view !== "box";
+      btn.style.display = on ? "block" : "none";
+      if (!on) pan.classList.remove("show");
+    }, 700);
+    uxApply();
+  }
+  {
+    const _rd = rollDice;
+    rollDice = async function(v) {
+      vib(35);
+      await _rd(v);
+      vib([40, 40, 70]);
+    };
+    const _sc = showCard;
+    showCard = async function(...a) {
+      vib(30);
+      return _sc(...a);
+    };
+    const _js = jumpScare;
+    jumpScare = async function(k) {
+      if (scareOn && !scaring && G.phase !== "setup" && !G.over) setTimeout(() => vib([0, 120, 60, 200]), 150);
+      return _js(k);
+    };
+  }
   renderCfg();
   $("#modeSeg").onclick = (e) => {
     const b = e.target.closest("[data-m]");
