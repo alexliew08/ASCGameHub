@@ -150,7 +150,7 @@ header>div{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
 .rc{flex:0 0 auto;display:flex;align-items:center;gap:3px;background:rgba(255,247,230,.94);border:2px solid var(--ink);border-radius:10px;padding:2px 6px;font-size:10px;cursor:pointer;font-weight:700}
 .rc b{font-size:10px}.rc.own{background:#dff3d6;border-color:#2f6b2a}.rc .gi{width:20px;height:20px}.rc .si2{display:flex;gap:1px;margin-left:2px}.rc .si2 .gi{width:13px;height:13px}
 #msg{background:rgba(59,42,32,.92);color:#fff;border-radius:10px;padding:3px 9px;font-size:13px}
-#msg #ml{display:none}
+#msg #ml{display:none}#msg:has(#mt:empty){visibility:hidden}
 #acts{position:absolute;left:0;right:0;bottom:calc(var(--hh,200px) + 8px);display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:0 8px;pointer-events:none}
 #acts>*{pointer-events:auto}
 #acts button{box-shadow:0 3px 0 #1d130d,0 6px 10px rgba(0,0,0,.25)}
@@ -1115,7 +1115,7 @@ async function botTurn(p){
 /* human UI */
 function humanMsg(){
  if(G.over)setMsg('Game over');
- else if(G.phase==='draw')setMsg(innerWidth<560?'Your turn!':'Your turn — pick 1 action');
+ else if(G.phase==='draw')setMsg('');
  else if(G.phase==='main')setMsg('Make more coffees, or End turn');
  else if(G.phase==='discard')setMsg(`Too many cards! Tap ${P().hand.length-LIMIT} card(s) to discard`);
 }
@@ -1136,8 +1136,7 @@ function cues(me){
  if(mine&&!__mine){try{T3.sound.turn()}catch(e){}buzz(60)}
  __mine=mine;
  const mk=mine?G.set.filter(k=>plan(me,k)).join(','):'';
- if(mk&&mk!==__mk){const f=mk.split(',')[0];toast('You can make '+COF[f].t[0]+COF[f].t.slice(1).toLowerCase()+'! ☕')}
- __mk=mk;
+  __mk=mk;
  if(G.over&&!__won){__won=true;try{T3.sound.win()}catch(e){}buzz([80,60,80,60,200])}
  if(!G.over)__won=false}
 function render(keepMsg){
