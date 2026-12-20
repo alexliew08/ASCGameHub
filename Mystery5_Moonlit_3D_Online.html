@@ -5290,7 +5290,7 @@ try{const q=new URLSearchParams(location.search).get('fb');if(q)CFG.firebase=q;}
 const list=String(CFG.firebase||'').split(',').map(nz).filter(Boolean);CFG.firebase=list[0]||'';
 if(list.length>1)CFG.fbProbe=Promise.all(list.map(u=>{const c=new AbortController();setTimeout(()=>c.abort(),7000);
  return fetch(u+'/m5.json?shallow=true',{signal:c.signal}).then(r=>[200,401,403].includes(r.status)).catch(()=>false);}))
- .then(ok=>{const i=ok.indexOf(true);CFG.firebase=list[i<0?0:i];});}
+ .then(ok=>{CFG.fbDbg=list.map((u,j)=>u.replace(/^https:\/\//,'').split('.')[0].replace('mystery-5-','')+(u.indexOf('asia')>0?' asia':u.indexOf('europe')>0?' eu':' us')+(ok[j]?' ok':' x'));const i=ok.indexOf(true);CFG.firebase=list[i<0?0:i];});}
 const store=(w)=>({get(k){try{return w.getItem('m5net.'+k)}catch(e){return null}},set(k,v){try{w.setItem('m5net.'+k,v)}catch(e){}}});
 const safe=n=>{try{return window[n]||{getItem(){return null},setItem(){}}}catch(e){return{getItem(){return null},setItem(){}}}};
 const ss=store(safe('sessionStorage')),ls=store(safe('localStorage'));
@@ -5439,7 +5439,7 @@ class FbPeer extends Emitter{
   try{window.addEventListener('pagehide',this._ph);}catch(e){}
   this._start();}
  _u(p,q){return CFG.firebase+'/m5/'+p+'.json'+(q||'');}
- _fail(t){if(!this.destroyed)this.emit('error',{type:t});}
+ _fail(t,why){if(!this.destroyed)this.emit('error',{type:t,why:why});}
  async _start(){
   try{
    if(CFG.fbProbe)await CFG.fbProbe;
@@ -5448,14 +5448,14 @@ class FbPeer extends Emitter{
     const tok=Math.random().toString(36).slice(2);
     const r=await fetch(this._u('peers/'+id+'/claims'),{method:'POST',body:JSON.stringify({c:tok})});
     if(r.status===401||r.status===403){this._fail('permission');return;}
-    if(!r.ok){this._fail('network');return;}
+    if(!r.ok){this._fail('network','HTTP '+r.status);return;}
     const key=(await r.json()).name;this._claim=key;
     const g=(await (await fetch(this._u('peers/'+id+'/claims'))).json())||{};
     if(Object.keys(g).sort()[0]!==key){this._claim=null;fetch(this._u('peers/'+id+'/claims/'+key,'?print=silent'),{method:'DELETE'}).catch(()=>{});this._fail('unavailable-id');return;}
    }else id='g'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);
    if(this.destroyed)return;
    this.id=id;this._listen();
-  }catch(e){this._fail('network');}
+  }catch(e){this._fail('network',String((e&&e.message)||e));}
  }
  _listen(){
   const es=this.es=new EventSource(this._u('inbox/'+this.id));let opened=false;
@@ -5547,6 +5547,7 @@ function netErr(e){
  if(t==='permission')return 'The game database refused access. In Firebase, open Realtime Database > Rules and publish the rules from the setup guide.';
  if(t==='timeout'&&CFG.firebase)return 'Could not reach the game database. Check your internet and try again.';
  if(t==='timeout'){let inFrame=false;try{inFrame=window.self!==window.top;}catch(e){inFrame=true;}return inFrame?'Online play is blocked here because the game is shown inside another page. Open the game file directly in your browser (Chrome or Safari) from a web address.':'Could not reach the free matchmaking service (0.peerjs.com). It may be busy or blocked on this network. Try again, switch Wi-Fi/mobile data, or ask the host to use another network.';}
+ if(CFG.firebase&&(t==='network'))return 'Cannot reach the game database ('+(e.why||'?')+'). Check your internet, then see Firebase Rules/URL. ['+(CFG.fbDbg?CFG.fbDbg.join('; '):CFG.firebase)+']';
  if(t==='network'||t==='server-error'||t==='socket-error'||t==='socket-closed')return 'Cannot reach the matchmaking service. Check your internet connection.';
  if(t==='webrtc')return 'Could not make a direct connection (a strict network or firewall may be in the way).';
  return 'Something went wrong connecting. Please try again.';

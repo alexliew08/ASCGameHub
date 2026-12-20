@@ -25774,7 +25774,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
       netErr(e);
     }
   }
-  async function joinRoom(code) {
+  async function joinRoom(code, rec) {
+    NET.rec = !!rec;
     try {
       if (!music.started) startMusic();
     } catch (e) {
@@ -25998,8 +25999,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
       }
       const playing = NET.room && NET.room.state === "playing";
       const nm = lett(($("#myName") || {}).value) || clean(d.name) || "Player " + (i + 1);
-      await ref.update(playing ? { owner: NET.me } : { owner: NET.me, name: nm, ready: false });
-      if (playing && d.host) await RDOC().update({ host: NET.me });
+      await ref.update(playing ? { owner: NET.me } : force ? { owner: NET.me } : { owner: NET.me, name: nm, ready: false });
+      if ((playing || force) && d.host) await RDOC().update({ host: NET.me });
     } catch (e) {
       netErr(e);
     }
@@ -26063,7 +26064,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
           NET.ui = "join";
           NET.err = "";
           renderHome();
-        } }, "\u{1F511} Join a room"))
+        } }, "\u{1F511} Join a room")),
+        h("div", { class: "seg" }, h("button", { class: "btn big", style: "min-width:70%", onclick: () => {
+          NET.ui = "reconnect";
+          NET.err = "";
+          renderHome();
+        } }, "\u{1F504} Reconnect (with room code)"))
       );
       const sv = savedRoom();
       if (sv) P.append(h("div", { class: "seg" }, h("button", { class: "btn go", onclick: () => joinRoom(sv) }, "\u21A9 Rejoin room " + sv)));
@@ -26072,6 +26078,25 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
       P.append(
         h("p", { class: "note" }, "You are seat 1. Choose how many seats there are, and make some of them \u{1F916} Computers if you like. Friends will take the \u{1F465} seats."),
         h("div", { class: "seg" }, h("button", { class: "btn big go", onclick: createRoom }, "\u{1F310} Create room"), h("button", { class: "btn", onclick: () => {
+          NET.ui = "menu";
+          NET.err = "";
+          renderHome();
+        } }, "\u2190 Back")),
+        errBox()
+      );
+    } else if (NET.ui === "reconnect") {
+      const inp = h("input", { class: "ci", id: "joinCode", maxlength: "4", placeholder: "CODE", autocomplete: "off", autocapitalize: "characters", spellcheck: "false", "aria-label": "Room code" });
+      inp.value = (savedRoom() || "").toUpperCase();
+      inp.oninput = () => {
+        inp.value = inp.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+      };
+      inp.onkeydown = (e) => {
+        if (e.key === "Enter") joinRoom(inp.value, true);
+      };
+      P.append(
+        h("p", { class: "note" }, "Lost your game? Type the 4-letter room code, then tap \u{1F504} That is me next to your name to jump back in."),
+        inp,
+        h("div", { class: "seg" }, h("button", { class: "btn big go", onclick: () => joinRoom(inp.value, true) }, "\u{1F504} Reconnect"), h("button", { class: "btn", onclick: () => {
           NET.ui = "menu";
           NET.err = "";
           renderHome();
@@ -26180,7 +26205,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
             row.append(h("button", { class: "btn", onclick: () => SDOC(s.i).update({ owner: "", name: "", ready: false }).catch(netErr) }, "Stand up"));
           }
         }
-        if (playing && !me && mine < 0) row.append(h("button", { class: "btn go", onclick: () => sit(s.i, true) }, "Take this seat"));
+        if (!me && mine < 0 && (playing || NET.rec)) row.append(h("button", { class: "btn go", onclick: () => sit(s.i, true) }, NET.rec ? "\u{1F504} That is me" : "Take this seat"));
       } else {
         ready = false;
         row.append("\u{1F465} Open seat");
@@ -26193,7 +26218,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
       L.appendChild(row);
     });
     const note = $("#lobbyNote"), sb = $("#startBtn");
-    if (note) note.textContent = playing ? mine < 0 ? "A game is already running. Take your seat to jump back in." : "Joining the game\u2026" : NET.isHost ? !ready ? "Waiting for friends to sit down. Every seat needs a player or a computer." : waitN ? "Waiting for " + waitN + " player" + (waitN > 1 ? "s" : "") + " to tap \u2705 Ready\u2026" : "Everyone is ready. Start when you like!" : mine < 0 ? "Pick an open seat. The host will start the game." : "Type your name, then tap \u2705 I am ready so the host knows.";
+    if (note) note.textContent = NET.rec && mine < 0 ? "Tap \u{1F504} That is me next to your name to reconnect." : playing ? mine < 0 ? "A game is already running. Take your seat to jump back in." : "Joining the game\u2026" : NET.isHost ? !ready ? "Waiting for friends to sit down. Every seat needs a player or a computer." : waitN ? "Waiting for " + waitN + " player" + (waitN > 1 ? "s" : "") + " to tap \u2705 Ready\u2026" : "Everyone is ready. Start when you like!" : mine < 0 ? "Pick an open seat. The host will start the game." : "Type your name, then tap \u2705 I am ready so the host knows.";
     if (sb) {
       sb.style.display = NET.isHost && !playing ? "" : "none";
       sb.disabled = !(ready && count >= 2 && waitN === 0);

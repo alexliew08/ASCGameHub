@@ -647,11 +647,13 @@ function menu(){
  UI='menu';const rh=store.get('cs-host');
  ov(`<h2>🌐 Play online</h2><div>Play with friends on other devices.</div>
  <div class="mb" style="margin-top:14px"><button class="pri" id="oc">Create a room</button><button id="oj">Join a room</button></div>
+ <div class="mb"><button id="orc">🔄 Reconnect</button></div>
  ${rh?`<div class="mb"><button id="or">↩ Resume room ${esc(rh)}</button></div>`:''}
  <div id="onote" style="color:#c0392b;min-height:18px"></div>
  <div class="mb"><button id="ob">Back</button></div>`);
  $('#oc').onclick=()=>create();
  $('#oj').onclick=()=>joinScreen('');
+ $('#orc').onclick=()=>reconnectScreen();
  if($('#or'))$('#or').onclick=async()=>{try{S.host=await root.NetHost.resume({backend:backend(),code:rh});wireHost();UI='game'}catch(e){store.del('cs-host');note(err(e)==='Something went wrong'?'Could not resume that room.':err(e))}};
  $('#ob').onclick=()=>root.setup();
 }
@@ -672,6 +674,27 @@ function create(){
   $('#og').disabled=true;
   try{S.host=await root.NetHost.open({backend:backend(),name,matcha:$('#om').checked,quick:$('#oq').checked});store.set('cs-host',S.host.code);wireHost();lobby()}
   catch(e){note(err(e));$('#og').disabled=false}};
+}
+function reconnectScreen(){
+ let sg=null;try{sg=JSON.parse(store.get('cs-guest')||'null')}catch(e){}
+ const rh=store.get('cs-host');const pre=(sg&&sg.code)||rh||'';
+ ov(`<h2>Reconnect</h2><div>Lost connection or closed the page? Enter the room code to get back to your seat.</div>
+ <div style="width:min(320px,100%);margin:6px auto 0">
+ <label for="oc4" style="${LBL}">Room code</label>
+ <input id="oc4" maxlength="100" value="${esc(pre)}" placeholder="ABCD" autocomplete="off" autocapitalize="characters" style="${FLD};font-size:30px;letter-spacing:10px;text-transform:uppercase">
+ </div>
+ <div id="onote" style="color:#c0392b;min-height:18px;margin-top:6px"></div>
+ <div class="mb"><button class="pri" id="oj">Reconnect</button><button id="ob">Back</button></div>`);
+ $('#ob').onclick=menu;
+ $('#oj').onclick=async()=>{
+  const code=NC.cleanCode($('#oc4').value);if(code.length<4)return note(MSG.NOROOM||'Enter the 4-letter room code.');
+  $('#oj').disabled=true;
+  try{
+   if(rh&&code===rh){S.host=await root.NetHost.resume({backend:backend(),code});wireHost();UI='game';return}
+   const name=(sg&&sg.name)||myName();
+   S.guest=await root.NetGuest.join({backend:backend(),code,name});store.set('cs-guest',JSON.stringify({code:S.guest.code,name}));wireGuest();UI='lobby';lobby()}
+  catch(e){const m=err(e);note(e&&(e.code==='STARTED'||e.code==='BADNAME')?"You weren't in this room, so you can't rejoin it. Try a different code.":m);$('#oj').disabled=false}};
+ if(!$('#oc4').value)$('#oc4').focus();
 }
 function joinScreen(code){
  ov(`<h2>Join a room</h2><div>Enter your name and the 4-letter room code.</div>
@@ -796,7 +819,7 @@ const Chat=(()=>{
   st.textContent=`#chB{position:fixed;right:10px;top:172px;z-index:12;width:52px;height:52px;border-radius:16px;border:0;background:#c98b4e;color:#fff;font-size:24px;box-shadow:0 4px 0 #7a4f26,0 6px 12px #0005;display:none}
 #chB .bd{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:10px;background:#e0443a;font:700 12px/20px sans-serif;padding:0 5px;display:none}
 #chP{position:fixed;left:8px;right:8px;bottom:calc(var(--hh,200px) + 8px);height:min(46vh,380px);z-index:13;display:none;flex-direction:column;background:rgba(30,20,14,.96);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:16px;box-shadow:0 10px 30px #000a;overflow:hidden}
-#chP.on{display:flex}#chB.lob{top:auto;bottom:16px}#chP.lob{bottom:80px;height:min(32vh,260px)}
+#chC{position:fixed;left:10px;top:172px;z-index:6;background:rgba(30,20,14,.78);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:4px 10px;font:700 13px/1.2 sans-serif;letter-spacing:2px;display:none}#chC small{display:block;font-size:9px;letter-spacing:1px;opacity:.7}#chC.lob{display:none!important}#chP.on{display:flex}#chB.lob{top:auto;bottom:16px}#chP.lob{bottom:80px;height:min(32vh,260px)}
 #chP .h{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;font-weight:800;border-bottom:1px solid rgba(255,255,255,.12)}
 #chP .h button{background:none;border:0;color:#fff;font-size:20px;padding:2px 8px}
 #chL{flex:1;overflow:auto;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
@@ -813,14 +836,16 @@ const Chat=(()=>{
   const b=document.createElement('button');b.id='chB';b.innerHTML='💬<span class="bd"></span>';
   const pn=document.createElement('div');pn.id='chP';
   pn.innerHTML='<div class="h"><span>💬 Chat</span><span><button id="chM" title="Mute">🔔</button><button id="chX">✕</button></span></div><div id="chL"></div><div id="chQ"></div><div id="chF"><input id="chI" maxlength="80" placeholder="Say something…" autocomplete="off"><button id="chS">Send</button></div>';
-  document.body.appendChild(b);document.body.appendChild(pn);
+  const cc=document.createElement('div');cc.id='chC';cc.innerHTML='<small>ROOM CODE</small><b></b>';
+  cc.onclick=()=>{try{navigator.clipboard.writeText(att.code)}catch(e){}cc.firstChild.textContent='COPIED!';setTimeout(()=>{cc.firstChild.textContent='ROOM CODE'},1200)};
+  document.body.appendChild(cc);document.body.appendChild(b);document.body.appendChild(pn);
   const q=pn.querySelector('#chQ');QUICK.forEach(t=>{const x=document.createElement('button');x.textContent=t;x.onclick=()=>send(t);q.appendChild(x)});
   b.onclick=()=>toggle();pn.querySelector('#chX').onclick=()=>toggle(false);
   pn.querySelector('#chM').onclick=e=>{muted=!muted;e.target.textContent=muted?'🔕':'🔔';draw()};
   pn.querySelector('#chS').onclick=()=>{const i=pn.querySelector('#chI');send(i.value);i.value=''};
   pn.querySelector('#chI').onkeydown=e=>{if(e.key==='Enter'){send(e.target.value);e.target.value=''}};
   ['pointerdown','touchstart'].forEach(ev=>pn.addEventListener(ev,e=>e.stopPropagation()));
-  els={b,pn};return els;
+  els={b,pn,cc};return els;
  }
  function name(){const a=att;const p=(a.pl||{})[a.UID];return (p&&p.name)||'Me'}
  function send(t){
@@ -848,11 +873,11 @@ const Chat=(()=>{
   draw();
  }
  function tick(){
-  const lob=(document.getElementById('ov')||{style:{}}).style.display==='flex'&&UI==='lobby';if(els){els.b.classList.toggle('lob',lob);els.pn.classList.toggle('lob',lob)}
+  const lob=(document.getElementById('ov')||{style:{}}).style.display==='flex'&&UI==='lobby';if(els){els.b.classList.toggle('lob',lob);els.pn.classList.toggle('lob',lob);els.cc.classList.toggle('lob',lob)}
   const a=S.host||S.guest;
-  if(!a){if(att){att=null;if(unsub)unsub();unsub=null;msgs=[];seen=0;first=true;open=false;if(els){els.b.style.display='none';els.pn.classList.remove('on')}}return}
+  if(!a){if(att){att=null;if(unsub)unsub();unsub=null;msgs=[];seen=0;first=true;open=false;if(els){els.b.style.display='none';els.cc.style.display='none';els.pn.classList.remove('on')}}return}
   if(att===a)return;
-  if(unsub)unsub();att=a;msgs=[];seen=0;first=true;build();els.b.style.display='block';
+  if(unsub)unsub();att=a;msgs=[];seen=0;first=true;build();els.b.style.display='block';els.cc.style.display='block';els.cc.lastChild.textContent=a.code;
   unsub=a.b.listen('rooms/'+a.code+'/chat',onData);
  }
  setInterval(tick,400);
