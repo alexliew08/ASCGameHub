@@ -25852,6 +25852,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
       renderLobby();
       if (netGame()) refreshUI();
     }, netErr));
+    NET.unsubs.push(chatListen());
     NET.unsubs.push(db.collection(base + "/ev").onSnapshot((q) => {
       if (!q.metadata.fromCache) NET.evReady = true;
       q.docChanges().forEach((c) => {
@@ -26338,7 +26339,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
     document.addEventListener("dblclick", (e) => {
       if (!e.target.closest("input,textarea")) e.preventDefault();
     }, { passive: false });
-    const VP = "width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover";
+    const VP = "width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=overlays-content";
     function fixZoom() {
       const m = document.querySelector("meta[name=viewport]");
       if (!m) return;
@@ -26472,6 +26473,171 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
         mToast("\u{1F4F1} Turn your phone sideways for a bigger board", 6e3, "rotHint");
       }
     }, 1500);
+  })();
+  var CH = { open: false, unread: 0, seen: /* @__PURE__ */ new Set(), init: false, lastSend: 0, box: null, list: null };
+  var CH_BAD = /\b(fuck\w*|shit\w*|bitch\w*|asshole|bastard|porn\w*|sex\w*)\b/gi;
+  function chName() {
+    const i = mySeatIdx();
+    if (i >= 0 && NET.seats[i] && NET.seats[i].name) return NET.seats[i].name;
+    let v = "";
+    try {
+      v = localStorage.getItem("lhh_name") || "";
+    } catch (e) {
+    }
+    return clean(v) || "Guest";
+  }
+  function chatReset() {
+    CH.seen = /* @__PURE__ */ new Set();
+    CH.init = false;
+    CH.unread = 0;
+    if (CH.list) CH.list.innerHTML = "";
+    chatBadge();
+  }
+  function chatBadge() {
+    const b = $("#chatBadge");
+    if (!b) return;
+    b.textContent = CH.unread > 9 ? "9+" : String(CH.unread);
+    b.style.display = CH.unread ? "flex" : "none";
+  }
+  function chatListen() {
+    chatReset();
+    const db = NET.db, base = "rooms/" + NET.code;
+    return db.collection(base + "/chat").onSnapshot((q) => {
+      const add = [];
+      q.docChanges().forEach((c) => {
+        if (c.type !== "added") return;
+        const d = c.doc.data();
+        if (d && typeof d.t === "string" && !CH.seen.has(c.doc.id)) {
+          CH.seen.add(c.doc.id);
+          add.push(Object.assign({ id: c.doc.id }, d));
+        }
+      });
+      const live = CH.init;
+      CH.init = true;
+      if (add.length) {
+        add.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+        add.forEach((m) => chatAdd(m, live));
+      }
+      if (NET.isHost && q.docs.length > 150) {
+        const ids = q.docs.map((d) => d.id).sort().slice(0, 50);
+        ids.forEach((id, i) => setTimeout(() => {
+          try {
+            db.doc(base + "/chat/" + id).delete().catch(() => {
+            });
+          } catch (e) {
+          }
+        }, i * 90));
+      }
+    }, () => {
+    });
+  }
+  function chatAdd(m, live) {
+    if (!CH.list) return;
+    const mine = m.o === NET.me, L = CH.list;
+    const near = L.scrollHeight - L.scrollTop - L.clientHeight < 60;
+    const col = PAL[Math.max(0, Math.min(PAL.length - 1, m.ci | 0))] || PAL[0];
+    const row = h("div", { class: "chRow" + (mine ? " me" : "") });
+    const nm = h("b", { style: "color:" + cssOf(col[1]) }, clean(m.n) || "Guest");
+    const tx = h("span", null, String(m.t).slice(0, 200).replace(CH_BAD, "***"));
+    row.append(nm, tx);
+    L.append(row);
+    while (L.children.length > 80) L.firstChild.remove();
+    if (near || mine || !CH.open) L.scrollTop = L.scrollHeight;
+    if (live && !mine && !CH.open) {
+      CH.unread++;
+      chatBadge();
+      try {
+        mToast("\u{1F4AC} " + clean(m.n) + ": " + String(m.t).slice(0, 50).replace(CH_BAD, "***"), 2600, "chatToast");
+      } catch (e) {
+      }
+    }
+  }
+  async function chatSend(text) {
+    text = String(text || "").replace(/\s+/g, " ").trim().slice(0, 200);
+    if (!text || !NET.db || !NET.code) return false;
+    const now2 = Date.now();
+    if (now2 - CH.lastSend < 600) return false;
+    CH.lastSend = now2;
+    const i = mySeatIdx(), ci = i >= 0 && NET.seats[i] ? NET.seats[i].ci : 0;
+    const id = now2.toString(36) + "_" + Math.random().toString(36).slice(2, 6), m = { n: chName(), ci, o: NET.me, t: text, ts: now2 };
+    CH.seen.add(id);
+    chatAdd(Object.assign({ id }, m), false);
+    try {
+      await NET.db.doc("rooms/" + NET.code + "/chat/" + id).set(m);
+    } catch (e) {
+      try {
+        mToast("\u26A0 Message not sent. Check your connection.", 2500, "chatToast");
+      } catch (x) {
+      }
+    }
+    return true;
+  }
+  function chatToggle(on) {
+    CH.open = on === void 0 ? !CH.open : on;
+    if (CH.box) CH.box.classList.toggle("show", CH.open);
+    if (CH.open) {
+      CH.unread = 0;
+      chatBadge();
+      if (CH.list) CH.list.scrollTop = CH.list.scrollHeight;
+      const t = $("#chatText");
+      if (t && innerWidth > 700) setTimeout(() => t.focus(), 50);
+    }
+  }
+  (function chatUI() {
+    const st = document.createElement("style");
+    st.textContent = `
+#chatBtn{position:fixed;left:8px;bottom:52px;z-index:58;padding:6px 10px;font:600 16px system-ui,sans-serif;border-radius:10px;min-height:40px;display:none}
+#chatBadge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;border-radius:9px;background:#e5343d;color:#fff;font:700 11px system-ui;display:none;align-items:center;justify-content:center;padding:0 4px}
+#chatBox{position:fixed;left:8px;top:max(52px,env(safe-area-inset-top));z-index:95;width:min(340px,calc(100vw - 16px));height:min(48vh,360px);background:#0f1218f5;border:2px solid #2b3240;border-radius:14px;display:none;flex-direction:column;overflow:hidden}
+#chatBox.show{display:flex}
+#chatBox header{display:flex;align-items:center;justify-content:space-between;padding:6px 8px 6px 12px;background:#1b2029;font:700 14px system-ui}
+#chatBox header button{min-height:34px;padding:2px 10px}
+#chatList{flex:1;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:5px;-webkit-overflow-scrolling:touch}
+.chRow{font:14px/1.3 system-ui,sans-serif;background:#1b2029;border-radius:10px;padding:5px 9px;max-width:88%;word-break:break-word;align-self:flex-start}
+.chRow b{margin-right:6px}.chRow.me{align-self:flex-end;background:#2b4a7a}
+#chatEmo{display:flex;gap:4px;padding:2px 8px}#chatEmo button{flex:1;font-size:20px;min-height:38px;padding:0}
+#chatForm{display:flex;gap:6px;padding:6px 8px 8px}
+#chatText{flex:1;min-width:0;font-size:16px;padding:8px 10px;border-radius:10px;border:2px solid #2b3240;background:#07080c;color:#fff}
+#chatForm .btn{min-height:42px;padding:6px 14px}
+@media (max-height:480px){#chatBox{height:calc(100vh - 62px);top:52px}}`;
+    document.head.append(st);
+    const btn = h("button", { id: "chatBtn", class: "btn", title: "Chat", onclick: () => chatToggle() }, "\u{1F4AC}", h("span", { id: "chatBadge" }));
+    CH.list = h("div", { id: "chatList" });
+    const inp = h("input", { id: "chatText", maxlength: "200", placeholder: "Say something\u2026", autocomplete: "off", enterkeyhint: "send", "aria-label": "Chat message" });
+    const send = () => {
+      chatSend(inp.value).then((ok) => {
+        if (ok) {
+          inp.value = "";
+          if (innerWidth > 700) inp.focus();
+        }
+      });
+    };
+    inp.addEventListener("keydown", (e) => {
+      e.stopPropagation();
+      if (e.key === "Enter") {
+        e.preventDefault();
+        send();
+      }
+      if (e.key === "Escape") chatToggle(false);
+    });
+    inp.addEventListener("keyup", (e) => e.stopPropagation());
+    const emo = h("div", { id: "chatEmo" }, ...["\u{1F631}", "\u{1F47B}", "\u{1F602}", "\u{1F44D}", "\u2764\uFE0F", "\u{1F511}"].map((e) => h("button", { class: "btn", onmousedown: (ev) => ev.preventDefault(), onclick: () => chatSend(e) }, e)));
+    CH.box = h(
+      "div",
+      { id: "chatBox" },
+      h("header", null, h("span", { id: "chatTitle" }, "\u{1F4AC} Room chat"), h("button", { class: "btn", onclick: () => chatToggle(false), "aria-label": "Close chat" }, "\u2715")),
+      CH.list,
+      emo,
+      h("div", { id: "chatForm" }, inp, h("button", { class: "btn go", onmousedown: (ev) => ev.preventDefault(), onclick: send }, "Send"))
+    );
+    document.body.append(btn, CH.box);
+    setInterval(() => {
+      const on = !!(NET.on && NET.code && NET.db);
+      btn.style.display = on ? "block" : "none";
+      if (!on && CH.open) chatToggle(false);
+      const t = $("#chatTitle");
+      if (t && on) t.textContent = "\u{1F4AC} Room chat \xB7 " + NET.code;
+    }, 700);
   })();
   function fbAdapter(base) {
     base = String(base).replace(/\/+$/, "");
