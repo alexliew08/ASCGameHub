@@ -4926,7 +4926,7 @@ function pickNode(ids,{compass=false,hint='',extra=[]}={}){
   setActions(acts);
  });
 }
-function waitAction(){return new Promise(res=>{G.waiter=res;});}
+function waitAction(){return new Promise(res=>{G.waiter=res;try{refresh();}catch(e){}});}
 function act(a){if(NET.role==='guest'){if(G&&G.waiter&&a&&a.t)NET.sendIn({t:'act',a:{t:a.t,id:a.id}});return;}if(G&&G.waiter){const c=G.players[G.cur];if(c&&c.bot&&!(a&&a._bot))return;if(!(a&&a._bot)&&NET.blockedHuman())return;const w=G.waiter;G.waiter=null;w(a);}}
 
 /* ---------- MISSIONS ---------- */
@@ -4963,10 +4963,11 @@ async function moveBack(p,n){
 
 async function doMove(p,fixed){
  const die=$('#mainDie');
- const bonus=p.bonus;p.bonus=0;
+ let bonus=p.bonus;p.bonus=0;
  let steps;
  if(fixed){steps=fixed;setFace(die,fixed);}
  else{setActions([]);setHint('Rolling…');steps=await rollDie(die);track(p,'roll',steps);}
+ if(!fixed&&!p.bot&&has(p,'boots')&&!bonus){const yes=await modal('<h2>🥾 Use Lucky Boots?</h2><p>You rolled <b>'+steps+'</b>. Use the boots for <b>+2</b> steps and move <b>'+(steps+2)+'</b>?</p>',[{label:'Use boots (+2)',value:1,cls:'primary'},{label:'No, keep them',value:0}]);closeModal();if(yes){take(p,'boots');track(p,'use');bonus=2;toast('🥾 +2 steps');refresh();}}
  let total=steps+bonus;
  for(;;){
   const dests=computeDests(p,total);
@@ -5083,6 +5084,7 @@ async function turn(){
   const node=NODES[p.node];
   const acts=[{label:'🎲 Roll the dice',cls:'primary',fn:()=>act({t:'roll'})}];
   if(node.type==='area'&&!p.crystals[p.node])acts.push({label:`⚔️ Face the ${ELEM[p.node].guard}`,cls:'sec',fn:()=>act({t:'guard'})});
+  if(has(p,'leap'))acts.splice(1,0,{label:'🦘 Forward Leap (move 4)',cls:'sec',fn:()=>act({t:'use',id:'leap'})});
   acts.push({label:`🃏 My cards (${p.hand.length})`,cls:'ghost',loc:1,fn:()=>openPlayerSheet(G.cur)});
   setActions(acts);
   setHint(`<b>${esc(p.name)}</b>, it is your turn!`+(p.bonus?` 🥾 +${p.bonus} ready.`:''));
