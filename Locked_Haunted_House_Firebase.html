@@ -25539,6 +25539,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
       if (!ev) return;
       evBuf.delete(k);
       if (!waiter.accept(ev)) {
+        (window.__skips = window.__skips || []).push([SEQ, waiter.kind, ev.k, G.phase, G.busy, G.turn]);
         SEQ++;
         continue;
       }
@@ -28562,7 +28563,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
     let k = kind;
     if (!k) {
       do {
-        k = SCARES[rnd(SCARES.length)];
+        k = SCARES[vr(SCARES.length)];
       } while (k === lastScare);
     }
     if (SCARE_LV >= 2 && !EXTRA[k]) setTimeout(sting, 260);
