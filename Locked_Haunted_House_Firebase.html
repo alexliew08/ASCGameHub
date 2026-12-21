@@ -25573,11 +25573,22 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
   async function netSend(g, s, ev, w) {
     const body = { gen: g, seq: s, rid: NET.rid, ts: Date.now() };
     for (const k in ev) body[k] = ev[k];
-    try {
-      await NET.db.doc("rooms/" + NET.code + "/ev/" + evKey(g, s)).set(body);
-    } catch (e) {
+    let err = null;
+    for (let a = 0; a < 3; a++) {
+      try {
+        await NET.db.doc("rooms/" + NET.code + "/ev/" + evKey(g, s)).set(body);
+        err = null;
+        break;
+      } catch (e) {
+        err = e;
+        if (e && (e.code === "fb_rules" || e.code === "fb_notfound")) break;
+        if (waiter !== w) return;
+        await new Promise((r) => setTimeout(r, 700));
+      }
+    }
+    if (err) {
       if (waiter === w) w.sent = false;
-      netErr(e);
+      netErr(err);
     }
   }
   function onEv(d) {
@@ -26285,17 +26296,19 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
       if (lostCount > 0) lostBanner(null);
       lostCount = 0;
     }
-  }, 3e3);
+  }, 2e3);
   window.addEventListener("offline", () => {
     if (NET.on) lostBanner("\u{1F4E1} You are offline.");
   });
   window.addEventListener("online", () => {
+    if (NET.on && NET.db && NET.db.kick) NET.db.kick();
     if (NET.on && !rejoining) setTimeout(() => {
       if (NET.db && NET.db.alive && NET.db.alive()) lostBanner(null);
       else rejoin();
     }, 2500);
   });
   document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && NET.on && NET.db && NET.db.kick) NET.db.kick();
     if (!document.hidden && NET.on && NET.db && NET.db.alive) setTimeout(() => {
       if (!NET.db.alive()) lostBanner("\u{1F4E1} Connection lost.");
     }, 1500);
@@ -26664,6 +26677,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
       if (t && on) t.textContent = "\u{1F4AC} Room chat \xB7 " + NET.code;
     }, 700);
   })();
+  window.addEventListener("pageshow", () => {
+    if (NET.on && NET.db && NET.db.kick) NET.db.kick();
+  });
+  window.addEventListener("focus", () => {
+    if (NET.on && NET.db && NET.db.kick) NET.db.kick();
+  });
   function fbAdapter(base) {
     base = String(base).replace(/\/+$/, "");
     const key = (p) => p.replace(/\//g, "~");
@@ -26675,70 +26694,147 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
         return base;
       }
     })();
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     const j = async (m, u, b) => {
-      let r;
-      try {
-        r = await fetch(u, { method: m, body: b === void 0 ? void 0 : JSON.stringify(b) });
-      } catch (x) {
-        const e = new Error("fb fetch failed");
-        e.code = "unreachable";
-        e.host = host;
-        throw e;
+      let lastE;
+      for (let a = 0; a < 4; a++) {
+        const ac2 = typeof AbortController !== "undefined" ? new AbortController() : null, tm = ac2 ? setTimeout(() => ac2.abort(), 6e3) : 0;
+        let r = null;
+        try {
+          r = await fetch(u, { method: m, body: b === void 0 ? void 0 : JSON.stringify(b), signal: ac2 ? ac2.signal : void 0 });
+        } catch (x) {
+        }
+        clearTimeout(tm);
+        if (!r) {
+          const e = new Error("fb fetch failed");
+          e.code = "unreachable";
+          e.host = host;
+          lastE = e;
+        } else if (r.ok) return r.json();
+        else {
+          const e = new Error("fb " + r.status);
+          e.status = r.status;
+          e.host = host;
+          e.code = r.status === 401 || r.status === 403 ? "fb_rules" : r.status === 404 ? "fb_notfound" : "network";
+          if (r.status < 500 && r.status !== 429) throw e;
+          lastE = e;
+        }
+        if (a < 3) await wait([250, 600, 1200][a]);
       }
-      if (!r.ok) {
-        const e = new Error("fb " + r.status);
-        e.status = r.status;
-        e.host = host;
-        e.code = r.status === 401 || r.status === 403 ? "fb_rules" : r.status === 404 ? "fb_notfound" : "network";
-        throw e;
-      }
-      return r.json();
+      throw lastE;
     };
     const clean2 = (o) => JSON.parse(JSON.stringify(o));
     const snap = (p, v) => ({ exists: v != null, id: p.split("/").pop(), data: () => v == null ? void 0 : clean2(v), metadata: { fromCache: false } });
     function stream(u, onData, onErr) {
-      let es, dead = false, cache = null;
-      const open = () => {
-        es = new EventSource(u);
-        const apply = (path, data, merge) => {
-          if (path === "/") {
-            cache = merge ? Object.assign(cache || {}, data) : data;
-          } else {
-            const ks = path.split("/").filter(Boolean);
-            cache = cache && typeof cache === "object" ? cache : {};
-            let o = cache;
-            for (let i = 0; i < ks.length - 1; i++) {
-              if (!o[ks[i]] || typeof o[ks[i]] !== "object") o[ks[i]] = {};
-              o = o[ks[i]];
-            }
-            const l = ks[ks.length - 1];
-            if (merge) o[l] = Object.assign(o[l] || {}, data);
-            else if (data === null) delete o[l];
-            else o[l] = data;
+      let es = null, dead = false, cache = null, last = Date.now(), started = Date.now(), opened = false, tries = 0, timer = null;
+      const apply = (path, data, merge) => {
+        if (path === "/") {
+          cache = merge ? Object.assign(cache || {}, data) : data;
+        } else {
+          const ks = path.split("/").filter(Boolean);
+          cache = cache && typeof cache === "object" ? cache : {};
+          let o = cache;
+          for (let i = 0; i < ks.length - 1; i++) {
+            if (!o[ks[i]] || typeof o[ks[i]] !== "object") o[ks[i]] = {};
+            o = o[ks[i]];
           }
-          onData(cache);
+          const l = ks[ks.length - 1];
+          if (merge) o[l] = Object.assign(o[l] || {}, data);
+          else if (data === null) delete o[l];
+          else o[l] = data;
+        }
+        onData(cache);
+      };
+      const retry = () => {
+        if (dead) return;
+        try {
+          es && es.close();
+        } catch (e) {
+        }
+        es = null;
+        opened = false;
+        clearTimeout(timer);
+        const d = Math.min(3e3, 400 * Math.pow(2, tries++));
+        timer = setTimeout(open, d);
+        if (onErr && tries > 4) onErr({ code: "network" });
+      };
+      function open() {
+        if (dead) return;
+        clearTimeout(timer);
+        try {
+          es && es.close();
+        } catch (e) {
+        }
+        opened = false;
+        started = Date.now();
+        const me = es = new EventSource(u);
+        const ok = () => es === me && !dead;
+        me.onopen = () => {
+          if (ok()) {
+            opened = true;
+            last = Date.now();
+          }
         };
-        es.addEventListener("put", (e) => {
+        me.addEventListener("put", (e) => {
+          if (!ok()) return;
+          last = Date.now();
+          tries = 0;
+          opened = true;
           const d = JSON.parse(e.data);
           apply(d.path, d.data, false);
         });
-        es.addEventListener("patch", (e) => {
+        me.addEventListener("patch", (e) => {
+          if (!ok()) return;
+          last = Date.now();
+          tries = 0;
+          opened = true;
           const d = JSON.parse(e.data);
           apply(d.path, d.data, true);
         });
-        es.onerror = () => {
-          if (onErr && es.readyState === 2) onErr({ code: "network" });
+        me.addEventListener("keep-alive", () => {
+          if (ok()) {
+            last = Date.now();
+            opened = true;
+          }
+        });
+        me.addEventListener("cancel", () => {
+          if (ok()) retry();
+        });
+        me.addEventListener("auth_revoked", () => {
+          if (ok()) retry();
+        });
+        me.onerror = () => {
+          if (!ok()) return;
+          opened = false;
+          if (me.readyState === 2) retry();
         };
-      };
+      }
       open();
+      const wd = setInterval(() => {
+        if (dead) {
+          clearInterval(wd);
+          return;
+        }
+        if (opened && Date.now() - last > 4e4) retry();
+        else if (!opened && es && Date.now() - started > 8e3) open();
+      }, 2e3);
       const close = () => {
         dead = true;
+        clearInterval(wd);
+        clearTimeout(timer);
         try {
-          es.close();
+          es && es.close();
         } catch (e) {
         }
       };
-      close.state = () => dead ? 2 : es ? es.readyState : 2;
+      close.state = () => dead ? 2 : opened && Date.now() - last < 45e3 ? 1 : 0;
+      close.kick = () => {
+        if (dead) return;
+        if (!opened || Date.now() - last > 15e3) {
+          tries = 0;
+          open();
+        }
+      };
       return close;
     }
     const hubs = {};
@@ -26822,6 +26918,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
       doc: docRef,
       collection: (p) => collRef(p),
       alive: () => Object.values(hubs).every((x) => x.st && x.st.state() === 1),
+      kick: () => {
+        Object.values(hubs).forEach((x) => {
+          try {
+            x.st.kick();
+          } catch (e) {
+          }
+        });
+      },
       reset: () => {
         Object.keys(hubs).forEach((k) => {
           try {
