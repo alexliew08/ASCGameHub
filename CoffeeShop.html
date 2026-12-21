@@ -1256,6 +1256,30 @@ function onEnd(){
  if(G.busy)return;if(NET.role==='guest')return NET.send({t:'end'});
  if(me().hand.length>LIMIT){G.phase='discard';G.sel=null;render()}else endTurn();
 }
+function showRules(){
+ const q=G?G.target:4,cof=G&&G.set?G.set.length:7;
+ return modal(`<h2>📖 How to play</h2><div style="text-align:left;font-size:14px;line-height:1.35;max-height:62vh;overflow:auto">
+ <p><b>Goal:</b> be the first to make <b>${q===cof?'all '+cof:'4'} coffees</b>.</p>
+ <p><b>Start:</b> everyone gets <b>4 ingredient cards</b>.</p>
+ <p><b>Your turn — do ONE action:</b></p>
+ <ul style="margin:0 0 8px 18px;padding:0">
+ <li><b>Draw</b> a card from the deck.</li>
+ <li><b>Play a booster</b> card from your hand.</li>
+ <li><b>Make coffee:</b> use the ingredients from the recipe. You may make more than one coffee in the same turn.</li></ul>
+ <p><b>Boosters</b> (kept in your hand until you play them):</p>
+ <ul style="margin:0 0 8px 18px;padding:0">
+ <li>Take a Player's Card – take a random card from a player you choose.</li>
+ <li>Draw 2 Extra Cards.</li>
+ <li>Steal a Coffee – you choose which player and which coffee.</li>
+ <li>Pick Any Card – search the deck, take any 1 card, then reshuffle.</li></ul>
+ <p><b>Punishments</b> happen right away when you draw them:</p>
+ <ul style="margin:0 0 8px 18px;padding:0">
+ <li>Spoiled Milk – discard one coffee.</li>
+ <li>Salt – discard one ingredient.</li>
+ <li>Burnt Coffee Beans – discard one coffee bean.</li></ul>
+ <p>Changed your mind? Press <b>Cancel</b> when a booster asks you to choose – you keep the card and your turn.</p>
+ <p>Playing against computers, with friends on one screen, or online all use the <b>same rules</b>.</p></div>`,[{l:'Close',v:1,c:'pri'}]);
+}
 $('#bRules').onclick=()=>showRules();
 $('#bLog').onclick=()=>G&&!G.hot&&modal(`<h2>Game log</h2><div style="text-align:left;font-size:13px;max-height:60vh;overflow:auto">${G.log.slice(-60).reverse().map(x=>`<div style="margin:3px 0">${x}</div>`).join('')}</div>`,[{l:'Close',v:1,c:'pri'}]);
 $('#bRej').onclick=()=>{$('#menu').classList.remove('open');Online.reconnectNow()};

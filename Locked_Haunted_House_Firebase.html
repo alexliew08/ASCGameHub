@@ -25519,10 +25519,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
   }
   var PRIV = null;
   var mineP = (p) => netGame() ? !!p && !p.cpu && ownerOf(p) === NET.me : !(p && p.cpu);
-  var kn = (p) => netGame() || p && p.cpu ? p.known : G.crossed;
+  var kn = (p) => p.known;
   var viewKn = () => {
-    if (!netGame()) return G.crossed;
-    const q = G.players.find((q2) => mineP(q2));
+    const c = cur();
+    const q = !netGame() && c && !c.cpu ? c : G.players.find((q2) => mineP(q2));
     return q ? q.known : /* @__PURE__ */ new Set();
   };
   var tagOf = (p) => p.cpu ? " \u{1F916}" : netGame() ? ownerOf(p) === NET.me ? "(you)" : " \u{1F310}" : "";
@@ -26950,7 +26950,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
     });
     const VK = viewKn();
     const nb = $("#nb");
-    nb.innerHTML = "<h3>" + (netGame() ? "MY SECRET NOTEBOOK \u{1F92B}" : "ROOMS NOT LOCKED") + "</h3>" + CLUE_ROOMS.map((r) => `<div class="${VK.has(r) ? "x" : ""}${window.__newX === r ? " new" : ""}"><span>${NICE[rooms[r].name]}</span><span>${VK.has(r) ? "\u2717" : "?"}</span></div>`).join("");
+    nb.innerHTML = "<h3>MY SECRET NOTEBOOK \u{1F92B}</h3>" + CLUE_ROOMS.map((r) => `<div class="${VK.has(r) ? "x" : ""}${window.__newX === r ? " new" : ""}"><span>${NICE[rooms[r].name]}</span><span>${VK.has(r) ? "\u2717" : "?"}</span></div>`).join("");
     const p = cur();
     const hand = $("#hand");
     hand.innerHTML = "";
@@ -28903,6 +28903,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
   window.__NET = NET;
   window.__dbg = () => ({ SEQ, keys: [...evBuf.keys()], w: waiter && waiter.kind, sent: waiter && waiter.sent, gen: NET.gen, ff: FF });
   window.__sub = submit;
+  window.__ref = refreshUI;
 })();
 /*! Bundled license information:
 
