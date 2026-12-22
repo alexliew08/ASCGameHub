@@ -608,8 +608,15 @@ async function resume({backend,code}){
   const UID=await backend.init();code=NC.cleanCode(code);
   const meta=await backend.get(R(code,'meta'));
   if(!meta)throw err('NOROOM');if(meta.host!==UID)throw err('NOTHOST');
-  const sv=await backend.get(R(code,'save'));if(!sv)throw err('NOSAVE');
-  const h=new Host(backend,UID,code,{});h.max=Math.max(2,Math.min(6,+meta.max||6));await h.setup((await backend.get(R(code,'players/'+UID))||{}).name||'Host');
+  const sv=await backend.get(R(code,'save'));
+  const hname=(await backend.get(R(code,'players/'+UID))||{}).name||'Host';
+  if(!sv){
+    /* host refreshed in the waiting room (or right as the game started): reopen the lobby */
+    if(meta.status!=='lobby')await backend.update(R(code,'meta'),{status:'lobby'});
+    const hl=new Host(backend,UID,code,{matcha:meta.matcha!==false,quick:meta.quick!==false});hl.max=Math.max(2,Math.min(6,+meta.max||6));
+    await hl.setup(hname);hl.inLobby=true;return hl;
+  }
+  const h=new Host(backend,UID,code,{});h.max=Math.max(2,Math.min(6,+meta.max||6));await h.setup(hname);
   const t=NC.thaw(sv);root.NET.setG(t.G,t.uid);const G=t.G;
   G.busy=false;G.rbusy=false;G.hot=false;G.sel=null;G.players.forEach(p=>{p.covered=false});
   await Promise.all(['inbox','ask'].map(k=>backend.remove(R(code,k))));
@@ -654,7 +661,7 @@ function menu(){
  $('#oc').onclick=()=>create();
  $('#oj').onclick=()=>joinScreen('');
  $('#orc').onclick=()=>reconnectScreen();
- if($('#or'))$('#or').onclick=async()=>{try{S.host=await root.NetHost.resume({backend:backend(),code:rh});wireHost();UI='game'}catch(e){store.del('cs-host');note(err(e)==='Something went wrong'?'Could not resume that room.':err(e))}};
+ if($('#or'))$('#or').onclick=async()=>{try{await resumeHost(rh)}catch(e){if(gone(e))store.del('cs-host');note(err(e)==='Something went wrong'?'Could not resume that room. Check your internet and try again.':err(e))}};
  $('#ob').onclick=()=>root.setup();
 }
 function create(){
@@ -690,7 +697,8 @@ function reconnectScreen(){
   const code=NC.cleanCode($('#oc4').value);if(code.length<4)return note(MSG.NOROOM||'Enter the 4-letter room code.');
   $('#oj').disabled=true;
   try{
-   if(rh&&code===rh){S.host=await root.NetHost.resume({backend:backend(),code});wireHost();UI='game';return}
+   if(rh&&code===rh){await resumeHost(code);return}
+   {const bk=backend(),me=await bk.init(),mt=await bk.get('rooms/'+code+'/meta');if(mt&&mt.host===me){await resumeHost(code);return}}
    const name=(sg&&sg.name)||myName();
    S.guest=await root.NetGuest.join({backend:backend(),code,name});store.set('cs-guest',JSON.stringify({code:S.guest.code,name}));wireGuest();UI='lobby';lobby()}
   catch(e){const m=err(e);note(e&&(e.code==='STARTED'||e.code==='BADNAME')?"You weren't in this room, so you can't rejoin it. Try a different code.":m);$('#oj').disabled=false}};
@@ -734,6 +742,13 @@ function lobby(){
    try{await h.start();UI='game'}catch(e){note(err(e))}}}
  if(g&&$('#orb'))$('#orb').onclick=()=>{g.setReady(!(me&&me.ready)).catch(e=>note(err(e)))};
  $('#ox').onclick=()=>leave();
+}
+/* only these errors mean the room/seat is really gone; anything else (offline, slow network) keeps the saved code so the player can retry */
+const gone=e=>!!(e&&(e.code==='NOROOM'||e.code==='NOTHOST'||e.code==='STARTED'||e.code==='BADNAME'));
+/* bring the host back into their own room (lobby or running game) */
+async function resumeHost(code){
+ S.host=await root.NetHost.resume({backend:backend(),code});store.set('cs-host',S.host.code);wireHost();
+ if(S.host.inLobby){UI='lobby';lobby()}else UI='game';
 }
 function wireHost(){
  const h=S.host;h.on.lobby=()=>{if(UI==='lobby')lobby()};
@@ -798,14 +813,25 @@ async function boot(){
  let sg=null;try{sg=JSON.parse(store.get('cs-guest')||'null')}catch(e){}
  if(sg&&(!room||sg.code===room)){
   try{UI='lobby';S.guest=await root.NetGuest.join({backend:backend(),code:sg.code,name:sg.name});wireGuest();lobby();return}
-  catch(e){store.del('cs-guest');S.guest=null}}
+  catch(e){S.guest=null;
+   if(gone(e)){store.del('cs-guest')}
+   else{ /* network problem: keep the seat, let the player retry or leave */
+    ov(`<h2>📡 Reconnecting to room ${esc(sg.code)}…</h2><div>We could not reach the room yet. Your seat is saved.</div><div class="mb"><button class="pri" id="ogr">Try again</button><button id="ogl">Leave this room</button></div>`);
+    $('#ogr').onclick=()=>boot();
+    $('#ogl').onclick=()=>{store.del('cs-guest');root.setup()};return}}}
  const rh=store.get('cs-host');
- if(rh&&!room){try{await backend().init();const m=await backend().get('rooms/'+rh+'/meta');
-   if(m&&m.status==='playing'){const sv=await backend().get('rooms/'+rh+'/save');if(sv){
-    ov(`<h2>↩ Your room ${esc(rh)} is still running</h2><div>Resume the game where you left off?</div><div class="mb"><button class="pri" id="orr">Resume room</button><button id="ord">Not now</button></div><div id="onote" style="color:#c0392b;min-height:18px"></div>`);
-    $('#ord').onclick=()=>{const o=$('#ov');o.style.display='none';o.innerHTML=''};
-    $('#orr').onclick=async()=>{try{S.host=await root.NetHost.resume({backend:backend(),code:rh});wireHost();UI='game'}catch(e){store.del('cs-host');note('Could not resume that room.')}};return}}
-   else if(!m)store.del('cs-host')}catch(e){}}
+ if(rh&&!room){try{const bk=backend(),me=await bk.init();const m=await bk.get('rooms/'+rh+'/meta');
+   if(!m||m.host!==me){store.del('cs-host')}
+   else{
+    {
+     /* automatic: a refreshed or reopened host goes straight back to their room */
+     ov('<h2>↩ Reconnecting to your room…</h2><div>Room '+esc(rh)+'</div>');
+     try{await resumeHost(rh);return}
+     catch(e){
+      ov(`<h2>↩ Your room ${esc(rh)} is still open</h2><div>We could not reconnect automatically.</div><div class="mb"><button class="pri" id="orr">Try again</button><button id="ord">Not now</button></div><div id="onote" style="color:#c0392b;min-height:18px"></div>`);
+      $('#ord').onclick=()=>{const o=$('#ov');o.style.display='none';o.innerHTML='';root.setup()};
+      $('#orr').onclick=async()=>{try{await resumeHost(rh)}catch(e2){if(gone(e2))store.del('cs-host');note('Could not resume that room. Check your internet and try again.')}};return}}}
+  }catch(e){}}
  if(room){joinScreen(room)}
 }
 
@@ -845,7 +871,37 @@ const Chat=(()=>{
   pn.querySelector('#chS').onclick=()=>{const i=pn.querySelector('#chI');send(i.value);i.value=''};
   pn.querySelector('#chI').onkeydown=e=>{if(e.key==='Enter'){send(e.target.value);e.target.value=''}};
   ['pointerdown','touchstart'].forEach(ev=>pn.addEventListener(ev,e=>e.stopPropagation()));
-  els={b,pn,cc};return els;
+  els={b,pn,cc};
+  mkDrag(b,b,'cs-chat-btn');mkDrag(pn,pn.querySelector('.h'),'cs-chat-panel');
+  addEventListener('resize',()=>{place(b);place(pn)});
+  return els;
+ }
+ /* draggable chat: button and panel (grab the header) can be moved anywhere; position is remembered */
+ function saved(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+ function place(el){
+  const st=el.style,P=el._pos;
+  if(!P||el.classList.contains('lob')){st.left=st.top=st.right=st.bottom=st.width=st.height='';return}
+  const W=innerWidth,H=innerHeight,w=Math.min(P.w,W),h=Math.min(P.h,H);
+  st.width=w+'px';st.height=h+'px';st.right='auto';st.bottom='auto';
+  st.left=Math.max(0,Math.min(W-w,P.x))+'px';st.top=Math.max(0,Math.min(H-h,P.y))+'px';
+ }
+ function mkDrag(el,handle,key){
+  el._pos=saved(key);handle.style.touchAction='none';handle.style.cursor='grab';
+  let down=false,moving=false,sx=0,sy=0,r0=null;
+  handle.addEventListener('pointerdown',e=>{
+   if(el.classList.contains('lob')||(handle!==el&&e.target.closest('button,input')))return;
+   down=true;moving=false;sx=e.clientX;sy=e.clientY;r0=el.getBoundingClientRect();
+  });
+  addEventListener('pointermove',e=>{
+   if(!down)return;
+   const dx=e.clientX-sx,dy=e.clientY-sy;
+   if(!moving){if(Math.abs(dx)+Math.abs(dy)<8)return;moving=true;el._dragged=true}
+   el._pos={x:r0.left+dx,y:r0.top+dy,w:r0.width,h:r0.height};place(el);e.preventDefault();
+  },{passive:false});
+  const up=()=>{if(!down)return;down=false;if(moving&&el._pos){try{localStorage.setItem(key,JSON.stringify(el._pos))}catch(e){}}setTimeout(()=>{el._dragged=false},0)};
+  addEventListener('pointerup',up);addEventListener('pointercancel',up);
+  el.addEventListener('click',e=>{if(el._dragged){e.stopImmediatePropagation();e.preventDefault()}},true);
+  place(el);
  }
  function name(){const a=att;const p=(a.pl||{})[a.UID];return (p&&p.name)||'Me'}
  function send(t){
@@ -873,7 +929,7 @@ const Chat=(()=>{
   draw();
  }
  function tick(){
-  const lob=(document.getElementById('ov')||{style:{}}).style.display==='flex'&&UI==='lobby';if(els){els.b.classList.toggle('lob',lob);els.pn.classList.toggle('lob',lob);els.cc.classList.toggle('lob',lob)}
+  const lob=(document.getElementById('ov')||{style:{}}).style.display==='flex'&&UI==='lobby';if(els){const was=els.b.classList.contains('lob');els.b.classList.toggle('lob',lob);els.pn.classList.toggle('lob',lob);els.cc.classList.toggle('lob',lob);if(was!==lob){place(els.b);place(els.pn)}}
   const a=S.host||S.guest;
   if(!a){if(att){att=null;if(unsub)unsub();unsub=null;msgs=[];seen=0;first=true;open=false;if(els){els.b.style.display='none';els.cc.style.display='none';els.pn.classList.remove('on')}}return}
   if(att===a)return;
@@ -976,7 +1032,7 @@ function newGame(n,matcha,quick,names,roster){if(window.T3&&T3.resetHand)T3.rese
  G.players.forEach(p=>{for(let k=0;k<4;k++)p.hand.push(ings.pop())});
  G.deck=shuffle(rest.concat(ings));
  log(`New game: first to ${G.target} coffees wins!`);
- {const k=Math.floor(Math.random()*G.players.length);if(G.hot){for(let i=0;i<k;i++)G.players.push(G.players.shift());G.cur=0}else G.cur=k}
+ {const k=(typeof window.__FIRST==='number')?window.__FIRST%G.players.length:Math.floor(Math.random()*G.players.length);if(G.hot){for(let i=0;i<k;i++)G.players.push(G.players.shift());G.cur=0}else G.cur=k}
  startTurn();
 }
 const P=()=>G.players[G.cur];

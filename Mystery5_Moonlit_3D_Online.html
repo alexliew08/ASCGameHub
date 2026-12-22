@@ -107,7 +107,7 @@ body:not(.net) #roomBtn{display:none}
   <div class="setupbtns"><button class="btn ghost" id="lbBack">← Back</button></div>
 </section>
 <div id="rcBanner" hidden><span>📡 Connection lost</span><button id="rcGo" type="button">🔄 Reconnect</button></div>
-<style>html,body,button,.btn,.chip,.ib{touch-action:manipulation}#lbRoom .bt.st.rd{background:#3a3f78;color:#ffd24a;white-space:nowrap}#lbRoom .bt.st.rd.ok{background:#1f6a3a;color:#fff}#lbRoom .bt.kick{min-width:0;padding-left:12px;padding-right:12px}#lbStart:disabled{opacity:.5;cursor:not-allowed}body.cpuTurn #overlay{opacity:0!important;pointer-events:none!important;transition:none!important}body.cpuTurn #turnBar.show:not(.mine){background:#4a2f8a;border-color:#b394ff}html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent}header h1{white-space:nowrap;font-size:20px;overflow:hidden;text-overflow:ellipsis}html,body{overflow-x:hidden;max-width:100vw}#app>*{min-width:0;max-width:100vw}header{min-width:0;max-width:100vw}header h1{font-size:18px}header .ib{flex:none}header h1{min-width:0;flex:1 1 0}#dockrow,#actions{min-width:0;max-width:100%}#actions .btn{white-space:nowrap;font-size:15px;padding:0 8px;flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis}.chip .cnames{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:block;min-width:0}.btn:active,.chip:active,.ib:active{transform:scale(.96)}#dock{padding-bottom:calc(12px + env(safe-area-inset-bottom))}body.net header h1{display:none}#lbStart,#lbReady{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom));z-index:5;box-shadow:0 -10px 14px #0b0f2ecc}#toast{pointer-events:none!important}#chatFab{position:fixed;z-index:150;width:46px;height:46px;border-radius:50%;border:2px solid #7f8cff;background:linear-gradient(#3b46a8,#262e7a);color:#fff;font-size:22px;display:none;place-items:center;box-shadow:0 4px 12px #0008;padding:0}#chatFab i{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:#ff3b5c;color:#fff;font:700 12px/20px system-ui;font-style:normal;text-align:center;display:none;place-items:center;padding:0 4px}#chatSheet{position:fixed;left:0;right:0;bottom:0;z-index:160;background:#12163f;border-top:2px solid #5461d0;border-radius:18px 18px 0 0;display:none;flex-direction:column;height:60vh;max-height:460px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px #000a}#chatSheet.open{display:flex}#chatSheet .chHead{display:flex;justify-content:space-between;align-items:center;color:#ffd24a;font-size:17px;padding-bottom:6px}#chatSheet .chHead button{width:40px;height:40px;border-radius:50%;border:0;background:#262e7a;color:#fff;font-size:18px}#chatList{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:4px 2px;-webkit-overflow-scrolling:touch}.chMsg{background:#232a6b;color:#fff;border-radius:14px 14px 14px 4px;padding:6px 10px;max-width:84%;align-self:flex-start;font-size:15px;line-height:1.3;word-break:break-word}.chMsg.me{align-self:flex-end;background:#2f7a4d;border-radius:14px 14px 4px 14px}.chMsg b{display:block;font-size:12px;margin-bottom:1px}.chEmpty{color:#9aa4e8;text-align:center;margin:auto;font-size:14px}.chQuick{display:flex;gap:6px;overflow-x:auto;padding:6px 0}.chQuick button{flex:none;min-height:38px;padding:0 12px;border-radius:19px;border:1px solid #5461d0;background:#1b2160;color:#fff;font-size:15px}#chatForm{display:flex;gap:8px}#chatIn{flex:1;min-width:0;height:46px;border-radius:12px;border:2px solid #5461d0;background:#0b0f2e;color:#fff;font-size:16px;padding:0 12px}#chatForm .btn{width:84px;min-height:46px;padding:0}#codePill{position:fixed;left:8px;z-index:58;display:none;padding:4px 10px;border-radius:999px;border:1px solid #5461d0;background:#12163fcc;color:#ffd24a;font:700 13px system-ui;letter-spacing:1px;min-height:26px}body.net .ptabs,body.solo .ptabs{display:none!important}#turnBar{position:fixed;top:calc(env(safe-area-inset-top,0px) + 4px);left:50%;transform:translateX(-50%);z-index:60;padding:6px 16px;border-radius:999px;font-weight:800;font-size:15px;background:#2a3382;color:#fff;border:2px solid #5461d0;box-shadow:0 4px 12px rgba(0,0,0,.4);pointer-events:none;display:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}#turnBar.show{display:block}#turnBar.mine{background:#1f8a4a;border-color:#7cf0a4;animation:tbp 1.2s ease-in-out infinite}@keyframes tbp{50%{transform:translateX(-50%) scale(1.07)}}body.net header .ib{width:44px!important;height:44px!important}#lbRoom .sw{min-width:48px;min-height:48px}#lbRoom .bt{min-height:44px}#rcBanner{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:99999;background:#7a1f1f;color:#fff;padding:8px 8px 8px 14px;border-radius:999px;font-weight:800;display:flex;gap:10px;align-items:center;box-shadow:0 6px 18px rgba(0,0,0,.45)}#rcBanner[hidden]{display:none}#rcGo{border:0;border-radius:999px;padding:8px 14px;font-weight:900;background:#ffd24a;color:#3a2600;font-family:inherit;cursor:pointer}#rcGo:disabled{opacity:.6}</style>
+<style>html,body,button,.btn,.chip,.ib{touch-action:manipulation}#lbRoom .bt.st.rd{background:#3a3f78;color:#ffd24a;white-space:nowrap}#lbRoom .bt.st.rd.ok{background:#1f6a3a;color:#fff}#lbRoom .bt.kick{min-width:0;padding-left:12px;padding-right:12px}#lbStart:disabled{opacity:.5;cursor:not-allowed}body.cpuTurn #overlay{opacity:0!important;pointer-events:none!important;transition:none!important}body.cpuTurn #turnBar.show:not(.mine){background:#4a2f8a;border-color:#b394ff}html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent}header h1{white-space:nowrap;font-size:20px;overflow:hidden;text-overflow:ellipsis}html,body{overflow-x:hidden;max-width:100vw}#app>*{min-width:0;max-width:100vw}header{min-width:0;max-width:100vw}header h1{font-size:18px}header .ib{flex:none}header h1{min-width:0;flex:1 1 0}#dockrow,#actions{min-width:0;max-width:100%}#actions .btn{white-space:nowrap;font-size:15px;padding:0 8px;flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis}.chip .cnames{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:block;min-width:0}.btn:active,.chip:active,.ib:active{transform:scale(.96)}#dock{padding-bottom:calc(12px + env(safe-area-inset-bottom))}body.net header h1{display:none}#lbStart,#lbReady{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom));z-index:5;box-shadow:0 -10px 14px #0b0f2ecc}#toast{pointer-events:none!important}#chatFab{position:fixed;z-index:150;width:46px;height:46px;border-radius:50%;border:2px solid #7f8cff;background:linear-gradient(#3b46a8,#262e7a);color:#fff;font-size:22px;display:none;place-items:center;box-shadow:0 4px 12px #0008;padding:0}#chatFab i{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:#ff3b5c;color:#fff;font:700 12px/20px system-ui;font-style:normal;text-align:center;display:none;place-items:center;padding:0 4px}#chatSheet{position:fixed;left:0;right:0;bottom:0;z-index:160;background:#12163f;border-top:2px solid #5461d0;border-radius:18px 18px 0 0;display:none;flex-direction:column;height:60vh;max-height:460px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px #000a}#chatSheet.open{display:flex}#chatSheet[data-moved]{border-radius:18px;width:min(94vw,420px);left:auto}#chatSheet .chHead{cursor:grab;touch-action:none;user-select:none}#chatSheet.dragging,#chatFab.dragging{opacity:.9}#chatFab{touch-action:none;cursor:grab}#chatSheet .chHead{display:flex;justify-content:space-between;align-items:center;color:#ffd24a;font-size:17px;padding-bottom:6px}#chatSheet .chHead button{width:40px;height:40px;border-radius:50%;border:0;background:#262e7a;color:#fff;font-size:18px}#chatList{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:4px 2px;-webkit-overflow-scrolling:touch}.chMsg{background:#232a6b;color:#fff;border-radius:14px 14px 14px 4px;padding:6px 10px;max-width:84%;align-self:flex-start;font-size:15px;line-height:1.3;word-break:break-word}.chMsg.me{align-self:flex-end;background:#2f7a4d;border-radius:14px 14px 4px 14px}.chMsg b{display:block;font-size:12px;margin-bottom:1px}.chEmpty{color:#9aa4e8;text-align:center;margin:auto;font-size:14px}.chQuick{display:flex;gap:6px;overflow-x:auto;padding:6px 0}.chQuick button{flex:none;min-height:38px;padding:0 12px;border-radius:19px;border:1px solid #5461d0;background:#1b2160;color:#fff;font-size:15px}#chatForm{display:flex;gap:8px}#chatIn{flex:1;min-width:0;height:46px;border-radius:12px;border:2px solid #5461d0;background:#0b0f2e;color:#fff;font-size:16px;padding:0 12px}#chatForm .btn{width:84px;min-height:46px;padding:0}#codePill{position:fixed;left:8px;z-index:58;display:none;padding:4px 10px;border-radius:999px;border:1px solid #5461d0;background:#12163fcc;color:#ffd24a;font:700 13px system-ui;letter-spacing:1px;min-height:26px}body.net .ptabs,body.solo .ptabs{display:none!important}#turnBar{position:fixed;top:calc(env(safe-area-inset-top,0px) + 4px);left:50%;transform:translateX(-50%);z-index:60;padding:6px 16px;border-radius:999px;font-weight:800;font-size:15px;background:#2a3382;color:#fff;border:2px solid #5461d0;box-shadow:0 4px 12px rgba(0,0,0,.4);pointer-events:none;display:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}#turnBar.show{display:block}#turnBar.mine{background:#1f8a4a;border-color:#7cf0a4;animation:tbp 1.2s ease-in-out infinite}@keyframes tbp{50%{transform:translateX(-50%) scale(1.07)}}body.net header .ib{width:44px!important;height:44px!important}#lbRoom .sw{min-width:48px;min-height:48px}#lbRoom .bt{min-height:44px}#rcBanner{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:99999;background:#7a1f1f;color:#fff;padding:8px 8px 8px 14px;border-radius:999px;font-weight:800;display:flex;gap:10px;align-items:center;box-shadow:0 6px 18px rgba(0,0,0,.45)}#rcBanner[hidden]{display:none}#rcGo{border:0;border-radius:999px;padding:8px 14px;font-weight:900;background:#ffd24a;color:#3a2600;font-family:inherit;cursor:pointer}#rcGo:disabled{opacity:.6}</style>
 
 <!-- APP -->
 <style>
@@ -5116,7 +5116,7 @@ async function startPick(){
 }
 async function run(){
  const my=GEN;
- await startPick();
+ if(window.__resume)window.__resume=false;else await startPick();
  while(!G.over&&my===GEN){await turn();if(G.over)return;G.cur=(G.cur+1)%G.players.length;}
 }
 function jingle(){if(muted)return;[523,659,784,1047,784,1047,1319].forEach((f,i)=>setTimeout(()=>{beep(f,.28,'triangle',.07);beep(f/2,.28,'sine',.04)},i*170))}
@@ -5381,7 +5381,7 @@ Object.assign(NET,{
   NET.lobby=lobbyData();bcast(NET.lobby);renderLobbyRoom();
  },
  close(){
-  if(NET.role==='host'){bcast({k:'end'});}
+  if(NET.role==='host'){bcast({k:'end'});try{ls.set('hostsave','');}catch(e){}}
   NET.role='off';NET.phase='lobby';NET.seats=[];NET.lobby=null;NET.snap={};
   const p=NET.peer;NET.peer=null;NET.conn=null;if(p)setTimeout(()=>{try{p.destroy()}catch(e){}},200);
   document.body.classList.remove('botturn','net');$('#overlay').classList.remove('spect','spectx');
@@ -5439,7 +5439,7 @@ class RelayPeer extends Emitter{
    Each device listens to its own "inbox" in the database (server-sent events) and drops messages into the other
    device's inbox (plain HTTPS). No Firebase SDK needed. */
 class FbPeer extends Emitter{
- constructor(id){super();this._want=typeof id==='string'?id:null;this._conns=new Map();this._n=0;this.destroyed=false;this.disconnected=false;this.id=null;
+ constructor(id,opt){super();this._force=!!(opt&&opt.force);this._want=typeof id==='string'?id:null;this._conns=new Map();this._n=0;this.destroyed=false;this.disconnected=false;this.id=null;
   this._out=new Map();this._seen=new Set();this._ack=[];this._ackT=0;this._claim=null;this._ph=()=>this._final();
   try{window.addEventListener('pagehide',this._ph);}catch(e){}
   this._start();}
@@ -5450,6 +5450,7 @@ class FbPeer extends Emitter{
    if(CFG.fbProbe)await CFG.fbProbe;
    let id=this._want;
    if(id){
+    if(this._force){try{await fetch(this._u('peers/'+id+'/claims'),{method:'DELETE'});await fetch(this._u('inbox/'+id),{method:'DELETE'});}catch(e){}}
     const tok=Math.random().toString(36).slice(2);
     const r=await fetch(this._u('peers/'+id+'/claims'),{method:'POST',body:JSON.stringify({c:tok})});
     if(r.status===401||r.status===403){this._fail('permission');return;}
@@ -5532,9 +5533,9 @@ class FbPeer extends Emitter{
  }
  destroy(){if(this.destroyed)return;this.destroyed=true;try{this.es&&this.es.close()}catch(e){}try{window.removeEventListener('pagehide',this._ph)}catch(e){}this._final();}
 }
-function openPeer(id){
+function openPeer(id,force){
  return new Promise((res,rej)=>{
-  const opt=Object.assign({debug:0,config:{iceServers:CFG.ice}},CFG.peer);
+  const opt=Object.assign({debug:0,config:{iceServers:CFG.ice}},CFG.peer);if(force)opt.force=true;
   let p;try{const PC=CFG.relay?RelayPeer:CFG.firebase?FbPeer:Peer;p=id?new PC(id,opt):new PC(opt);}catch(e){rej({type:'init'});return;}
   const to=setTimeout(()=>{try{p.destroy()}catch(e){}rej({type:'timeout'});},15000);
   p.on('open',()=>{clearTimeout(to);NET.peer=p;res(p);});
@@ -5576,6 +5577,58 @@ async function hostCreate(){
  p.on('connection',c=>{c.on('data',m=>hostData(c,m));c.on('close',()=>connClosed(c));c.on('error',()=>connClosed(c));});
  p.on('disconnected',()=>{if(NET.peer===p){try{p.reconnect()}catch(e){}}});
  setMsg('');NET.lobby=lobbyData();renderLobbyRoom();
+}
+
+/* ============ HOST: save + resume (host can reconnect until they leave on purpose) ============ */
+function serG(){
+ return{cur:G.cur,deck:G.deck.slice(),discard:G.discard.slice(),log:(G.log||[]).slice(-80),
+  players:G.players.map(p=>{const o={};for(const k in p){const v=p[k];if(typeof v==='function')continue;
+   if(k==='missions')o.missions=v.map(m=>({id:m.def.id,progress:m.progress,done:m.done}));
+   else if(k==='color')o.colorId=v.id;else o[k]=v;}return o;})};
+}
+function saveHost(){
+ if(NET.role!=='host'||!NET.code||!NET.seats||!NET.seats.length)return;
+ try{
+  const hs={v:1,t:Date.now(),code:NET.code,phase:NET.phase,setup:{n:setup.n,names:setup.names.slice(),colors:setup.colors.slice(),bots:setup.bots.slice()},
+   seats:NET.seats.map(s=>({kind:s.kind,cid:s.cid||null,name:s.name||'',named:!!s.named})),chat:(NET.chatLog||[]).slice(-60)};
+  if(NET.phase==='game'&&G&&G.started&&!G.over&&G.players&&G.players.length)hs.G=serG();
+  ls.set('hostsave',JSON.stringify(hs));
+ }catch(e){}
+}
+setInterval(saveHost,1500);
+window.addEventListener('pagehide',saveHost);
+const loadHostSave=code=>{try{const h=JSON.parse(ls.get('hostsave')||'null');if(h&&h.v===1&&h.code===code&&Date.now()-h.t<24*3600*1000)return h;}catch(e){}return null;};
+async function hostResume(sv){
+ setMsg('Resuming your room…');$('#lbReconn').disabled=true;$('#lbCreate').disabled=true;$('#lbJoin').disabled=true;
+ NET.role='host';NET.phase='lobby';
+ setup.n=sv.setup.n;setup.names=sv.setup.names.slice();setup.colors=sv.setup.colors.slice();setup.bots=sv.setup.bots.slice();
+ const inGame=!!(sv.G&&sv.phase==='game');
+ NET.seats=sv.seats.map((s,i)=>i===0?{kind:'host'}:(s.kind==='guest'&&inGame?{kind:'guest',cid:s.cid,name:s.name,named:s.named,ready:false}:{kind:s.kind==='bot'?'bot':'open'}));
+ while(NET.seats.length<5)NET.seats.push({kind:'open'});
+ let ok=false,err=null;
+ try{await openPeer(CFG.prefix+sv.code,true);NET.code=sv.code;ok=true;}catch(e){err=e;}
+ $('#lbReconn').disabled=false;$('#lbCreate').disabled=false;$('#lbJoin').disabled=false;
+ if(!ok){NET.role='off';NET.seats=[];setMsg(netErr(err),true);return;}
+ const p=NET.peer;
+ p.on('connection',c=>{c.on('data',m=>hostData(c,m));c.on('close',()=>connClosed(c));c.on('error',()=>connClosed(c));});
+ p.on('disconnected',()=>{if(NET.peer===p){try{p.reconnect()}catch(e){}}});
+ NET.chatLog=sv.chat||[];setMsg('');
+ if(!inGame){NET.lobby=lobbyData();renderLobbyRoom();return;}
+ const g=sv.G;
+ const players=g.players.map((o,i)=>{const q=Object.assign({},o);q.color=COLORS.find(c=>c.id===o.colorId)||COLORS[i%5];delete q.colorId;
+  q.missions=(o.missions||[]).map(m=>({def:MISSIONS.find(d=>d.id===m.id),progress:m.progress,done:m.done})).filter(m=>m.def);
+  const s=NET.seats[i];
+  if(i===0){q.owner='host';q.bot=false;q.away=false;}
+  else if(s&&s.kind==='guest'){q.owner=s.cid;q.bot=true;q.away=true;}
+  else{q.owner=null;q.bot=true;q.away=false;}
+  return q;});
+ GEN++;$('#winBack').style.display='none';M5_3D.endParty&&M5_3D.endParty();
+ G={players,cur:Math.min(g.cur|0,players.length-1),deck:g.deck,discard:g.discard,log:g.log||[],started:true,over:false,phase:'init',pick:null,waiter:null};
+ NET.phase='game';NET.snap={};NET.lgKey='';NET.pending=false;
+ $('#lobby').style.display='none';$('#setup').style.display='none';$('#app').hidden=false;closeModal();closeSheet();
+ buildBoard();refresh();setFace($('#mainDie'),1);setActions([]);setHint('');
+ window.__resume=true;run();
+ toast('Room '+sv.code+' is back. Players can rejoin with the code.',1);
 }
 function hostData(c,m){
  if(!m||typeof m!=='object'||NET.role!=='host')return;
@@ -5708,13 +5761,12 @@ async function manualReconnect(){
 function hostLost(conn){
  if(NET.leaving||NET.role!=='guest'||NET.conn!==conn)return;
  NET.conn=null;
- if(NET.retry>=8){toast('Still disconnected. Tap Reconnect to try again.',1);return;}
- NET.retry++;toast('Connection lost. Reconnecting…',1);
+ NET.retry++;toast(NET.retry%8===0?'Still waiting for the host… keep this page open, or tap Reconnect.':'Connection lost. Reconnecting…',1);
  setTimeout(async()=>{
   if(NET.role!=='guest'||NET.leaving||NET.redial||NET.conn)return;
   try{await ensurePeer();await dial();toast('Back in the game!',1);}
   catch(e){if(NET.role!=='guest')return;if(e&&(e.type==='reject')){guestEnd(netErr(e));return;}NET.conn=null;hostLost(null);}
- },2500);
+ },Math.min(2500+NET.retry*500,8000));
 }
 async function guestEnd(msg){
  NET.leave();document.body.classList.remove('botturn');
@@ -5873,7 +5925,7 @@ const lastRoom=()=>{try{return JSON.parse(ls.get('last')||'null')||null;}catch(e
   if(code.length!==5){setMsg('Type your 5-letter room code to reconnect.',true);return;}
   const L=lastRoom();
   if(L&&L.code===code){
-   if(L.role==='host'){setMsg('You were the host of this room. A host game cannot be resumed once the page is closed. If the host page is still open, tap Reconnect there.',true);return;}
+   if(L.role==='host'){const sv=loadHostSave(code);if(sv){if(!$('#lbName').value&&L.name)$('#lbName').value=L.name;hostResume(sv);return;}setMsg('This room was closed (the host left it), so it cannot be resumed.',true);return;}
    if(L.cid){CID=L.cid;ss.set('cid',L.cid);}
    if(!$('#lbName').value&&L.name)$('#lbName').value=L.name;
   }
@@ -5955,10 +6007,26 @@ function chatRender(){
  sh.innerHTML='<div class="chHead"><b>💬 Room chat</b><button id="chatX" aria-label="Close chat">✕</button></div><div id="chatList"></div><div class="chQuick"></div><form id="chatForm"><input id="chatIn" maxlength="200" autocomplete="off" enterkeyhint="send" placeholder="Type a message…"><button class="btn primary" type="submit">Send</button></form>';
  document.body.appendChild(sh);
  const q=sh.querySelector('.chQuick');['👍','😂','😮','😭','🎉','Your turn!','Good luck!'].forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>chatSend(t);q.appendChild(b);});
- const openC=o=>{CH.open=o;sh.classList.toggle('open',o);if(o){CH.unread=0;chatRender();fit();}};
- fab.onclick=()=>openC(!CH.open);sh.querySelector('#chatX').onclick=()=>openC(false);
+ const openC=o=>{CH.open=o;sh.classList.toggle('open',o);if(o){CH.unread=0;chatRender();fit();if(!sh.dataset.moved)try{sd.restore();}catch(_){}}};
+ const drag=(el,handle,key,onMove)=>{
+  let sx,sy,ox,oy,mv=false,id=null;
+  const clamp=(x,y)=>{const r=el.getBoundingClientRect(),W=innerWidth,H=(window.visualViewport?visualViewport.height:innerHeight);return[Math.max(0,Math.min(W-r.width,x)),Math.max(0,Math.min(H-Math.min(r.height,H),y))];};
+  const put=(x,y)=>{[x,y]=clamp(x,y);el.style.left=x+'px';el.style.top=y+'px';el.style.right='auto';el.style.bottom='auto';el.dataset.moved='1';return[x,y];};
+  handle.style.touchAction='none';
+  handle.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#chatX'))return;const r=el.getBoundingClientRect();sx=e.clientX;sy=e.clientY;ox=r.left;oy=r.top;mv=false;id=e.pointerId;try{handle.setPointerCapture(id);}catch(_){}});
+  handle.addEventListener('pointermove',e=>{if(id!==e.pointerId)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(!mv&&Math.hypot(dx,dy)<7)return;mv=true;el.classList.add('dragging');put(ox+dx,oy+dy);});
+  const end=e=>{if(id!==e.pointerId)return;id=null;el.classList.remove('dragging');if(mv){const r=el.getBoundingClientRect();try{ls.set(key,JSON.stringify({x:r.left,y:r.top}));}catch(_){}handle._justDragged=Date.now();}};
+  handle.addEventListener('pointerup',end);handle.addEventListener('pointercancel',end);
+  const restore=()=>{try{const p=JSON.parse(ls.get(key)||'null');if(p&&isFinite(p.x)&&isFinite(p.y))put(p.x,p.y);}catch(_){}};
+  window.addEventListener('resize',()=>{if(el.dataset.moved){const r=el.getBoundingClientRect();put(r.left,r.top);}});
+  return{restore,reset(){el.dataset.moved='';el.style.left=el.style.top=el.style.right=el.style.bottom='';try{ls.set(key,'');}catch(_){}}};
+ };
+ const fd=drag(fab,fab,'chatfabpos'),sd=drag(sh,sh.querySelector('.chHead'),'chatsheetpos');
+ fd.restore();
+ fab.onclick=()=>{if(fab._justDragged&&Date.now()-fab._justDragged<400)return;openC(!CH.open);};sh.querySelector('#chatX').onclick=()=>openC(false);
+ sh.querySelector('.chHead b').title='Drag to move';
  sh.querySelector('#chatForm').onsubmit=e=>{e.preventDefault();const i=$('#chatIn');chatSend(i.value);i.value='';i.focus();};
- const fit=()=>{const v=window.visualViewport;if(!v)return;sh.style.bottom=Math.max(0,innerHeight-v.height-v.offsetTop)+'px';sh.style.maxHeight=Math.min(v.height*.7,460)+'px';};
+ const fit=()=>{const v=window.visualViewport;if(!v)return;if(sh.dataset.moved){sh.style.maxHeight=Math.min(v.height*.7,460)+'px';return;}sh.style.bottom=Math.max(0,innerHeight-v.height-v.offsetTop)+'px';sh.style.maxHeight=Math.min(v.height*.7,460)+'px';};
  if(window.visualViewport){visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit);}
  let lastConn=null,wasOn=false;
  setInterval(()=>{try{
@@ -5967,7 +6035,7 @@ function chatRender(){
   if(!on){if(wasOn){chatReset();NET.chatLog=[];openC(false);}wasOn=false;lastConn=null;return;}
   wasOn=true;
   const ch=$('#chips');
-  if(!$('#app').hidden&&ch){fab.style.top=(ch.getBoundingClientRect().bottom+6)+'px';fab.style.left='8px';fab.style.right='auto';}
+  if(fab.dataset.moved){}else if(!$('#app').hidden&&ch){fab.style.top=(ch.getBoundingClientRect().bottom+6)+'px';fab.style.left='8px';fab.style.right='auto';}
   else{fab.style.top='calc(env(safe-area-inset-top,0px) + 10px)';fab.style.right='10px';fab.style.left='auto';}
   if(NET.role==='guest'&&NET.seat>=0&&NET.conn&&NET.conn.open&&NET.conn!==lastConn){lastConn=NET.conn;send(NET.conn,{t:'chatsync'});}
  }catch(e){}},600);

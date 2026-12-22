@@ -25487,16 +25487,46 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
   }
   var MODE = "local";
   var NET = { on: false, db: null, me: null, host: null, isHost: false, code: null, rid: null, gen: 0, startedGen: -1, room: null, seats: [], cfg: null, ui: "menu", unsubs: [], evReady: false, beginning: false, err: "" };
-  try {
-    NET.me = sessionStorage.getItem("lhh_cid");
-  } catch (e) {
-  }
+  var KV = {
+    get(k) {
+      let v = null;
+      try {
+        v = localStorage.getItem(k);
+      } catch (e) {
+      }
+      if (v == null) try {
+        v = sessionStorage.getItem(k);
+      } catch (e) {
+      }
+      return v;
+    },
+    set(k, v) {
+      let ok = false;
+      try {
+        localStorage.setItem(k, v);
+        ok = true;
+      } catch (e) {
+      }
+      if (!ok) try {
+        sessionStorage.setItem(k, v);
+      } catch (e) {
+      }
+    },
+    del(k) {
+      try {
+        localStorage.removeItem(k);
+      } catch (e) {
+      }
+      try {
+        sessionStorage.removeItem(k);
+      } catch (e) {
+      }
+    }
+  };
+  NET.me = KV.get("lhh_cid");
   if (!NET.me) {
     NET.me = Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 6);
-    try {
-      sessionStorage.setItem("lhh_cid", NET.me);
-    } catch (e) {
-    }
+    KV.set("lhh_cid", NET.me);
   }
   var SEQ = 0;
   var waiter = null;
@@ -25732,19 +25762,30 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
     for (let i = 0; i < 4; i++) s += CODE_CH[Math.floor(Math.random() * CODE_CH.length)];
     return s;
   };
+  var ROOM_KEEP_MS = 12 * 3600 * 1e3;
   var savedRoom = () => {
-    try {
-      return sessionStorage.getItem("lhh_room");
-    } catch (e) {
+    const c = KV.get("lhh_room"), t = +KV.get("lhh_room_ts") || 0;
+    if (!c) return null;
+    if (t && Date.now() - t > ROOM_KEEP_MS) {
+      KV.del("lhh_room");
+      KV.del("lhh_room_ts");
       return null;
     }
+    return c;
   };
   var saveRoom = () => {
-    try {
-      sessionStorage.setItem("lhh_room", NET.code);
-    } catch (e) {
+    if (NET.code) {
+      KV.set("lhh_room", NET.code);
+      KV.set("lhh_room_ts", String(Date.now()));
     }
   };
+  var forgetRoom = () => {
+    KV.del("lhh_room");
+    KV.del("lhh_room_ts");
+  };
+  setInterval(() => {
+    if (NET.on && NET.code) saveRoom();
+  }, 6e4);
   var mySeatIdx = () => NET.seats.findIndex((s) => s && !s.removed && !s.cpu && s.owner === NET.me);
   async function createRoom() {
     try {
@@ -25807,10 +25848,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
       const s = await db.doc("rooms/" + code).get();
       const d = s.exists ? s.data() : null;
       if (!d || d.state === "closed") {
-        try {
-          if (sessionStorage.getItem("lhh_room") === code) sessionStorage.removeItem("lhh_room");
-        } catch (e) {
-        }
+        if (KV.get("lhh_room") === code) forgetRoom();
         setNetErr("No room with that code. Check the letters and try again.");
         return;
       }
@@ -26022,10 +26060,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
     const others = (NET.seats || []).filter((x) => x && !x.removed && !x.cpu && x.owner && x.owner !== me);
     const mine = (NET.seats || []).find((x) => x && x.owner === me);
     unlisten();
-    try {
-      sessionStorage.removeItem("lhh_room");
-    } catch (e) {
-    }
+    forgetRoom();
     const done = () => {
       if (wasGame) {
         try {
@@ -26615,6 +26650,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
     CH.open = on === void 0 ? !CH.open : on;
     if (CH.box) CH.box.classList.toggle("show", CH.open);
     if (CH.open) {
+      if (CH.place) CH.place();
       CH.unread = 0;
       chatBadge();
       if (CH.list) CH.list.scrollTop = CH.list.scrollHeight;
@@ -26629,7 +26665,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
 #chatBadge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;border-radius:9px;background:#e5343d;color:#fff;font:700 11px system-ui;display:none;align-items:center;justify-content:center;padding:0 4px}
 #chatBox{position:fixed;left:8px;top:max(52px,env(safe-area-inset-top));z-index:95;width:min(340px,calc(100vw - 16px));height:min(48vh,360px);background:#0f1218f5;border:2px solid #2b3240;border-radius:14px;display:none;flex-direction:column;overflow:hidden}
 #chatBox.show{display:flex}
-#chatBox header{display:flex;align-items:center;justify-content:space-between;padding:6px 8px 6px 12px;background:#1b2029;font:700 14px system-ui}
+#chatBox header{cursor:grab;display:flex;align-items:center;justify-content:space-between;padding:6px 8px 6px 12px;background:#1b2029;font:700 14px system-ui}
 #chatBox header button{min-height:34px;padding:2px 10px}
 #chatList{flex:1;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:5px;-webkit-overflow-scrolling:touch}
 .chRow{font:14px/1.3 system-ui,sans-serif;background:#1b2029;border-radius:10px;padding:5px 9px;max-width:88%;word-break:break-word;align-self:flex-start}
@@ -26640,7 +26676,78 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
 #chatForm .btn{min-height:42px;padding:6px 14px}
 @media (max-height:480px){#chatBox{height:calc(100vh - 62px);top:52px}}`;
     document.head.append(st);
-    const btn = h("button", { id: "chatBtn", class: "btn", title: "Chat", onclick: () => chatToggle() }, "\u{1F4AC}", h("span", { id: "chatBadge" }));
+    function makeDraggable(el, handle, key) {
+      let sx, sy, ox, oy, moved = false, act = false;
+      const clamp2 = (x, y) => [Math.max(0, Math.min(innerWidth - el.offsetWidth, x)), Math.max(0, Math.min(innerHeight - el.offsetHeight, y))];
+      const apply = (x, y) => {
+        [x, y] = clamp2(x, y);
+        el.style.left = x + "px";
+        el.style.top = y + "px";
+        el.style.bottom = "auto";
+        el.style.right = "auto";
+      };
+      const place = () => {
+        try {
+          const v = JSON.parse(localStorage.getItem(key) || "null");
+          if (v && isFinite(v[0]) && isFinite(v[1])) apply(v[0], v[1]);
+        } catch (e) {
+        }
+      };
+      handle.style.touchAction = "none";
+      handle.addEventListener("pointerdown", (e) => {
+        if (handle !== el && e.target.closest("button")) return;
+        const r = el.getBoundingClientRect();
+        act = true;
+        moved = false;
+        sx = e.clientX;
+        sy = e.clientY;
+        ox = r.left;
+        oy = r.top;
+        try {
+          handle.setPointerCapture(e.pointerId);
+        } catch (_) {
+        }
+      });
+      handle.addEventListener("pointermove", (e) => {
+        if (!act) return;
+        const dx = e.clientX - sx, dy = e.clientY - sy;
+        if (!moved && Math.hypot(dx, dy) > 6) moved = true;
+        if (moved) {
+          apply(ox + dx, oy + dy);
+          e.preventDefault();
+        }
+      });
+      const end = () => {
+        if (act && moved) {
+          el._dragged = Date.now();
+          try {
+            const r = el.getBoundingClientRect();
+            localStorage.setItem(key, JSON.stringify([Math.round(r.left), Math.round(r.top)]));
+          } catch (e) {
+          }
+        }
+        act = false;
+      };
+      handle.addEventListener("pointerup", end);
+      handle.addEventListener("pointercancel", end);
+      handle.addEventListener("dblclick", (e) => {
+        if (handle !== el && e.target.closest("button")) return;
+        try {
+          localStorage.removeItem(key);
+        } catch (_) {
+        }
+        el.style.left = el.style.top = el.style.bottom = el.style.right = "";
+      });
+      addEventListener("resize", () => {
+        if (el.style.left && el.offsetWidth) apply(parseFloat(el.style.left), parseFloat(el.style.top));
+      });
+      place();
+      return place;
+    }
+    const btn = h("button", { id: "chatBtn", class: "btn", title: "Chat (drag to move)", onclick: () => {
+      if (Date.now() - (btn._dragged || 0) < 350) return;
+      chatToggle();
+    } }, "\u{1F4AC}", h("span", { id: "chatBadge" }));
     CH.list = h("div", { id: "chatList" });
     const inp = h("input", { id: "chatText", maxlength: "200", placeholder: "Say something\u2026", autocomplete: "off", enterkeyhint: "send", "aria-label": "Chat message" });
     const send = () => {
@@ -26664,12 +26771,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
     CH.box = h(
       "div",
       { id: "chatBox" },
-      h("header", null, h("span", { id: "chatTitle" }, "\u{1F4AC} Room chat"), h("button", { class: "btn", onclick: () => chatToggle(false), "aria-label": "Close chat" }, "\u2715")),
+      h("header", null, h("span", { id: "chatTitle", title: "Drag to move \xB7 double-tap to reset" }, "\u{1F4AC} Room chat"), h("button", { class: "btn", onclick: () => chatToggle(false), "aria-label": "Close chat" }, "\u2715")),
       CH.list,
       emo,
       h("div", { id: "chatForm" }, inp, h("button", { class: "btn go", onmousedown: (ev) => ev.preventDefault(), onclick: send }, "Send"))
     );
     document.body.append(btn, CH.box);
+    makeDraggable(btn, btn, "lhh_chatbtn");
+    CH.place = makeDraggable(CH.box, CH.box.querySelector("header"), "lhh_chatbox");
     setInterval(() => {
       const on = !!(NET.on && NET.code && NET.db);
       btn.style.display = on ? "block" : "none";
