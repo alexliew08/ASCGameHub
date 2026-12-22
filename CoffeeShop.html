@@ -337,7 +337,7 @@ function publicView(G,meta){
     discardTop:G.discard.length?G.discard[G.discard.length-1]:null,
     cur:cur?cur.id:null,phase:G.phase==='remote'?(G.rphase||'draw'):G.phase,over:!!G.over,winner:win?win.id:(G.over&&G.winner||null),
     target:G.target,quick:!!G.quick,set:G.set,turns:G.turns||0,log:(G.log||[]).slice(-8).map(String),
-    players:G.players.map(p=>({id:p.id,name:p.name,ci:p.ci,handN:p.hand.length,coffees:p.coffees.slice(),online:p.online!==false,bot:!!p.bot}))};
+    players:G.players.map(p=>({id:p.id,name:p.name,ci:p.ci,handN:p.hand.length,coffees:p.coffees.slice(),online:p.online!==false,cov:!!p.cov,bot:!!p.bot}))};
 }
 function handOf(G,id){const p=G.players.find(q=>q.id===id);return p?p.hand.slice():[]}
 function viewFor(pub,hand,myId,view){
@@ -345,7 +345,7 @@ function viewFor(pub,hand,myId,view){
   let i0=pub.players.findIndex(p=>p.id===myId);if(i0<0)i0=0;
   const rot=pub.players.slice(i0).concat(pub.players.slice(0,i0));
   let k=1;const ph=m=>{const a=[];for(let i=0;i<m;i++)a.push(back(k++));return a};
-  const players=rot.map((p,i)=>({id:p.id,name:p.name,ci:p.ci,human:i===0,remote:false,online:p.online,
+  const players=rot.map((p,i)=>({id:p.id,name:p.name,ci:p.ci,human:i===0,remote:false,online:p.online,cov:!!p.cov,
     hand:i===0?hand.slice():ph(p.handN),coffees:p.coffees.slice()}));
   const disc=ph(Math.max(0,pub.discardN-1));if(pub.discardTop)disc.push(pub.discardTop);
   const curI=Math.max(0,rot.findIndex(p=>p.id===pub.cur));
@@ -416,6 +416,8 @@ class Guest{
     const key=pub.players.map(p=>p.id).join(',')+'#'+pub.gen;
     if(this.viewKey!==key){this.viewKey=key;this.view={};this.overShown=null}
     const v=this.view;
+    if(this.lastN===undefined)this.lastN=pub.notice?pub.notice.n:0;   /* first view: don't replay an old notice */
+    else if(pub.notice&&pub.notice.n!==this.lastN){this.lastN=pub.notice.n;try{root.toast&&root.toast(pub.notice.t,5000)}catch(e){}}
     NC.viewFor(pub,this.hand,this.UID,v);
     if(v.sel&&!v.players[0].hand.some(c=>c.id===v.sel))v.sel=null;
     if(root.NET.getG()!==v)root.NET.setG(v);
@@ -480,7 +482,7 @@ class Host{
     const b=this.b,c=this.code;
     await b.set(R(c,'players/'+this.UID),{name:NC.cleanName(name,'Host'),seat:0,connected:true,seen:b.now(),host:true});
     b.onDisconnectSet(R(c,'players/'+this.UID+'/connected'),false);
-    this.unsubs.push(b.listen(R(c,'players'),v=>{this.pl=v||{};if(this.on.lobby)this.on.lobby(this.players())}));
+    this.unsubs.push(b.listen(R(c,'players'),v=>{this.pl=v||{};if(this.on.lobby)this.on.lobby(this.players());if(this.presence()){try{root.render()}catch(e){}}this.schedule()}));
     this.timers.push(setInterval(()=>{b.update(R(c,'players/'+this.UID),{seen:b.now(),connected:true}).then(()=>{this.lastOk=Date.now()},()=>{})},4000));
     this.timers.push(setInterval(()=>{const t=Date.now();for(const id of Object.keys(this.pend)){const pd=this.pend[id];if(pd&&t-(pd.at||0)>3500){pd.at=t;this.b.set(R(c,'ask/'+id),{qid:pd.qid,spec:pd.spec})}}},1500));
     this.timers.push(setInterval(()=>this.checkAbsence(),root.NET&&root.NET.tickMs||1000));
@@ -525,8 +527,8 @@ class Host{
     if(this.tm)return;this.tm=setTimeout(()=>{this.tm=null;this.publish()},40)}
   publish(){
     const G=root.NET.getG();if(!G||root.NET.role!=='host')return;
-    G.players.forEach(p=>{const e=this.pl[p.id];p.online=!e||e.connected!==false;p.bot=!!p.bot});
-    const pub=NC.publicView(G,{status:'playing'});pub.log=[];pub.acks=Object.assign({},this.acks);pub.gen=this.gen;
+    if(this.presence())try{root.render()}catch(e){}
+    const pub=NC.publicView(G,{status:'playing'});if(this.notice)pub.notice=this.notice;pub.log=[];pub.acks=Object.assign({},this.acks);pub.gen=this.gen;
     const w=[],b=this.b,c=this.code;
     const put=(k,v)=>{const j=JSON.stringify(v);if(this.last[k]!==j){this.last[k]=j;w.push(b.set(R(c,k),v))}};
     G.players.forEach(p=>{if(p.remote)put('hands/'+p.id,p.hand.map(x=>({id:x.id,type:x.type,key:x.key})))});
@@ -566,15 +568,41 @@ class Host{
   }
   /* ---------- absent guests ---------- */
   absent(id){const e=this.pl[id];if(!e)return true;return e.connected===false||this.b.now()-(e.seen||0)>(root.NET.absentMs||25000)}
-  coverMs(){return root.NET.coverMs==null?30000:root.NET.coverMs}
+  coverMs(){return root.NET.coverMs==null?180000:root.NET.coverMs}
   shouldCover(p){const s=this.since[p.id];return !!s&&this.b.now()-s>=this.coverMs()}
   checkAbsence(){
     const G=root.NET.getG();if(!G||root.NET.role!=='host'||G.over)return;
     const now=this.b.now();
     G.players.forEach(p=>{if(!p.remote)return;if(this.absent(p.id)){if(!this.since[p.id])this.since[p.id]=now}else{delete this.since[p.id]}});
+    this.announce(G,now);
+    if(this.presence())try{root.render()}catch(e){}
     const p=G.players[G.cur];
     if(p&&p.remote&&!p.covered&&this.shouldCover(p))this.cover(p);
     this.schedule();
+  }
+  /* keep each player's online / computer-playing flags current; redraw when they change */
+  presence(){
+    const G=root.NET.getG();if(!G||!G.players||root.NET.role!=='host')return false;let ch=false;
+    G.players.forEach(p=>{const e=this.pl[p.id];const on=!e||e.connected!==false,cv=!!(p.remote&&this.since[p.id]&&this.shouldCover(p));
+      if(p.online!==on||!!p.cov!==cv)ch=true;p.online=on;p.cov=cv;p.bot=!!p.bot});
+    return ch;
+  }
+  /* tell everyone when a player drops, when the computer takes over, and when they are back */
+  announce(G,now){
+    this.flag=this.flag||{};this.nq=this.nq||Date.now();
+    const mins=Math.round(this.coverMs()/60000);
+    G.players.forEach(p=>{
+      if(!p.remote)return;const s=this.since[p.id];
+      const st=!s?0:(this.shouldCover(p)?2:(now-s>=3000?1:0)),old=this.flag[p.id]||0;
+      if(st===old)return;
+      if(st===0&&old===0)return;
+      let t=null;
+      if(st===2)t='🤖 '+p.name+' has been disconnected for '+(mins>=1?mins+' minutes':Math.round(this.coverMs()/1000)+' seconds')+'. The computer has taken over for them.';
+      else if(st===1&&old===0)t='📡 '+p.name+' lost connection. Waiting for them to come back…';
+      else if(st===0)t='✅ '+p.name+' is back!'+(old===2?' They take control again on their next turn.':'');
+      this.flag[p.id]=st;
+      if(t){this.notice={n:++this.nq,t};try{root.toast&&root.toast(t,5000)}catch(e){}}
+    });
   }
   cover(p){
     p.covered=true;
@@ -1211,7 +1239,7 @@ function recRows(){
  return{rows,ready}}
 function buzz(p){try{if(navigator.vibrate&&T3.sfx!==false)navigator.vibrate(p)}catch(e){}}
 let __mine=false,__mk='',__won=false,__tt=0;
-function toast(t){let e=document.getElementById('toast');if(!e){e=document.createElement('div');e.id='toast';document.body.appendChild(e)}e.textContent=t;e.classList.add('on');clearTimeout(__tt);__tt=setTimeout(()=>e.classList.remove('on'),2200)}
+function toast(t,ms){let e=document.getElementById('toast');if(!e){e=document.createElement('div');e.id='toast';document.body.appendChild(e)}e.textContent=t;e.classList.add('on');clearTimeout(__tt);__tt=setTimeout(()=>e.classList.remove('on'),ms||2200)}
 function cues(me){
  if(G.hot){__mine=false;return}
  const mine=!G.over&&G.cur===0&&(G.phase==='draw'||G.phase==='main');
@@ -1227,7 +1255,7 @@ function render(keepMsg){
  try{cues(me)}catch(e){}
  const dots=p=>{let d='';for(let i=0;i<G.target;i++)d+=`<i class="${i<p.coffees.length?'on':''}"></i>`;return d};
  const rr=recRows();
- $('#opps').innerHTML=G.players.map((p,i)=>`<div class="pl ${G.cur===i&&!G.over?'cur':''} ${i===0?'me':''}" data-pi="${i}"><span class="av" style="background:${AVC[(p.ci==null?i:p.ci)%6]}">${((i===0&&!G.hot)?'You':p.name)[0]}</span><span class="pn"><b>${(i===0&&!G.hot)?'You':p.name}</b><em>${p.hand.length} cards${p.online===false?' 💤':''}</em></span><span class="dots">${dots(p)}</span><span class="cc">☕ ${p.coffees.length}/${G.target}</span></div>`).join('')+`<button id="bRec" class="recb">📖<span class="rt"> Recipes</span>${rr.ready?`<span class="bd">${rr.ready}</span>`:''}</button>`;
+ $('#opps').innerHTML=G.players.map((p,i)=>`<div class="pl ${G.cur===i&&!G.over?'cur':''} ${i===0?'me':''}" data-pi="${i}"><span class="av" style="background:${AVC[(p.ci==null?i:p.ci)%6]}">${((i===0&&!G.hot)?'You':p.name)[0]}</span><span class="pn"><b>${(i===0&&!G.hot)?'You':p.name}${p.online===false?' 📡':''}</b><em>${p.cov?'🤖 computer playing':p.online===false?'disconnected':p.hand.length+' cards'}</em></span><span class="dots">${dots(p)}</span><span class="cc">☕ ${p.coffees.length}/${G.target}</span></div>`).join('')+`<button id="bRec" class="recb">📖<span class="rt"> Recipes</span>${rr.ready?`<span class="bd">${rr.ready}</span>`:''}</button>`;
  document.querySelectorAll('#opps .pl').forEach(e=>e.onclick=()=>showCoffees(+e.dataset.pi));
  $('#bRec').onclick=e=>{e.stopPropagation();$('#rec').classList.toggle('open');$('#rbd').classList.toggle('on',$('#rec').classList.contains('open')&&innerWidth<820);$('#menu').classList.remove('open')};
  $('#recl').innerHTML=rr.rows;
@@ -1888,7 +1916,7 @@ T3.sync=function(){
  if(!T3.ready||!G)return;
  if(T3.g!==G){T3.g=G;clearAll()}
  layoutHand();syncFans();syncMugs();syncPiles();
- G.players.forEach((p,i)=>{if(labels[i]&&i===0)labels[i].visible=false;else if(labels[i])setLabel(labels[i],(p.human&&!G.hot)?'You':p.name,`🃏${p.hand.length} ☕${p.coffees.length}/${G.target}`,G.cur===i&&!G.over)});
+ G.players.forEach((p,i)=>{if(labels[i]&&i===0)labels[i].visible=false;else if(labels[i])setLabel(labels[i],(p.human&&!G.hot)?'You':p.name+(p.online===false?' 📡':''),(p.cov?'🤖 computer playing':p.online===false?'📡 disconnected':`🃏${p.hand.length} ☕${p.coffees.length}/${G.target}`),G.cur===i&&!G.over)});
  glowOn=G.phase==='draw'&&!G.over&&G.cur===0;
 };
 let glowOn=false;

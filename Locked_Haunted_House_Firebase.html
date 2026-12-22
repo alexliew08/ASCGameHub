@@ -25555,7 +25555,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
     const q = !netGame() && c && !c.cpu ? c : G.players.find((q2) => mineP(q2));
     return q ? q.known : /* @__PURE__ */ new Set();
   };
-  var tagOf = (p) => p.cpu ? " \u{1F916}" : netGame() ? ownerOf(p) === NET.me ? "(you)" : " \u{1F310}" : "";
+  var tagOf = (p) => p.cpu ? " \u{1F916}" : netGame() ? ownerOf(p) === NET.me ? "(you)" : isDisc(p) ? " \u{1F50C}" : " \u{1F310}" : "";
   function armWaiter(kind, accept, run) {
     const id = ++waitId;
     waiter = { id, kind, accept, run };
@@ -25568,6 +25568,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
       const k = evKey(NET.gen, SEQ), ev = evBuf.get(k);
       if (!ev) return;
       evBuf.delete(k);
+      if (ev.k === "tk") {
+        SEQ++;
+        applyTk(ev.si);
+        continue;
+      }
       if (!waiter.accept(ev)) {
         (window.__skips = window.__skips || []).push([SEQ, waiter.kind, ev.k, G.phase, G.busy, G.turn]);
         SEQ++;
@@ -25584,7 +25589,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
     if (netGame()) {
       if (evBuf.has(evKey(NET.gen, SEQ))) return false;
       const p = cur();
-      const ok = p && (p.cpu ? NET.isHost : ownerOf(p) === NET.me);
+      const ok = p && (p.cpu ? iDrive() : ownerOf(p) === NET.me);
       if (!ok) return false;
       const w2 = waiter;
       w2.sent = true;
@@ -25625,7 +25630,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
   function onEv(d) {
     if (!d || d.rid !== NET.rid || !Number.isInteger(d.gen) || !Number.isInteger(d.seq)) return;
     if (d.gen < NET.gen || d.gen === NET.gen && d.seq < SEQ) return;
-    evBuf.set(evKey(d.gen, d.seq), { k: d.k, i: d.i, idx: d.idx });
+    evBuf.set(evKey(d.gen, d.seq), { k: d.k, i: d.i, idx: d.idx, si: d.si });
     if (d.gen === NET.gen) pump();
   }
   function armRoll() {
@@ -25671,7 +25676,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
         $("#modal").classList.remove("show");
         res(btns[ev.idx][1]);
       });
-      if (cpuActive() && (!NET.on || NET.isHost) && !btns.some((b2) => b2[1] === "again")) setTimeout(() => {
+      if (waiter && waiter.id === wid) waiter.btns = btns;
+      if (cpuActive() && iDrive() && !btns.some((b2) => b2[1] === "again")) setTimeout(() => {
         if (waiter && waiter.id === wid) submit({ k: "modal", idx: cpuPick(btns) });
       }, 2e3);
     });
@@ -25696,7 +25702,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
         a.innerHTML = "";
         res();
       });
-      if (cpuActive() && (!NET.on || NET.isHost)) setTimeout(() => {
+      if (cpuActive() && iDrive()) setTimeout(() => {
         if (waiter && waiter.id === wid) submit({ k: "ok" });
       }, 1700);
     });
@@ -25904,6 +25910,16 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
       if (netGame()) refreshUI();
     }, netErr));
     NET.unsubs.push(chatListen());
+    PRES.clear();
+    PRES.t0 = Date.now();
+    NET.unsubs.push(db.collection(base + "/pres").onSnapshot((q) => {
+      q.docs.forEach((x) => {
+        const d = x.data(), i = +String(x.id).replace(/\D/g, "");
+        if (!d || !(i >= 0 && i < 5)) return;
+        const o = PRES.get(i);
+        if (!o || o.hb !== d.hb) PRES.set(i, { hb: d.hb, seen: Date.now() });
+      });
+    }, netErr));
     NET.unsubs.push(db.collection(base + "/ev").onSnapshot((q) => {
       if (!q.metadata.fromCache) NET.evReady = true;
       q.docChanges().forEach((c) => {
@@ -26003,6 +26019,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
     $("#leaveBtn").textContent = leaveLbl();
     await newGame(r.seed);
     setView("board");
+    beat();
   }
   function showGameOver(html) {
     const b = $("#box");
@@ -26375,7 +26392,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
       } }, "\u{1F504} Reconnect");
       document.body.append(tb);
     }
-    function toast(t) {
+    function toast2(t) {
       let x = $("#netToast");
       if (!x) {
         x = h("div", { id: "netToast", style: "position:fixed;left:50%;bottom:52px;transform:translateX(-50%);z-index:61;background:#1d5e2f;color:#fff;padding:7px 12px;border-radius:10px;font:600 13px system-ui,sans-serif;box-shadow:0 4px 18px #000a" });
@@ -26397,7 +26414,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
         tb.disabled = false;
         tb.textContent = "\u{1F504} Reconnect";
         const ok = NET.on && NET.room && (!NET.db || !NET.db.alive || NET.db.alive());
-        toast(ok ? "\u2705 Reconnected" : "\u{1F4E1} Still offline \u2014 try again");
+        toast2(ok ? "\u2705 Reconnected" : "\u{1F4E1} Still offline \u2014 try again");
       }, 5e3);
     }
     setInterval(() => {
@@ -26793,6 +26810,196 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
   window.addEventListener("focus", () => {
     if (NET.on && NET.db && NET.db.kick) NET.db.kick();
   });
+  var PRES = /* @__PURE__ */ new Map();
+  PRES.t0 = Date.now();
+  var DISC_MS = window.__DISC || 25e3;
+  var TAKE_MS = window.__TAKE || 18e4;
+  var PDOC = (i) => NET.db.doc("rooms/" + NET.code + "/pres/s" + i);
+  var tkSent = {};
+  var lastSig = "";
+  var stuck = { k: "", t: 0, done: false };
+  function beat() {
+    if (!NET.on || !NET.db || !NET.code) return;
+    const i = mySeatIdx();
+    if (i < 0) return;
+    PDOC(i).set({ hb: Date.now(), o: NET.me }).catch(() => {
+    });
+  }
+  setInterval(beat, 8e3);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) beat();
+  });
+  window.addEventListener("online", () => setTimeout(beat, 300));
+  var seenAgo = (si) => {
+    const o = PRES.get(si);
+    return Date.now() - (o ? o.seen : PRES.t0);
+  };
+  function meHealthy() {
+    if (!NET.on || !NET.db) return false;
+    if (NET.db.alive && !NET.db.alive()) return false;
+    const i = mySeatIdx();
+    if (i < 0) return false;
+    return seenAgo(i) < DISC_MS + 5e3;
+  }
+  function humanCi() {
+    return (NET.cfg || []).map((c, ci) => ({ c, ci })).filter((x) => G.players[x.ci] && !G.players[x.ci].cpu && NET.seats[x.c.si] && NET.seats[x.c.si].owner);
+  }
+  function discMs(ci) {
+    const c = NET.cfg && NET.cfg[ci], s = c && NET.seats[c.si];
+    if (!s || !s.owner || s.owner === NET.me || !meHealthy()) return 0;
+    const a = seenAgo(c.si);
+    return a > DISC_MS ? a : 0;
+  }
+  function isDisc(p) {
+    return netGame() && !G.over && !p.cpu && discMs(p.c) > 0;
+  }
+  function connectedHumans() {
+    return humanCi().filter((x) => {
+      const s = NET.seats[x.c.si];
+      return s.owner === NET.me ? meHealthy() : seenAgo(x.c.si) < DISC_MS;
+    });
+  }
+  function leaderOwner() {
+    const c = connectedHumans();
+    if (!c.length) return null;
+    const h2 = c.find((x) => NET.seats[x.c.si].owner === NET.host);
+    const pk = h2 || c.slice().sort((a, b) => a.c.si - b.c.si)[0];
+    return NET.seats[pk.c.si].owner;
+  }
+  function iDrive() {
+    if (!NET.on || NET.startedGen < 0) return !NET.on;
+    return leaderOwner() === NET.me || NET.isHost && !connectedHumans().length;
+  }
+  window.iDrive = iDrive;
+  function toast(t, ms) {
+    let b = $("#tkToast");
+    if (!b) {
+      b = document.createElement("div");
+      b.id = "tkToast";
+      b.style.cssText = "position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:60;max-width:92vw;background:#1c1530;color:#fff;border:2px solid #ffb703;border-radius:14px;padding:12px 16px;font:700 15px/1.35 system-ui,sans-serif;text-align:center;box-shadow:0 8px 30px #000a;display:none";
+      document.body.appendChild(b);
+    }
+    b.textContent = t;
+    b.style.display = "block";
+    clearTimeout(b._t);
+    b._t = setTimeout(() => {
+      b.style.display = "none";
+    }, ms || 9e3);
+  }
+  function applyTk(si) {
+    const ci = (NET.cfg || []).findIndex((c) => c.si === si), p = G.players[ci];
+    if (!p || p.cpu) return;
+    p.cpu = true;
+    CFG[ci].cpu = true;
+    NET.cfg[ci].cpu = true;
+    const nm = PNAME[p.c];
+    if (!FF) {
+      const mine = NET.seats[si] && NET.seats[si].owner === NET.me;
+      toast("\u{1F916} The computer has taken over " + nm + " because they were disconnected for more than 3 minutes." + (mine ? " You can keep watching the game." : ""), 12e3);
+      try {
+        msg("\u{1F916} The computer has taken over " + nm + " (disconnected for more than 3 minutes).");
+      } catch (e) {
+      }
+      try {
+        if (typeof chatSys === "function") chatSys("\u{1F916} The computer has taken over " + nm + ".");
+      } catch (e) {
+      }
+    }
+    tkSent[si] = 1;
+    stuck.done = false;
+    stuck.t = Date.now() - 5e3;
+    refreshUI();
+  }
+  async function sendTk(si) {
+    if (!waiter || waiter.sent || NET.tkBusy) return;
+    const g = NET.gen, sq = SEQ;
+    if (evBuf.has(evKey(g, sq))) return;
+    NET.tkBusy = true;
+    try {
+      await NET.db.doc("rooms/" + NET.code + "/ev/" + evKey(g, sq)).set({ gen: g, seq: sq, rid: NET.rid, ts: Date.now(), k: "tk", si, by: NET.me });
+    } catch (e) {
+    } finally {
+      NET.tkBusy = false;
+    }
+  }
+  function cpuResume() {
+    const p = cur();
+    if (!p || !p.cpu || !waiter || G.over || G.busy) return;
+    if (waiter.kind === "roll" && G.phase === "roll") {
+      cpuTurn(G.tok);
+      return;
+    }
+    if (waiter.kind === "move" && G.phase === "move") {
+      const o = G.opts;
+      let pick = o[o.length - 1];
+      if (o.length === 2) {
+        const want = p.keys >= 3 ? CLUE_ROOMS.filter((r) => !p.known.has(r)) : [];
+        const sc2 = (i) => (want.includes(spaces[i].room) ? 100 : 0) + (i > p.pos ? 1 : 0) + vr(50) / 100;
+        pick = sc2(o[0]) > sc2(o[1]) ? o[0] : o[1];
+      }
+      submit({ k: "move", i: pick });
+      return;
+    }
+    if (waiter.kind === "modal" && waiter.btns && !waiter.btns.some((b) => b[1] === "again")) {
+      submit({ k: "modal", idx: cpuPick(waiter.btns) });
+      return;
+    }
+    if (waiter.kind === "ok") {
+      submit({ k: "ok" });
+    }
+  }
+  function discBar() {
+    let b = $("#discBar");
+    const list = netGame() && !G.over ? humanCi().map((x) => ({ ci: x.ci, ms: discMs(x.ci) })).filter((x) => x.ms > 0) : [];
+    if (!list.length) {
+      if (b) b.style.display = "none";
+      return;
+    }
+    if (!b) {
+      b = document.createElement("div");
+      b.id = "discBar";
+      b.style.cssText = "position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:55;max-width:94vw;background:#3a1d12;color:#ffd9a8;border:2px solid #ff8a3d;border-radius:12px;padding:7px 12px;font:700 13px/1.35 system-ui,sans-serif;text-align:center;pointer-events:none";
+      document.body.appendChild(b);
+    }
+    b.style.display = "block";
+    b.innerHTML = list.map((x) => {
+      const left = Math.max(0, Math.ceil((TAKE_MS - x.ms) / 1e3));
+      return "\u{1F50C} " + PNAME[x.ci] + " disconnected \u2014 waiting to reconnect\u2026 the computer takes over in " + Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");
+    }).join("<br>");
+  }
+  setInterval(() => {
+    if (!netGame() || G.over || G.phase === "setup" || G.phase === "starting") {
+      discBar();
+      return;
+    }
+    const h2 = humanCi(), sig = h2.map((x) => discMs(x.ci) > 0 ? 1 : 0).join("");
+    if (sig !== lastSig) {
+      const was = lastSig;
+      lastSig = sig;
+      if (!FF) {
+        h2.forEach((x, k) => {
+          if (was && was[k] === "1" && sig[k] === "0") toast("\u2705 " + PNAME[x.ci] + " is back.", 4e3);
+          else if (was && was[k] !== "1" && sig[k] === "1") toast("\u{1F50C} " + PNAME[x.ci] + " disconnected. Waiting up to 3 minutes for them to come back.", 7e3);
+        });
+      }
+      refreshUI();
+    }
+    discBar();
+    if (!meHealthy()) return;
+    if (iDrive() && !FF) {
+      const d = h2.find((x) => discMs(x.ci) > TAKE_MS);
+      if (d) sendTk(d.c.si);
+    }
+    if (iDrive() && waiter && cur() && cur().cpu && !G.over) {
+      const k = NET.gen + "_" + SEQ + "_" + waiter.id;
+      if (stuck.k !== k) {
+        stuck = { k, t: Date.now(), done: false };
+      } else if (!stuck.done && Date.now() - stuck.t > 6500 && !waiter.sent && !G.busy) {
+        stuck.done = true;
+        cpuResume();
+      }
+    }
+  }, 1e3);
   function fbAdapter(base) {
     base = String(base).replace(/\/+$/, "");
     const key = (p) => p.replace(/\//g, "~");
@@ -27172,7 +27379,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
     refreshUI();
     G.tok = (G.tok || 0) + 1;
     armRoll();
-    if (p.cpu && (!NET.on || NET.isHost)) cpuTurn(G.tok);
+    if (p.cpu && iDrive()) cpuTurn(G.tok);
   }
   function nextTurn() {
     G.turn = (G.turn + 1) % G.players.length;
@@ -28054,7 +28261,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
         o.start(t);
         o.stop(t + 0.6);
       };
-      const beat = (t) => {
+      const beat2 = (t) => {
         [0, 0.2].forEach((dt, i) => {
           const o = a.createOscillator();
           o.frequency.setValueAtTime(58, t + dt);
@@ -28084,7 +28291,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
           nNote += 0.9 + Math.random() * 0.9;
         }
         while (nBeat < now2 + 0.5) {
-          beat(nBeat);
+          beat2(nBeat);
           nBeat += 1.15;
         }
         if (nWail < now2 + 0.5) {

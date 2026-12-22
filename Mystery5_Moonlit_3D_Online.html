@@ -5351,7 +5351,7 @@ Object.assign(NET,{
   const chips=$$('#chips .chip');
   chips.forEach((c,i)=>{const q=G.players[i];if(!q)return;
    if(i===NET.me()&&!c.querySelector('.you'))c.querySelector('.nm').insertAdjacentHTML('beforeend','<span class="you">YOU</span>');
-   if(q.away&&!c.querySelector('.away'))c.querySelector('.meta').insertAdjacentHTML('beforeend','<span class="away">🔌 away</span>');});
+   if(q.away&&!c.querySelector('.away'))c.querySelector('.meta').insertAdjacentHTML('beforeend',(q.bot?'<span class="away">🤖 computer</span>':'<span class="away">🔌 disconnected</span>'));});
  },
  /* start of a game (host) */
  prep(){
@@ -5619,7 +5619,7 @@ async function hostResume(sv){
   q.missions=(o.missions||[]).map(m=>({def:MISSIONS.find(d=>d.id===m.id),progress:m.progress,done:m.done})).filter(m=>m.def);
   const s=NET.seats[i];
   if(i===0){q.owner='host';q.bot=false;q.away=false;}
-  else if(s&&s.kind==='guest'){q.owner=s.cid;q.bot=true;q.away=true;}
+  else if(s&&s.kind==='guest'){q.owner=s.cid;q.bot=false;q.away=true;q.awaySince=Date.now();}
   else{q.owner=null;q.bot=true;q.away=false;}
   return q;});
  GEN++;$('#winBack').style.display='none';M5_3D.endParty&&M5_3D.endParty();
@@ -5668,7 +5668,7 @@ function onHello(c,m){
  if(NET.phase==='lobby'){lobbyChanged();}
  else{
   const p=G&&G.players&&G.players[i];
-  if(p){p.away=false;p.bot=false;}
+  if(p){p.away=false;p.bot=false;p.awaySince=0;}
   send(c,{k:'start',seat:i,resume:true});syncTo(c);NET.state();
   toast((s.name||'A player')+' is back in the game!');
  }
@@ -5684,13 +5684,14 @@ function connClosed(c){
  if(NET.phase==='lobby'){s.kind='open';s.cid=null;s.name='';s.named=false;s.ready=false;lobbyChanged();}
  else{
   const p=G&&G.players&&G.players[i];
-  if(p){p.away=true;p.bot=true;}
-  toast((s.name||'A player')+' lost connection. A computer plays for them until they rejoin.');
+  if(p){p.away=true;p.bot=false;p.awaySince=Date.now();}
+  toast('🔌 '+(s.name||'A player')+' disconnected. Waiting up to 3 minutes for them to reconnect…');try{log((s.name||'A player')+' disconnected.');}catch(e){}
   NET.state();
  }
 }
 setInterval(()=>{
- if(NET.role==='host'){const now=Date.now();NET.seats.forEach((s,i)=>{if(i>0&&s.conn&&now-(s.seen||0)>30000)connClosed(s.conn);});}
+ if(NET.role==='host'){const now=Date.now();NET.seats.forEach((s,i)=>{if(i>0&&s.conn&&now-(s.seen||0)>30000)connClosed(s.conn);});
+  if(NET.phase==='game'&&G&&G.players&&!G.over)G.players.forEach((p,i)=>{if(i>0&&p.away&&!p.bot&&p.awaySince&&now-p.awaySince>180000){p.bot=true;toast('🤖 '+p.name+' was away for 3 minutes. The computer has taken over for '+p.name+'.');try{log('The computer has taken over for '+p.name+' (disconnected for 3 minutes).');}catch(e){}NET.state();}});}
  else if(NET.role==='guest'&&NET.conn&&!NET.leaving&&Date.now()-NET.lastMsg>30000){const c=NET.conn;try{c.close()}catch(e){}hostLost(c);}
  if(NET.role==='guest'&&NET.conn&&NET.conn.open)send(NET.conn,{t:'ping'});
 },4000);
@@ -5954,7 +5955,7 @@ window.__m5net=NET;NET.h={clean,send,bcast};
   if(NET.role!=='off')wake();
   const mine=!NET.theirTurn()&&!G.players[G.cur].bot;
   if(mine){bar.className='show mine';bar.textContent='🎲 YOUR TURN!';}
-  else{bar.className='show';bar.textContent=(G.players[G.cur].bot?'🤖 ':'⏳ ')+G.players[G.cur].name+"'s turn…";}
+  else{bar.className='show';const cp=G.players[G.cur];bar.textContent=(cp.away&&!cp.bot)?'🔌 '+cp.name+' disconnected. Waiting for them to reconnect…':(cp.bot?'🤖 ':'⏳ ')+cp.name+(cp.away&&cp.bot?' (computer has taken over)':"'s turn…");}
   if(mine&&was===false){try{navigator.vibrate&&navigator.vibrate([200,100,200]);}catch(e){}try{[660,880].forEach((f,i)=>setTimeout(()=>beep(f,.15,'triangle',.07),i*140));}catch(e){}}
   was=mine;
  },500);
