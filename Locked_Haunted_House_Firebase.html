@@ -27031,7 +27031,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
     });
     placePawns(true);
     updateDeckMesh();
-    lockedGlow.visible = false;
+    lockedGlow.intensity = 0;
     startTurn();
   }
   function placePawns(instant) {
@@ -27455,14 +27455,16 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
       if (!t.length) {
         await modal("<h2>\u{1F5DD}\uFE0F Key Thief</h2><p>" + (netGame() ? "Nobody else is in your room" : "Nobody with keys is in your room") + ". Keep it!</p>", [["OK", 1]], `<h2>\u{1F914} ${PNAME[p.c]}</h2><p>is looking at their cards\u2026</p>`);
       } else {
-        consume();
-        const v = await modal("<h2>\u{1F5DD}\uFE0F Key Thief</h2><p>Steal from\u2026</p>", t.map((q) => [PNAME[q.c], q]), `<h2>\u{1F5DD}\uFE0F Key Thief</h2><p>${PNAME[p.c]} is picking someone to steal from\u2026</p>`);
-        const got = v.keys > 0;
-        if (got) {
-          v.keys--;
-          p.keys++;
+        const v = await modal("<h2>\u{1F5DD}\uFE0F Key Thief</h2><p>Steal from\u2026</p>", [...t.map((q) => [PNAME[q.c], q]), ["Cancel", null]], `<h2>\u{1F5DD}\uFE0F Key Thief</h2><p>${PNAME[p.c]} is picking someone to steal from\u2026</p>`);
+        if (v) {
+          consume();
+          const got = v.keys > 0;
+          if (got) {
+            v.keys--;
+            p.keys++;
+          }
+          await modal(got ? `<h2>Stolen!</h2><p>${PNAME[p.c]} now has ${p.keys} keys.</p>` : `<h2>Nothing to steal</h2><p>${PNAME[v.c]} has no keys!</p>`, [["OK", 1, "go"]], `<h2>\u{1F5DD}\uFE0F Key Thief</h2><p>${PNAME[p.c]} tried to steal from ${PNAME[v.c]}.</p>`);
         }
-        await modal(got ? `<h2>Stolen!</h2><p>${PNAME[p.c]} now has ${p.keys} keys.</p>` : `<h2>Nothing to steal</h2><p>${PNAME[v.c]} has no keys!</p>`, [["OK", 1, "go"]], `<h2>\u{1F5DD}\uFE0F Key Thief</h2><p>${PNAME[p.c]} tried to steal from ${PNAME[v.c]}.</p>`);
       }
     }
     if (n === "Magic Map") {
@@ -27494,7 +27496,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
   }
   var lockedGlow = new PointLight(10289072, 0, 10, 1.5);
   boardG.add(lockedGlow);
-  lockedGlow.visible = false;
+  lockedGlow.visible = true;
   async function openDoor() {
     if (G.busy) return;
     const p = cur();
@@ -27537,8 +27539,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
   }
   var confs = [];
   function confetti() {
-    for (let i = 0; i < 140; i++) {
-      const m = new Mesh(new PlaneGeometry(0.12, 0.2), new MeshBasicMaterial({ color: PCOL[i % 5], side: DoubleSide }));
+    const CF = confetti.g || (confetti.g = new PlaneGeometry(0.12, 0.2)), CM = confetti.m || (confetti.m = PCOL.slice(0, 5).map((c) => new MeshBasicMaterial({ color: c, side: DoubleSide })));
+    const N = navigator.maxTouchPoints > 0 ? 60 : 110;
+    for (let i = 0; i < N; i++) {
+      const m = new Mesh(CF, CM[i % 5]);
       m.position.set(vr(16) - 8, 9 + Math.random() * 4, vr(12) - 6);
       m.userData = { v: new Vector3((Math.random() - 0.5) * 0.02, -0.03 - Math.random() * 0.04, (Math.random() - 0.5) * 0.02), r: Math.random() * 0.2 };
       world.add(m);
@@ -28721,6 +28725,19 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
       return _js(k);
     };
   }
+  try {
+    canvas.addEventListener("webglcontextlost", (e) => {
+      e.preventDefault();
+      msg("\u{1F5BC}\uFE0F Graphics paused \u2014 restoring\u2026");
+    }, false);
+    canvas.addEventListener("webglcontextrestored", () => {
+      try {
+        refreshUI();
+      } catch (e) {
+      }
+    }, false);
+  } catch (e) {
+  }
   renderCfg();
   $("#modeSeg").onclick = (e) => {
     const b = e.target.closest("[data-m]");
@@ -28850,7 +28867,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
         r.material.opacity = 0.8 + 0.2 * Math.sin(t * 8);
       }
     });
-    if (lockedGlow.visible) lockedGlow.intensity = 30 + 10 * Math.sin(t * 5);
+    if (G.over && lockedGlow.intensity > 0) lockedGlow.intensity = 30 + 10 * Math.sin(t * 5);
     for (let i = confs.length - 1; i >= 0; i--) {
       const c = confs[i];
       c.position.add(c.userData.v);
