@@ -5111,8 +5111,8 @@ async function startPick(){
   }
   p.node=c;renderPawns();beep(600,.1,'triangle');
  }
- G.cur=0;G.started=true;refresh();
- await ok(`<div class="bigemoji">🌍</div><h2>The adventure begins!</h2><p>Find the five crystals in <b>Fire, Water, Electric, Darkness and Light</b>. Beware of traps, complete your three missions, then race back to <b>Central Town</b>!</p><p class="mute">Tip: tap a player card at the top to see missions and cards.</p>`,"Let's go!");closeModal();
+ G.cur=rnd(G.players.length);G.started=true;refresh();log(G.players[G.cur].name+' goes first.');
+ await ok(`<div class="bigemoji">🌍</div><h2>The adventure begins!</h2><p><b>🎲 ${esc(G.players[G.cur].name)} goes first!</b></p><p>Find the five crystals in <b>Fire, Water, Electric, Darkness and Light</b>. Beware of traps, complete your three missions, then race back to <b>Central Town</b>!</p><p class="mute">Tip: tap a player card at the top to see missions and cards.</p>`,"Let's go!");closeModal();
 }
 async function run(){
  const my=GEN;

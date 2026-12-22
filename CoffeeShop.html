@@ -976,6 +976,7 @@ function newGame(n,matcha,quick,names,roster){if(window.T3&&T3.resetHand)T3.rese
  G.players.forEach(p=>{for(let k=0;k<4;k++)p.hand.push(ings.pop())});
  G.deck=shuffle(rest.concat(ings));
  log(`New game: first to ${G.target} coffees wins!`);
+ {const k=Math.floor(Math.random()*G.players.length);if(G.hot){for(let i=0;i<k;i++)G.players.push(G.players.shift());G.cur=0}else G.cur=k}
  startTurn();
 }
 const P=()=>G.players[G.cur];
