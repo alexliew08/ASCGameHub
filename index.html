@@ -27,19 +27,38 @@ a.game:active{transform:translateY(5px);box-shadow:0 5px 0 rgba(0,0,0,.28),0 8px
 div.game{flex:1 1 260px;max-width:310px;border-radius:22px;padding:26px 20px 22px;text-align:center;box-shadow:0 10px 0 rgba(0,0,0,.28),0 16px 30px rgba(0,0,0,.3);display:block;color:#fff}
 .maint{filter:grayscale(.85);opacity:.72;cursor:not-allowed;user-select:none}
 .go.off{background:#ffe9a8;color:#6b4a00;font-size:16px}
+.b6{background:linear-gradient(160deg,#b8860b,#5a3d05)}.b7{background:linear-gradient(160deg,#5a3fa8,#2a1c63)}.b8{background:linear-gradient(160deg,#2f5fa8,#12254f)}
+.b9{background:linear-gradient(160deg,#3a3f9c,#14183f)}.b9 .go{color:#2b2f7a}.back{color:#fff;font-weight:800;font-size:18px;text-decoration:none;padding:10px 22px;border-radius:999px;background:rgba(255,255,255,.16)}.back:hover,.back:focus-visible{background:rgba(255,255,255,.28);outline:none}
+#main,#world2{width:100%;display:flex;flex-direction:column;align-items:center}#world2[hidden],#main[hidden]{display:none}
+.th{display:block;margin:0 auto;width:96px;height:64px}
+.meta{margin-top:8px;font-size:12px;line-height:1.5;opacity:.92}.meta b{color:#ffd166}
 footer{margin-top:34px;font-size:13px;opacity:.6;text-align:center}
 </style>
 </head>
 <body>
+<div id="main">
 <h1>Welcome to <span>ASC GameHub</span></h1>
 <p class="sub">Pick a game and play!</p>
 <div class="grid">
  <a class="game b1" target="_blank" rel="noopener" href="Locked_Haunted_House_Firebase.html"><div class="ic">👻</div><div class="nm">Haunted House</div><div class="ds">Find the keys and escape the locked house!</div><div class="by">Designed by Game Legends</div><span class="go">Play</span></a>
  <a class="game b2" target="_blank" rel="noopener" href="Mystery5_Moonlit_3D_Online.html"><div class="ic">🌙</div><div class="nm">Mystery 5</div><div class="ds">Solve the mystery under the moonlight!</div><div class="by">Designed by Dicey Business</div><span class="go">Play</span></a>
  <a class="game b3" target="_blank" rel="noopener" href="CoffeeShop.html"><div class="ic">☕</div><div class="nm">Coffee Shop</div><div class="ds">Collect ingredients and brew 4 coffees first!</div><div class="by">Designed by Lucky Group</div><span class="go">Play</span></a>
- <div class="game b4 maint" role="group" aria-disabled="true" aria-label="Global Outbreak, under maintenance"><div class="ic">🌍</div><div class="nm">Global Outbreak</div><div class="ds">Work as a team to contain outbreaks, find cures and save the world!</div><span class="go off">🛠 Under maintenance</span></div>
- <div class="game b5 maint" role="group" aria-disabled="true" aria-label="Railway Adventure, under maintenance"><div class="ic">🚂</div><div class="nm">Railway Adventure</div><div class="ds">Build train routes, connect cities and finish your tickets first!</div><span class="go off">🛠 Under maintenance</span></div>
+ <a class="game b9" href="#another-world" id="open-world2" aria-label="Another World, more games"><div class="ic">🌌</div><div class="nm">Another World</div><div class="ds">More games are on the way. Take a peek!</div><span class="go">Enter</span></a>
+</div>
+</div>
+<div id="world2" hidden>
+ <h1><span>Another World</span></h1>
+ <p class="sub">These games are under maintenance. Coming soon!</p>
+ <div class="grid">
+ <div class="game b4 maint" role="group" aria-disabled="true" aria-label="Global Outbreak, under maintenance"><div class="ic">🌍</div><div class="nm">Global Outbreak</div><div class="ds">Work as a team to contain outbreaks, find cures and save the world!</div><div class="meta"><b>Ages 7–12</b> · Co-op Strategy &amp; Science · 2–4 players · 15–45 min</div><span class="go off">🛠 Under maintenance</span></div>
+ <div class="game b5 maint" role="group" aria-disabled="true" aria-label="Railway Adventure, under maintenance"><div class="ic">🚂</div><div class="nm">Railway Adventure</div><div class="ds">Build train routes, connect cities and finish your tickets first!</div><div class="meta"><b>Ages 7–12</b> · Strategy &amp; Geography · 2–4 players · 20–40 min</div><span class="go off">🛠 Under maintenance</span></div>
+ <div class="game b6 maint" role="group" aria-disabled="true" aria-label="Money Masters, under maintenance"><svg class="th" viewBox="0 0 96 64" aria-hidden="true"><rect x="6" y="10" width="84" height="44" rx="8" fill="#fff3c4" stroke="#5a3d05" stroke-width="3"/><circle cx="30" cy="32" r="14" fill="#f2b705" stroke="#5a3d05" stroke-width="3"/><text x="30" y="38" font-size="18" font-weight="900" text-anchor="middle" fill="#5a3d05">$</text><rect x="52" y="22" width="28" height="8" rx="3" fill="#2f8f46"/><rect x="52" y="34" width="20" height="8" rx="3" fill="#2f6fb0"/></svg><div class="nm">Money Masters</div><div class="ds">Run little businesses, earn coins and learn how money works!</div><div class="meta"><b>Ages 7–12</b> · Money &amp; Maths · 1–4 players · 20–40 min</div><span class="go off">🛠 Under maintenance</span></div>
+ <div class="game b7 maint" role="group" aria-disabled="true" aria-label="Kingdom Builders, under maintenance"><svg class="th" viewBox="0 0 96 64" aria-hidden="true"><rect x="8" y="6" width="80" height="52" rx="6" fill="#efe9fb" stroke="#2a1c63" stroke-width="3"/><path d="M8 32H88M34 6V58M62 6V58" stroke="#2a1c63" stroke-width="2" opacity=".35"/><rect x="38" y="26" width="20" height="24" fill="#8b6be0" stroke="#2a1c63" stroke-width="3"/><path d="M38 26V18h5v4h4v-4h4v4h4v-4h5v8z" fill="#8b6be0" stroke="#2a1c63" stroke-width="3"/><rect x="45" y="38" width="6" height="12" fill="#2a1c63"/></svg><div class="nm">Kingdom Builders</div><div class="ds">Build the best kingdom and learn area, perimeter and patterns!</div><div class="meta"><b>Ages 7–12</b> · Maths &amp; Geometry · 1–4 players · 15–25 min</div><span class="go off">🛠 Under maintenance</span></div>
+ <div class="game b8 maint" role="group" aria-disabled="true" aria-label="Junior Detective Agency, under maintenance"><svg class="th" viewBox="0 0 96 64" aria-hidden="true"><circle cx="40" cy="30" r="20" fill="#bfe1ff" stroke="#12254f" stroke-width="5"/><path d="M55 45L76 60" stroke="#12254f" stroke-width="8" stroke-linecap="round"/><path d="M28 32q5-12 14-7t9 9" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg><div class="nm">Junior Detective Agency</div><div class="ds">Search for clues, read carefully and catch the culprit!</div><div class="meta"><b>Ages 7–12</b> · English &amp; Logic · 1–4 players · 5–10 min</div><span class="go off">🛠 Under maintenance</span></div>
+ </div>
+ <p style="text-align:center;margin-top:26px"><a class="back" href="#" id="back-main">&larr; Back to ASC GameHub</a></p>
 </div>
 <footer>ASC GameHub</footer>
+<script>(function(){var m=document.getElementById("main"),w=document.getElementById("world2");function r(){var on=location.hash==="#another-world";m.hidden=on;w.hidden=!on;window.scrollTo(0,0)}window.addEventListener("hashchange",r);r()})()</script>
 </body>
 </html>
