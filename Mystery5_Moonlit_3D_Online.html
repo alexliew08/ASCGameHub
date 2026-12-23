@@ -5079,6 +5079,7 @@ async function turn(){
   p.skip--;setActions([]);setHint(`${esc(p.name)} is resting…`);
   await ok(`<div class="bigemoji">💤</div><h2>${esc(p.name)} loses this turn</h2><p>Rest up. You move again next turn.</p>${p.why?`<p class="mute">Reason: ${esc(p.why)}</p>`:''}`,'OK');if(p.skip===0)p.why='';closeModal();refresh();return;
  }
+ if(!p.bot&&has(p,'leap')){const yes=await modal('<div class="bigemoji">🦘</div><h2>Use Forward Leap?</h2><p>Skip the dice and move exactly <b>4</b> steps this turn.</p>',[{label:'🦘 Yes, leap 4',value:1,cls:'primary'},{label:'No, roll the dice',value:0}]);closeModal();if(yes){const done=await useCard(p,'leap');if(done){closeModal();await flushMissions(p);closeModal();return;}}}
  for(;;){
   G.phase='roll';refresh();
   const node=NODES[p.node];
