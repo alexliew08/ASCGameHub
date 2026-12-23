@@ -27771,7 +27771,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
       if (!t.length) {
         await modal("<h2>\u{1F5DD}\uFE0F Key Thief</h2><p>" + (netGame() ? "Nobody else is in your room" : "Nobody with keys is in your room") + ". Keep it!</p>", [["OK", 1]], `<h2>\u{1F914} ${PNAME[p.c]}</h2><p>is looking at their cards\u2026</p>`);
       } else {
-        const v = await modal("<h2>\u{1F5DD}\uFE0F Key Thief</h2><p>Steal from\u2026</p>", [...t.map((q) => [PNAME[q.c], q]), ["Cancel", null]], `<h2>\u{1F5DD}\uFE0F Key Thief</h2><p>${PNAME[p.c]} is picking someone to steal from\u2026</p>`);
+        const v = await modal("<h2>\u{1F5DD}\uFE0F Key Thief</h2><p>Steal from\u2026</p>" + (netGame() ? '<p style="font-size:.85em;opacity:.9">\u26A0\uFE0F If they have no keys, you lose this card. Tap Cancel to keep it.</p>' : ""), [...t.map((q) => [PNAME[q.c], q]), ["Cancel", null]], `<h2>\u26A1 ${PNAME[p.c]}</h2><p>is doing an action\u2026</p>`);
         if (v) {
           consume();
           const got = v.keys > 0;
@@ -27779,7 +27779,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
             v.keys--;
             p.keys++;
           }
-          await modal(got ? `<h2>Stolen!</h2><p>${PNAME[p.c]} now has ${p.keys} keys.</p>` : `<h2>Nothing to steal</h2><p>${PNAME[v.c]} has no keys!</p>`, [["OK", 1, "go"]], `<h2>\u{1F5DD}\uFE0F Key Thief</h2><p>${PNAME[p.c]} tried to steal from ${PNAME[v.c]}.</p>`);
+          await modal(got ? `<h2>Stolen!</h2><p>${PNAME[p.c]} now has ${p.keys} keys.</p>` : `<h2>Nothing to steal</h2><p>${PNAME[v.c]} has no keys!</p>`, [["OK", 1, "go"]], `<h2>\u26A1 ${PNAME[p.c]}</h2><p>is doing an action\u2026</p>`);
         }
       }
     }
