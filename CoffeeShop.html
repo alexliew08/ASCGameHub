@@ -751,6 +751,7 @@ function joinScreen(code){
  if(!$('#on').value)$('#on').focus();else if(!$('#oc4').value)$('#oc4').focus();
 }
 function inviteLink(code){return location.origin+location.pathname+'?room='+code}
+const modeText=o=>{const q=o.quick!==false,m=o.matcha!==false;return (q?'🏆 First to 4 coffees wins':'📋 Collect all coffees ('+(m?7:6)+' recipes)')+(m?' · with Matcha':' · no Matcha')};
 function lobby(){
  UI='lobby';const h=S.host,g=S.guest,s=h||g;if(!s)return;
  const list=s.players(),code=s.code,wait=list.filter(p=>!p.host&&!p.bot&&!p.ready),me=list.find(p=>p.me),max=h?h.max:Math.min(6,+(g.meta&&g.meta.max)||6);
@@ -759,6 +760,7 @@ function lobby(){
  <div class="mb"><button id="ol">📋 Copy invite link</button></div>
  <div id="olk" style="font-size:11px;word-break:break-all;opacity:.7;margin-bottom:6px">${esc(inviteLink(code))}</div>
  <div style="text-align:left;margin:6px 0">${list.map(p=>`<div style="margin:3px 0;word-break:break-word">${p.connected||p.bot?'🟢':'⚪'} <b>${esc(p.name)}</b>${p.host?' (host)':''}${p.bot?' 🤖':''}${p.me?' — you':''}${p.host||p.bot?'':(p.ready?' <span style="color:#1e8449;font-weight:700">✅ Ready</span>':' <span style="opacity:.6">⏳ not ready</span>')}${h&&p.bot?` <button data-rm="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">✕</button>`:''}</div>`).join('')}</div>
+ <div id="omode" style="font-size:14px;margin:6px 0;padding:6px 10px;border-radius:10px;background:rgba(0,0,0,.08);font-weight:700">${modeText(h?h.opt:(g.meta||{}))}</div>
  <div style="font-size:14px;margin:4px 0">${h?`Players: <select id="omax" aria-label="How many players">${[2,3,4,5,6].map(n=>`<option value="${n}" ${n===max?'selected':''} ${n<list.length?'disabled':''}>${n}</option>`).join('')}</select> (${list.length} joined)`:`${list.length}/${max} players`}</div>
  <div id="onote" style="color:#c0392b;min-height:18px"></div>
  <div class="mb">${h?`<button id="oa" ${list.length>=max?'disabled':''}>+ Add computer</button><button class="pri" id="os" ${list.length<2||wait.length?'disabled':''}>Start game${wait.length?` (${wait.length} not ready)`:''}</button>`:`<button class="${me&&me.ready?'':'pri'}" id="orb" style="font-size:20px;padding:12px 22px">${me&&me.ready?'✅ Ready (tap to undo)':'👍 I\'m ready!'}</button><div style="flex-basis:100%">${me&&me.ready?'Waiting for the host to start…':'Tap Ready so the host knows. Waiting for the host to start…'}</div>`}<button id="ox">Leave</button></div>`);
