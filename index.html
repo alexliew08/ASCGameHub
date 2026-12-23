@@ -17,11 +17,16 @@ a.game:active{transform:translateY(5px);box-shadow:0 5px 0 rgba(0,0,0,.28),0 8px
 .ic{font-size:64px;line-height:1}
 .nm{margin-top:10px;font-size:26px;font-weight:800}
 .ds{margin-top:6px;font-size:15px;opacity:.9}
+.by{margin-top:8px;font-size:13px;font-weight:700;color:#ffd166;letter-spacing:.3px}
 .go{display:inline-block;margin-top:16px;padding:10px 26px;border-radius:999px;background:#fff;font-weight:800;font-size:18px}
 .b1{background:linear-gradient(160deg,#6a4c93,#352a63)}.b1 .go{color:#4b3a8f}
 .b2{background:linear-gradient(160deg,#2a6f97,#17405f)}.b2 .go{color:#1f5b82}
 .b3{background:linear-gradient(160deg,#a9692f,#5c3317)}.b3 .go{color:#7b4520}
 .b4{background:linear-gradient(160deg,#1f8a7a,#0e3f4a)}.b4 .go{color:#0e5f55}
+.b5{background:linear-gradient(160deg,#c2561f,#6b2a0f)}.b5 .go{color:#8a3a12}
+div.game{flex:1 1 260px;max-width:310px;border-radius:22px;padding:26px 20px 22px;text-align:center;box-shadow:0 10px 0 rgba(0,0,0,.28),0 16px 30px rgba(0,0,0,.3);display:block;color:#fff}
+.maint{filter:grayscale(.85);opacity:.72;cursor:not-allowed;user-select:none}
+.go.off{background:#ffe9a8;color:#6b4a00;font-size:16px}
 footer{margin-top:34px;font-size:13px;opacity:.6;text-align:center}
 </style>
 </head>
@@ -29,10 +34,11 @@ footer{margin-top:34px;font-size:13px;opacity:.6;text-align:center}
 <h1>Welcome to <span>ASC GameHub</span></h1>
 <p class="sub">Pick a game and play!</p>
 <div class="grid">
- <a class="game b1" target="_blank" rel="noopener" href="Locked_Haunted_House_Firebase.html"><div class="ic">👻</div><div class="nm">Haunted House</div><div class="ds">Find the keys and escape the locked house!</div><span class="go">Play</span></a>
- <a class="game b2" target="_blank" rel="noopener" href="Mystery5_Moonlit_3D_Online.html"><div class="ic">🌙</div><div class="nm">Mystery 5</div><div class="ds">Solve the mystery under the moonlight!</div><span class="go">Play</span></a>
- <a class="game b3" target="_blank" rel="noopener" href="CoffeeShop.html"><div class="ic">☕</div><div class="nm">Coffee Shop</div><div class="ds">Collect ingredients and brew 4 coffees first!</div><span class="go">Play</span></a>
- <a class="game b4" target="_blank" rel="noopener" href="GlobalOutbreak_MissionCure.html"><div class="ic">🌍</div><div class="nm">Global Outbreak</div><div class="ds">Work as a team to contain outbreaks, find cures and save the world!</div><span class="go">Play</span></a>
+ <a class="game b1" target="_blank" rel="noopener" href="Locked_Haunted_House_Firebase.html"><div class="ic">👻</div><div class="nm">Haunted House</div><div class="ds">Find the keys and escape the locked house!</div><div class="by">Designed by Game Legends</div><span class="go">Play</span></a>
+ <a class="game b2" target="_blank" rel="noopener" href="Mystery5_Moonlit_3D_Online.html"><div class="ic">🌙</div><div class="nm">Mystery 5</div><div class="ds">Solve the mystery under the moonlight!</div><div class="by">Designed by Dicey Business</div><span class="go">Play</span></a>
+ <a class="game b3" target="_blank" rel="noopener" href="CoffeeShop.html"><div class="ic">☕</div><div class="nm">Coffee Shop</div><div class="ds">Collect ingredients and brew 4 coffees first!</div><div class="by">Designed by Lucky Group</div><span class="go">Play</span></a>
+ <div class="game b4 maint" role="group" aria-disabled="true" aria-label="Global Outbreak, under maintenance"><div class="ic">🌍</div><div class="nm">Global Outbreak</div><div class="ds">Work as a team to contain outbreaks, find cures and save the world!</div><span class="go off">🛠 Under maintenance</span></div>
+ <div class="game b5 maint" role="group" aria-disabled="true" aria-label="Railway Adventure, under maintenance"><div class="ic">🚂</div><div class="nm">Railway Adventure</div><div class="ds">Build train routes, connect cities and finish your tickets first!</div><span class="go off">🛠 Under maintenance</span></div>
 </div>
 <footer>ASC GameHub</footer>
 </body>
