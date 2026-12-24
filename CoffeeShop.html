@@ -324,9 +324,9 @@ if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.NetB
 </script>
 <script>
 (function(root){
-const LET='ABCDEFGHJKLMNPQRSTUVWXYZ';
+const LET='0123456789';
 function makeCode(rand=Math.random){let s='';for(let i=0;i<4;i++)s+=LET[Math.floor(rand()*LET.length)];return s}
-function cleanCode(s){return String(s||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4)}
+function cleanCode(s){return String(s||'').toUpperCase().replace(/[^0-9]/g,'').slice(0,4)}
 function cleanName(s,fb){const t=String(s==null?'':s).replace(/[^\p{L}\p{M}\s]/gu,'').replace(/\s+/g,' ').trim().slice(0,100).trim();return t||fb}
 const back=k=>({id:-k,type:'back',key:'back'});
 function publicView(G,meta){
@@ -667,7 +667,7 @@ root.NetHost={open,resume};
 const NC=root.NetCore;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const MSG={NOROOM:'Room not found. Check the 4 letters and try again.',FULL:'This room is full.',STARTED:'That game has already started.',BADNAME:'Please type your name first.',NOCODE:'Could not create a room. Try again.',NEED2:'You need at least 2 players to start.'};
+const MSG={NOROOM:'Room not found. Check the 4 digits and try again.',FULL:'This room is full.',STARTED:'That game has already started.',BADNAME:'Please type your name first.',NOCODE:'Could not create a room. Try again.',NEED2:'You need at least 2 players to start.'};
 let B=null,UI='menu';const S={host:null,guest:null};
 const area=()=>/[?&]nettest=1/.test(location.search)?sessionStorage:localStorage;
 const store={get:k=>{try{return area().getItem(k)}catch(e){return null}},set:(k,v)=>{try{area().setItem(k,v)}catch(e){}},del:k=>{try{area().removeItem(k)}catch(e){}}};
@@ -718,13 +718,13 @@ function reconnectScreen(){
  ov(`<h2>Reconnect</h2><div>Lost connection or closed the page? Enter the room code to get back to your seat.</div>
  <div style="width:min(320px,100%);margin:6px auto 0">
  <label for="oc4" style="${LBL}">Room code</label>
- <input id="oc4" maxlength="100" value="${esc(pre)}" placeholder="ABCD" autocomplete="off" autocapitalize="characters" style="${FLD};font-size:30px;letter-spacing:10px;text-transform:uppercase">
+ <input id="oc4" maxlength="4" value="${esc(pre)}" placeholder="1234" autocomplete="off" inputmode="numeric" pattern="[0-9]*" style="${FLD};font-size:30px;letter-spacing:10px">
  </div>
  <div id="onote" style="color:#c0392b;min-height:18px;margin-top:6px"></div>
  <div class="mb"><button class="pri" id="oj">Reconnect</button><button id="ob">Back</button></div>`);
  $('#ob').onclick=menu;
  $('#oj').onclick=async()=>{
-  const code=NC.cleanCode($('#oc4').value);if(code.length<4)return note(MSG.NOROOM||'Enter the 4-letter room code.');
+  const code=NC.cleanCode($('#oc4').value);if(code.length<4)return note(MSG.NOROOM||'Enter the 4-digit room code.');
   $('#oj').disabled=true;
   try{
    if(rh&&code===rh){await resumeHost(code);return}
@@ -735,12 +735,12 @@ function reconnectScreen(){
  if(!$('#oc4').value)$('#oc4').focus();
 }
 function joinScreen(code){
- ov(`<h2>Join a room</h2><div>Enter your name and the 4-letter room code.</div>
+ ov(`<h2>Join a room</h2><div>Enter your name and the 4-digit room code.</div>
  <div style="width:min(320px,100%);margin:6px auto 0">
  <label for="on" style="${LBL}">1. Your name</label>
  <input id="on" maxlength="100" placeholder="e.g. Alex" value="${esc(myName())}" autocomplete="off" style="${FLD}">
  <label for="oc4" style="${LBL}">2. Room code</label>
- <input id="oc4" maxlength="100" value="${esc(code)}" placeholder="ABCD" autocomplete="off" autocapitalize="characters" style="${FLD};font-size:30px;letter-spacing:10px;text-transform:uppercase">
+ <input id="oc4" maxlength="4" value="${esc(code)}" placeholder="1234" autocomplete="off" inputmode="numeric" pattern="[0-9]*" style="${FLD};font-size:30px;letter-spacing:10px">
  </div>
  <div id="onote" style="color:#c0392b;min-height:18px;margin-top:6px"></div>
  <div class="mb"><button class="pri" id="oj">Join</button><button id="ob">Back</button></div>`);
@@ -841,6 +841,8 @@ if(root.addEventListener){root.addEventListener('online',()=>{const a=S.host||S.
  document.addEventListener('visibilitychange',()=>{const a=S.host||S.guest;if(a&&!document.hidden)a.reconnect().then(()=>netBar())})}
 async function boot(){
  if(!visible())return;
+ /* codes used to be letters; forget any saved old-style code so nobody gets stuck reconnecting to it */
+ try{const h=store.get('cs-host');if(h&&!/^\d{4}$/.test(h))store.del('cs-host');const g0=JSON.parse(store.get('cs-guest')||'null');if(g0&&!/^\d{4}$/.test(String(g0.code)))store.del('cs-guest')}catch(e){}
  const q=new URLSearchParams(location.search),room=NC.cleanCode(q.get('room')||'');
  let sg=null;try{sg=JSON.parse(store.get('cs-guest')||'null')}catch(e){}
  if(sg&&(!room||sg.code===room)){
