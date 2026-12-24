@@ -199,7 +199,7 @@ header>div{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
 #acts>*{pointer-events:auto}
 .bt{min-height:48px;padding:0 22px;border-radius:26px;font-size:17px;border:0;color:#1e150f;background:var(--txt);box-shadow:0 5px 0 rgba(0,0,0,.35),0 10px 22px rgba(0,0,0,.4)}
 .bt:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
-.bt.go{background:var(--good)}.bt.go[data-make]{animation:pul 1.1s infinite;font-size:1.05em}#toast{position:fixed;left:50%;top:22%;transform:translate(-50%,-20px);background:var(--good);color:#fff;font-weight:800;font-size:17px;padding:10px 18px;border-radius:22px;box-shadow:0 6px 18px #0006;opacity:0;pointer-events:none;transition:.3s;z-index:60;max-width:86vw;text-align:center}#toast.on{opacity:1;transform:translate(-50%,0)}.bt.end{background:var(--acc2)}
+.bt.go{background:var(--good)}.bt.go[data-make]{animation:pul 1.1s infinite;font-size:1.05em}#tellb{position:fixed;left:50%;top:12%;transform:translate(-50%,-20px);background:#c0392b;color:#fff;text-align:center;padding:10px 18px;border-radius:16px;box-shadow:0 6px 18px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:88vw}#tellb.on{opacity:1;transform:translate(-50%,0)}#tellb b{font-size:17px;display:block}#toast{position:fixed;left:50%;top:22%;transform:translate(-50%,-20px);background:var(--good);color:#fff;font-weight:800;font-size:17px;padding:10px 18px;border-radius:22px;box-shadow:0 6px 18px #0006;opacity:0;pointer-events:none;transition:.3s;z-index:60;max-width:86vw;text-align:center}#toast.on{opacity:1;transform:translate(-50%,0)}.bt.end{background:var(--acc2)}
 .bt.pulse{background:var(--acc);animation:pul 1.3s infinite}
 @keyframes pul{0%,100%{box-shadow:0 5px 0 rgba(0,0,0,.35),0 0 0 0 rgba(224,163,97,.7)}50%{box-shadow:0 5px 0 rgba(0,0,0,.35),0 0 0 14px rgba(224,163,97,0)}}
 .selinfo{flex-basis:100%;text-align:center;color:var(--txt);background:var(--glass);border:1px solid var(--line);border-radius:12px;padding:6px 12px;max-width:min(440px,94vw);margin:0 auto;font-size:13px;line-height:1.25;backdrop-filter:blur(8px)}
@@ -324,9 +324,9 @@ if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.NetB
 </script>
 <script>
 (function(root){
-// room codes: exactly 4 digits, always a string so leading zeros (0042) survive
-function makeCode(rand=Math.random){return String(Math.floor(rand()*1e4)).padStart(4,'0')}
-function cleanCode(s){return String(s||'').replace(/[^0-9]/g,'').slice(0,4)}
+const LET='ABCDEFGHJKLMNPQRSTUVWXYZ';
+function makeCode(rand=Math.random){let s='';for(let i=0;i<4;i++)s+=LET[Math.floor(rand()*LET.length)];return s}
+function cleanCode(s){return String(s||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4)}
 function cleanName(s,fb){const t=String(s==null?'':s).replace(/[^\p{L}\p{M}\s]/gu,'').replace(/\s+/g,' ').trim().slice(0,100).trim();return t||fb}
 const back=k=>({id:-k,type:'back',key:'back'});
 function publicView(G,meta){
@@ -418,6 +418,7 @@ class Guest{
     const v=this.view;
     if(this.lastN===undefined)this.lastN=pub.notice?pub.notice.n:0;   /* first view: don't replay an old notice */
     else if(pub.notice&&pub.notice.n!==this.lastN){this.lastN=pub.notice.n;try{root.toast&&root.toast(pub.notice.t,5000)}catch(e){}}
+    {const t=pub.tells&&pub.tells[this.UID];if(this.lastT===undefined)this.lastT=t?t.n:0;else if(t&&t.n!==this.lastT){this.lastT=t.n;try{root.tellBanner&&root.tellBanner(t.t,t.card||null)}catch(e){}}}
     NC.viewFor(pub,this.hand,this.UID,v);
     if(v.sel&&!v.players[0].hand.some(c=>c.id===v.sel))v.sel=null;
     if(root.NET.getG()!==v)root.NET.setG(v);
@@ -444,7 +445,7 @@ class Guest{
 
 async function join({backend,code,name}){
   const UID=await backend.init();code=NC.cleanCode(code);
-  if(code.length<4)throw err('BADCODE');
+  if(code.length<4)throw err('NOROOM');
   const meta=await backend.get(R(code,'meta'));if(!meta)throw err('NOROOM');
   const players=(await backend.get(R(code,'players')))||{};
   const mine=players[UID];const nm=NC.cleanName(name,'');
@@ -497,14 +498,14 @@ class Host{
   hooks(){
     const N=root.NET,self=this;
     N.role='host';
-    N.askRemote=(p,sp)=>self.askRemote(p,sp);
+    N.askRemote=(p,sp)=>self.askRemote(p,sp);N.tell=(p,sp)=>self.tell(p,sp);
     N.onRender=()=>self.schedule();
     N.onTurn=()=>self.schedule();
     N.shouldCover=p=>self.shouldCover(p);
     N.onWin=p=>{self.schedule(true);return self.on.win?self.on.win(p):false};
     this.unsubs.push(this.b.listen(R(this.code,'inbox'),v=>{this.inbox=v||{};this.handleInbox()}));
   }
-  unhooks(){const N=root.NET;N.role='off';N.askRemote=async()=>{throw new Error('no net')};N.onRender=()=>{};N.onTurn=()=>{};N.shouldCover=()=>false;N.onWin=()=>false}
+  unhooks(){const N=root.NET;N.role='off';N.tell=null;N.askRemote=async()=>{throw new Error('no net')};N.onRender=()=>{};N.onTurn=()=>{};N.shouldCover=()=>false;N.onWin=()=>false}
   async fresh(){this.pl=(await this.b.get(R(this.code,'players')))||{}}
   async start(){
     await this.fresh();let list=this.players();if(list.length<2)throw err('NEED2');
@@ -528,7 +529,7 @@ class Host{
   publish(){
     const G=root.NET.getG();if(!G||root.NET.role!=='host')return;
     if(this.presence())try{root.render()}catch(e){}
-    const pub=NC.publicView(G,{status:'playing'});if(this.notice)pub.notice=this.notice;pub.log=[];pub.acks=Object.assign({},this.acks);pub.gen=this.gen;
+    const pub=NC.publicView(G,{status:'playing'});if(this.notice)pub.notice=this.notice;if(this.tells)pub.tells=this.tells;pub.log=[];pub.acks=Object.assign({},this.acks);pub.gen=this.gen;
     const w=[],b=this.b,c=this.code;
     const put=(k,v)=>{const j=JSON.stringify(v);if(this.last[k]!==j){this.last[k]=j;w.push(b.set(R(c,k),v))}};
     G.players.forEach(p=>{if(p.remote)put('hands/'+p.id,p.hand.map(x=>({id:x.id,type:x.type,key:x.key})))});
@@ -537,6 +538,7 @@ class Host{
     return Promise.all(w).catch(e=>console.error('publish',e));
   }
   /* ---------- questions ---------- */
+  tell(p,sp){this.tells=this.tells||{};this.tells[p.id]={n:(this.tn=(this.tn||0)+1),t:sp.t,card:sp.card||null};this.schedule(true)}
   askRemote(p,sp){
     const qid='q'+(++this.q)+Math.random().toString(36).slice(2,6);
     return new Promise(res=>{
@@ -628,7 +630,7 @@ class Host{
 
 async function open({backend,name,matcha=true,quick=true,max=4}){
   const UID=await backend.init();let code=null;
-  for(let i=0;i<20&&!code;i++){const c=NC.makeCode();if(await backend.create(R(c,'meta'),{host:UID,status:'lobby',matcha,quick,max:Math.max(2,Math.min(6,+max||4)),created:backend.now()}))code=c}
+  for(let i=0;i<12&&!code;i++){const c=NC.makeCode();if(await backend.create(R(c,'meta'),{host:UID,status:'lobby',matcha,quick,max:Math.max(2,Math.min(6,+max||4)),created:backend.now()}))code=c}
   if(!code)throw err('NOCODE');
   const h=new Host(backend,UID,code,{matcha,quick});h.max=Math.max(2,Math.min(6,+max||4));await h.setup(name);return h;
 }
@@ -665,7 +667,7 @@ root.NetHost={open,resume};
 const NC=root.NetCore;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const MSG={BADCODE:'Room codes have 4 numbers.',NOROOM:'Room not found. Check the 4 numbers and try again.',FULL:'This room is full.',STARTED:'That game has already started.',BADNAME:'Please type your name first.',NOCODE:'Could not create a room. Try again.',NEED2:'You need at least 2 players to start.'};
+const MSG={NOROOM:'Room not found. Check the 4 letters and try again.',FULL:'This room is full.',STARTED:'That game has already started.',BADNAME:'Please type your name first.',NOCODE:'Could not create a room. Try again.',NEED2:'You need at least 2 players to start.'};
 let B=null,UI='menu';const S={host:null,guest:null};
 const area=()=>/[?&]nettest=1/.test(location.search)?sessionStorage:localStorage;
 const store={get:k=>{try{return area().getItem(k)}catch(e){return null}},set:(k,v)=>{try{area().setItem(k,v)}catch(e){}},del:k=>{try{area().removeItem(k)}catch(e){}}};
@@ -716,13 +718,13 @@ function reconnectScreen(){
  ov(`<h2>Reconnect</h2><div>Lost connection or closed the page? Enter the room code to get back to your seat.</div>
  <div style="width:min(320px,100%);margin:6px auto 0">
  <label for="oc4" style="${LBL}">Room code</label>
- <input id="oc4" maxlength="4" inputmode="numeric" pattern="[0-9]*" value="${esc(NC.cleanCode(pre))}" placeholder="1234" autocomplete="off" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,4)" style="${FLD};font-size:30px;letter-spacing:10px">
+ <input id="oc4" maxlength="100" value="${esc(pre)}" placeholder="ABCD" autocomplete="off" autocapitalize="characters" style="${FLD};font-size:30px;letter-spacing:10px;text-transform:uppercase">
  </div>
  <div id="onote" style="color:#c0392b;min-height:18px;margin-top:6px"></div>
  <div class="mb"><button class="pri" id="oj">Reconnect</button><button id="ob">Back</button></div>`);
  $('#ob').onclick=menu;
  $('#oj').onclick=async()=>{
-  const code=NC.cleanCode($('#oc4').value);if(code.length<4)return note(MSG.BADCODE);
+  const code=NC.cleanCode($('#oc4').value);if(code.length<4)return note(MSG.NOROOM||'Enter the 4-letter room code.');
   $('#oj').disabled=true;
   try{
    if(rh&&code===rh){await resumeHost(code);return}
@@ -733,12 +735,12 @@ function reconnectScreen(){
  if(!$('#oc4').value)$('#oc4').focus();
 }
 function joinScreen(code){
- ov(`<h2>Join a room</h2><div>Enter your name and the 4-number room code.</div>
+ ov(`<h2>Join a room</h2><div>Enter your name and the 4-letter room code.</div>
  <div style="width:min(320px,100%);margin:6px auto 0">
  <label for="on" style="${LBL}">1. Your name</label>
  <input id="on" maxlength="100" placeholder="e.g. Alex" value="${esc(myName())}" autocomplete="off" style="${FLD}">
  <label for="oc4" style="${LBL}">2. Room code</label>
- <input id="oc4" maxlength="4" inputmode="numeric" pattern="[0-9]*" value="${esc(NC.cleanCode(code))}" placeholder="1234" autocomplete="off" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,4)" style="${FLD};font-size:30px;letter-spacing:10px">
+ <input id="oc4" maxlength="100" value="${esc(code)}" placeholder="ABCD" autocomplete="off" autocapitalize="characters" style="${FLD};font-size:30px;letter-spacing:10px;text-transform:uppercase">
  </div>
  <div id="onote" style="color:#c0392b;min-height:18px;margin-top:6px"></div>
  <div class="mb"><button class="pri" id="oj">Join</button><button id="ob">Back</button></div>`);
@@ -1168,14 +1170,12 @@ async function playAction(p,c){
    if(ck==='cancel')return false;spend();
    v.coffees=v.coffees.filter(x=>x!==ck);p.coffees.push(ck);
    log(p.human?`You steal <b>${COF[ck].t}</b> from ${v.name}! Wow, very lucky!`:v.human?`Someone steals <b>${COF[ck].t}</b> from you!`:`${p.name} steals <b>${COF[ck].t}</b> from ${v.name}! Wow, very lucky!`);
-   if(v.human&&!G.hot)await modal(`<h2>Someone stole your coffee!</h2><div class="big">${cardHTML({id:ck,type:'cof',key:ck})}</div>`,[{l:'OK',v:1}]);
-   else if(isAsk(v))await ask(v,{kind:'notice',title:'Someone stole your coffee!',card:{id:ck,type:'cof',key:ck}});
+   tellVictim(v,'Someone stole your coffee!',{id:ck,type:'cof',key:ck},false);
    render();if(p.coffees.length>=G.target)win(p);return true}
   spend();
   const st=v.hand.splice(Math.floor(Math.random()*v.hand.length),1)[0];p.hand.push(st);if(typeof T3!=='undefined'&&T3.flyTo){if(v.human)T3.flyTo(st.id,G.players.indexOf(p));if(p.human)T3.flyFrom(st.id,G.players.indexOf(v))}
   log(p.human?`You take <b>${cardName(st)}</b> from ${v.name}!`:v.human?`Someone takes <b>${cardName(st)}</b> from you!`:`${p.name} takes a card from ${v.name}!`);
-  if(v.human&&!G.hot)await modal(`<h2>Someone took your ${st.type==='ing'?'ingredient':'card'}!</h2><div class="big">${cardHTML(st)}</div>`,[{l:'OK',v:1}]);
-  else if(isAsk(v))await ask(v,{kind:'notice',title:`Someone took your ${st.type==='ing'?'ingredient':'card'}!`,card:{id:st.id,type:st.type,key:st.key}});
+  tellVictim(v,`Someone took your ${st.type==='ing'?'ingredient':'card'}!`,{id:st.id,type:st.type,key:st.key},true);
   render();return true;
  }
  if(k!=='choose'){p.hand=p.hand.filter(x=>x!==c);G.discard.push(c)}
@@ -1241,6 +1241,10 @@ function recRows(){
  return{rows,ready}}
 function buzz(p){try{if(navigator.vibrate&&T3.sfx!==false)navigator.vibrate(p)}catch(e){}}
 let __mine=false,__mk='',__won=false,__tt=0;
+let __tb;function tellBanner(t,card){let e=document.getElementById('tellb');if(!e){e=document.createElement('div');e.id='tellb';e.setAttribute('role','status');document.body.appendChild(e)}
+ e.innerHTML=`<b>${t}</b>${card?`<div style="--w:84px" class="big">${cardHTML(card)}</div>`:''}`;e.classList.add('on');clearTimeout(__tb);__tb=setTimeout(()=>e.classList.remove('on'),4000)}
+window.tellBanner=tellBanner;
+function tellVictim(v,t,card,secret){if(v.human&&!G.hot)tellBanner(t,card);else if(isAsk(v)&&NET.tell)NET.tell(v,{t,card:secret?null:card})}
 function toast(t,ms){let e=document.getElementById('toast');if(!e){e=document.createElement('div');e.id='toast';document.body.appendChild(e)}e.textContent=t;e.classList.add('on');clearTimeout(__tt);__tt=setTimeout(()=>e.classList.remove('on'),ms||2200)}
 function cues(me){
  if(G.hot){__mine=false;return}
