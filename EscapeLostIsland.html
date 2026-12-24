@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Escape the Lost Island</title>
+<style>
+/* Shared shell styling (copied per game). Callers: index.html of each board game. Each game's style.css sets the theme variables. */
+:root{--bg:#14233a;--bg2:#1d3557;--ink:#f6f3ea;--mut:#c4cfdd;--acc:#ffcc4d;--acc2:#ff8a00;--acc-ink:#2a1d00;--bad:#ff6b6b;--good:#5bd68b;--card:#ffffff14;--panel:#0f1b2ccc;--line:#ffffff30;--r:16px;--disp:"Trebuchet MS","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:radial-gradient(1200px 700px at 50% -10%,var(--bg2),var(--bg));background-attachment:fixed;color:var(--ink);font:16px/1.45 system-ui,"Segoe UI",Roboto,sans-serif}
+body.big-text{font-size:19px}
+button,select,input{font:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.screen{max-width:960px;margin:0 auto;padding:18px 16px 40px}
+.screen.wide{max-width:1240px}
+.screen>h1{margin:.2em 0 .3em;font:800 clamp(1.7rem,4vw,2.6rem)/1.1 var(--disp);letter-spacing:.5px;text-shadow:0 3px 0 #0006;display:flex;align-items:center;gap:12px}
+.hart svg{width:72px;height:auto;border-radius:12px;display:block}
+.btn{display:inline-block;text-decoration:none;text-align:center;background:linear-gradient(#ffffff26,#ffffff10);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:11px 18px;cursor:pointer;min-height:44px;font-weight:600;transition:transform .12s,box-shadow .12s,background .12s;box-shadow:0 3px 0 #0005}
+.btn:hover{background:linear-gradient(#ffffff38,#ffffff1c);transform:translateY(-1px)}.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #0005}
+.btn:focus-visible,select:focus-visible,input:focus-visible,.card:focus-visible,.tile:focus-visible,.segb:focus-visible,.ccard:focus-visible,.seat-por:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px var(--acc)}
+.btn.primary{background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 70%,#fff),var(--acc) 45%,var(--acc2));color:var(--acc-ink);border-color:#fff8;font-weight:800;box-shadow:0 4px 0 color-mix(in srgb,var(--acc2) 60%,#000),0 8px 18px #0006;text-shadow:0 1px 0 #fff6}
+.btn.ghost{background:transparent;box-shadow:none}.btn.small{padding:6px 12px;min-height:38px}.btn[disabled]{opacity:.4;cursor:not-allowed}
+.btn.big{font-size:1.25rem;padding:14px 24px;min-height:60px;border-radius:18px;width:100%}
+.btn.big.play,.btn.big.continue{font:900 1.6rem/1 var(--disp);letter-spacing:1px;min-height:72px;animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.03)}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:12px 0}
+.card{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--panel);border:2px solid var(--line);border-radius:var(--r);padding:14px;color:var(--ink);box-shadow:0 8px 24px #0005}
+button.card{cursor:pointer;transition:transform .15s,border-color .15s}button.card:hover{transform:translateY(-4px);border-color:var(--acc)}
+.card.got{border-color:var(--acc)}.card.lock{opacity:.6}.card span{color:var(--mut);font-size:.92em}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+select,input[type=text]{background:#0008;color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:8px 10px;min-height:40px;width:100%}
+.row select{width:auto}
+.sub{color:var(--mut)}.guide li,.book p,.book li{margin:.5em 0}.book svg{max-width:100%;height:auto}
+.book,.guide{background:var(--panel);padding:14px 18px 14px 34px;border-radius:var(--r);margin:10px 0;border:2px solid var(--line)}.book{padding-left:18px}
+.stats{width:100%;border-collapse:collapse;margin:10px 0;background:var(--panel);border-radius:var(--r)}.stats th{text-align:left;padding:8px;border-bottom:1px solid var(--line)}.stats td{text-align:right;padding:8px}
+.tog{display:block;margin:12px 0;font-size:1.1em}.tog input{width:22px;height:22px;vertical-align:middle}
+/* splash */
+.splash{min-height:100vh;display:grid;place-content:center;justify-items:center;gap:18px;padding:20px}
+.splash .logo svg{width:min(88vw,620px);height:auto;animation:logoin .9s cubic-bezier(.2,1.4,.4,1) both}
+.load{width:200px;height:8px;border-radius:8px;background:#0006;overflow:hidden}.load i{display:block;height:100%;width:100%;background:var(--acc);animation:load 1s ease-out both;transform-origin:left}
+@keyframes logoin{from{opacity:0;transform:scale(.6) translateY(20px)}}@keyframes load{from{transform:scaleX(0)}}
+/* main menu */
+.menu{position:relative;max-width:none;min-height:100vh;padding:0;overflow:hidden}
+.menu .scene{position:absolute;inset:0;z-index:0}.menu .scene>svg{width:100%;height:100%;display:block}
+.mwrap{position:relative;z-index:1;display:grid;grid-template-columns:minmax(300px,600px) minmax(260px,400px);gap:20px 48px;align-items:center;justify-content:center;padding:28px 24px;min-height:100vh}
+.hero{text-align:center;display:grid;gap:12px;justify-items:center}
+.hero .logo{width:100%}.hero .logo svg{width:100%;max-width:600px;height:auto;filter:drop-shadow(0 10px 18px #0008);animation:logoin .8s cubic-bezier(.2,1.4,.4,1) both}
+.tag{margin:0;font-weight:700;font-size:1.1rem;color:#fff;background:#0007;padding:6px 16px;border-radius:30px;backdrop-filter:blur(3px)}
+.menu-main{display:grid;gap:10px;width:min(100%,420px)}
+.menu-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:var(--panel);padding:14px;border-radius:22px;border:2px solid var(--line);backdrop-filter:blur(6px);box-shadow:0 14px 40px #0008}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:84px;padding:10px 6px;background:linear-gradient(#ffffff22,#ffffff08);border:2px solid var(--line);border-radius:16px;color:var(--ink);text-decoration:none;font-weight:700;font-size:.92rem;text-align:center;cursor:pointer;transition:transform .12s,background .12s}
+.tile:hover{transform:translateY(-2px);background:linear-gradient(#ffffff36,#ffffff12)}.tile .ti{color:var(--acc);line-height:0}.tile.hub{grid-column:1/-1;flex-direction:row;min-height:56px}
+/* modes */
+.modes{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.card.mode{padding:0;overflow:hidden}.card.mode>*:not(.mart){margin:0 14px}.card.mode b{font:800 1.3rem var(--disp);margin-top:4px}
+.mart{line-height:0;border-bottom:2px solid var(--line)}.mart svg{width:100%;height:auto;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips i{font-style:normal;font-size:.82rem;background:#0006;border:1px solid var(--line);border-radius:20px;padding:2px 9px;color:#fff}
+.choose{align-self:flex-end;margin:4px 14px 14px!important;background:var(--acc);color:var(--acc-ink)!important;font-weight:800;border-radius:12px;padding:6px 14px}
+/* lobby */
+.lobby{display:grid;gap:14px}.steps2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.step{background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:12px 14px;backdrop-filter:blur(4px)}
+.step h2{margin:0 0 10px;font:800 1.15rem var(--disp);display:flex;align-items:center;gap:10px}
+.num{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--acc);color:var(--acc-ink);font-weight:900}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;background:#0007;padding:4px;border-radius:14px}
+.segb{border:0;background:transparent;color:var(--ink);padding:8px 14px;border-radius:10px;cursor:pointer;min-height:40px;font-weight:700}
+.segb.on{background:var(--acc);color:var(--acc-ink);box-shadow:0 2px 0 #0006}.segb:not(.on):hover{background:#ffffff1f}
+.opt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}.opt>span{min-width:150px;font-weight:700}
+.seats{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:10px}
+.seat{display:grid;grid-template-columns:96px 1fr;gap:6px 12px;align-items:start;background:linear-gradient(135deg,color-mix(in srgb,var(--pc) 30%,transparent),#0005);border:3px solid color-mix(in srgb,var(--pc) 60%,#fff0);border-radius:18px;padding:10px;cursor:pointer;transition:transform .15s}
+.seat.active{border-color:#fff;box-shadow:0 0 0 4px var(--acc),0 8px 20px #0007;transform:translateY(-2px)}
+.seat-por{grid-row:span 2;width:96px;height:96px;padding:0;border-radius:50%;border:3px solid #fff;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--pc) 40%,#fff),var(--pc));overflow:hidden;cursor:pointer;line-height:0}
+.seat-por svg{width:100%;height:100%}
+.seat-info{display:grid;gap:5px}.seat-info small{color:var(--mut);font-weight:700}.cname{color:#fff}
+.ai-set{grid-column:1/-1;display:grid;gap:4px}.ai-set small{color:var(--mut)}
+.adv summary{cursor:pointer;color:var(--mut);font-size:.9rem;padding:4px 0}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:8px}
+.ccard{position:relative;display:grid;justify-items:center;gap:2px;padding:8px 8px 10px;border-radius:18px;border:3px solid transparent;background:linear-gradient(180deg,color-mix(in srgb,var(--pc) 45%,#fff0) ,#0006 70%);color:var(--ink);cursor:pointer;transition:transform .15s,border-color .15s}
+.ccard:hover{transform:translateY(-4px)}.ccard.sel{border-color:#fff;box-shadow:0 0 0 4px var(--acc);animation:selpop .4s}.ccard.taken{opacity:.62}
+@keyframes selpop{40%{transform:scale(1.06)}}
+.cart{line-height:0}.cart svg{width:140px;height:140px;max-width:100%}
+.ccard b{font:800 1.05rem var(--disp)}.bio{font-size:.8rem;color:var(--mut);text-align:center;line-height:1.25}
+.own{font-style:normal;font-size:.75rem;font-weight:800;background:#000a;border-radius:10px;padding:1px 8px;margin-top:3px}.ccard.sel .own{background:var(--acc);color:var(--acc-ink)}
+.review{display:flex;flex-wrap:wrap;gap:8px}.rv{display:flex;align-items:center;gap:6px;background:#0006;border:2px solid var(--pc);border-radius:30px;padding:2px 12px 2px 2px}.rv span{line-height:0}.rv span svg{border-radius:50%;background:var(--pc)}.rv small{color:var(--mut)}
+.btn.start{width:auto;min-width:240px}
+/* game chrome */
+.gamewrap{display:flex;flex-direction:column;min-height:100vh}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;background:linear-gradient(#000a,#0006);position:sticky;top:0;z-index:20;border-bottom:2px solid var(--line);backdrop-filter:blur(4px)}
+.ttl{font:800 1.05rem var(--disp);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:8px}.ttl svg{height:30px;width:auto;flex:none}
+.stage{flex:1;padding:8px;max-width:1500px;width:100%;margin:0 auto}
+.overlay{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;z-index:50;padding:12px;overflow:auto;animation:fadein .25s}
+@keyframes fadein{from{opacity:0}}
+.overlay.privacy{background:radial-gradient(circle,var(--bg2),#05080f);z-index:80}
+.dlg{background:linear-gradient(180deg,var(--bg2),var(--bg));border:3px solid var(--line);border-radius:22px;padding:20px;max-width:580px;width:100%;display:flex;flex-direction:column;gap:10px;text-align:center;max-height:94vh;overflow:auto;box-shadow:0 20px 60px #000c;animation:dlgin .3s cubic-bezier(.2,1.3,.4,1)}
+@keyframes dlgin{from{transform:scale(.85);opacity:0}}
+.dlg h2{margin:.2em 0;font:900 1.7rem var(--disp)}.results{text-align:left}
+.pv-art svg,.winart svg{max-width:100%;height:auto}.winart{line-height:0;animation:winbob 1.6s ease-in-out infinite}
+@keyframes winbob{50%{transform:translateY(-8px)}}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--acc);color:var(--acc-ink);padding:10px 16px;border-radius:20px;z-index:90;font-weight:800;box-shadow:0 4px 16px #0007}
+/* tutorial coach */
+.coach{position:fixed;left:8px;right:8px;bottom:8px;max-width:640px;margin:0 auto;background:linear-gradient(#fffef8,#f3ead6);color:#1b2430;border:4px solid var(--acc);border-radius:20px;padding:10px 14px 10px 10px;z-index:60;display:grid;grid-template-columns:auto 1fr;gap:10px;box-shadow:0 10px 30px #000b;animation:dlgin .3s}
+.coach-por{line-height:0;align-self:end}.coach-por svg{width:84px;height:auto}
+.coach-body{display:grid;gap:4px}.coach-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.dots{display:flex;gap:4px}.dots i{width:10px;height:10px;border-radius:50%;background:#cfd6e0}.dots i.done{background:#5bd68b}.dots i.cur{background:var(--acc2);transform:scale(1.25)}
+.coach p{margin:0}.coach em{color:#8a4b00;font-weight:600}.coach small{color:#667}
+.coach-btns{display:flex;flex-wrap:wrap;gap:6px}.coach .btn{background:#e9eef6;color:#1b2430;padding:6px 12px;min-height:38px}.coach .btn.primary{background:var(--acc);color:var(--acc-ink)}
+.coach-ptr{position:fixed;z-index:61;font-size:32px;pointer-events:none;transform:translateX(-50%);animation:ptr .8s ease-in-out infinite alternate;display:none;filter:drop-shadow(0 2px 2px #000a)}
+@keyframes ptr{to{margin-top:10px}}
+.hl{outline:4px solid var(--acc)!important;outline-offset:3px;animation:hl 1s infinite alternate}
+@keyframes hl{to{outline-color:#ff8a00}}
+body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after{animation:none!important;transition:none!important}
+@media(max-width:860px){.mwrap{grid-template-columns:1fr;padding:16px 12px;align-content:start;gap:14px}.menu-btns{grid-template-columns:1fr 1fr 1fr}.tile{min-height:72px;font-size:.8rem}}
+@media(max-width:700px){.screen{padding:12px 10px 30px}.seat{grid-template-columns:72px 1fr}.seat-por{width:72px;height:72px}.gallery{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.cart svg{width:112px;height:112px}.coach{grid-template-columns:1fr}.coach-por{display:none}.menu-btns{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ambient scene animation hooks used by each game's art.js (killed by reduced-motion rule above) */
+.scene .bob{animation:bob 1.3s ease-in-out infinite alternate;transform-box:fill-box}
+.scene .wave{animation:wave 1.7s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 0}
+.scene .spin{animation:spin 80s linear infinite}
+.scene .twinkle{animation:twk 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.scene .drift{animation:drift 9s ease-in-out infinite alternate}
+.scene .swim{animation:swim 14s ease-in-out infinite alternate}
+.scene .swell{animation:swell 4s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-6px)}}@keyframes wave{to{transform:skewX(-8deg) scaleY(.92)}}@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes twk{0%,100%{opacity:.15;transform:scale(.6)}50%{opacity:1;transform:scale(1)}}@keyframes drift{to{transform:translateX(40px)}}@keyframes swim{to{transform:translateX(-120px)}}@keyframes swell{to{transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){.scene *{animation:none!important}}
+.reduce-motion *{animation:none!important;transition:none!important}
+.dlg>*{flex:none}.winart{max-height:32vh}.winart svg{max-height:32vh;width:auto}.dlg .wincamel svg{max-height:16vh;width:auto}
+/* online play (net.js) */
+.roomcode{font:900 clamp(2.4rem,9vw,4rem)/1 ui-monospace,Consolas,monospace;letter-spacing:.35em;text-align:center;padding:.3em .2em .3em .55em;background:#fff;color:#1a1a1a;border-radius:16px;border:4px dashed var(--acc);user-select:all;margin:.3em 0}
+.online .codein{font:800 1.8rem ui-monospace,Consolas,monospace;letter-spacing:.3em;text-transform:uppercase;max-width:12ch;text-align:center}
+.online input[type=text]{display:block;width:100%;max-width:340px;margin:.3em 0 .8em;padding:.55em .8em;border-radius:12px;border:2px solid var(--line);font-size:1.1rem}
+.online .menu-main{max-width:420px;margin:1rem auto}
+.online .warn{color:#ffd28a;font-weight:700}
+.btn.takeover{margin-top:.4rem}
+/* online v2: 4-digit code boxes, status strip, guide, seats */
+.online .digits{display:flex;gap:.5rem;margin:.4em 0 1em}
+.online input.digit{display:block;flex:none;margin:0;padding:0;max-width:none;width:3.6rem;height:4.2rem;text-align:center;font:900 2.2rem/1 ui-monospace,Consolas,monospace;border-radius:14px;border:3px solid var(--line);background:#fff;color:#1a1a1a;caret-color:var(--acc)}
+.online input.digit:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 35%,transparent);transform:translateY(-2px)}
+.online .copied{align-self:center;font-weight:800;color:var(--acc)}
+.online .netsvc{opacity:.85;font-size:.95rem}
+.netstrip{position:fixed;left:50%;top:.5rem;transform:translateX(-50%);z-index:9999;background:#2b2b2b;color:#fff;padding:.5em 1em;border-radius:999px;font-weight:700;box-shadow:0 6px 20px #0006;max-width:92vw;text-align:center}
+.netstrip[hidden]{display:none}
+.netguide{list-style:none;padding:0;display:grid;gap:.6rem;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));counter-reset:g}
+.netguide li{display:flex;align-items:flex-start;gap:.6rem;padding:.7rem;border-radius:14px;background:color-mix(in srgb,var(--acc) 12%,transparent);border:2px solid color-mix(in srgb,var(--acc) 30%,transparent)}
+.netguide .gi{flex:none;width:2.2rem;font-size:1.8rem;line-height:1}.netguide li div{display:flex;flex-direction:column;gap:.15rem}
+.review .rv.empty{opacity:.55;border-style:dashed}
+.review .rv.empty .seat{display:grid;place-items:center;flex:none;width:40px;height:40px;line-height:1;border-radius:50%;border:2px dashed currentColor;font-size:1.3rem;box-sizing:border-box}
+.review .rv.ready small{color:var(--acc);font-weight:800}
+@media (max-width:420px){.online input.digit{width:3.4rem;height:4rem;font-size:2rem}}
+.netbadge{font-weight:800;font-size:.85rem;padding:.25em .7em;border-radius:999px;background:#0005;border:2px solid var(--acc);white-space:nowrap}
+.netturn{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:9998;font:900 clamp(1.8rem,7vw,3rem)/1.1 system-ui,sans-serif;color:#fff;background:var(--acc);padding:.5em 1em;border-radius:24px;box-shadow:0 12px 40px #0008;pointer-events:none;animation:netturn 1.7s ease forwards}
+@keyframes netturn{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%)}}
+@media (max-width:480px){.netbadge{font-size:.7rem;padding:.2em .45em;border-width:1px}}
+
+</style>
+<style>
+/* Escape the Lost Island styling — sunset tropical expedition, ink-lined adventure comic (v2 visual redesign). Theme vars feed css/shell.css. */
+:root{--bg:#062a42;--bg2:#0f6a8a;--ink:#f4fbff;--mut:#cdebf5;--acc:#ffb347;--acc2:#e4572e;--acc-ink:#2a0e04;--panel:#0b3550e6;--line:#8fd8ee55;--r:16px;--disp:Bahnschrift,"Segoe UI","Trebuchet MS",system-ui,sans-serif}
+html,body{background:linear-gradient(#ff9a5a 0,#ffbf70 18%,#2a8fb8 40%,#0a4a6a 70%,#062a42) fixed}
+.theme-island .screen>h1{letter-spacing:1px;font-weight:800;text-transform:uppercase}
+.theme-island .sub{color:#fff;text-shadow:0 1px 3px #0009}
+.theme-island .card b,.theme-island .step h2{letter-spacing:.4px}
+.ticon svg{width:30px;height:30px;vertical-align:middle;margin-right:6px}
+
+.eli{display:grid;gap:10px}
+.top{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between;align-items:center;background:linear-gradient(#0d3a56e6,#082a40e6);border:2px solid #8fd8ee55;border-radius:14px;padding:8px 12px;box-shadow:0 6px 16px #0006}
+.mp{display:inline-flex;gap:4px;vertical-align:middle}.mp i{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c0,#ffb347);border:2px solid #0d2a3a}.mp i.off{background:#0006}
+.dieb{display:inline-block;background:linear-gradient(#fff,#dfeef5);color:#0d2a3a;border-radius:10px;padding:2px 10px;font-weight:800;margin-left:6px;border:2px solid #0d2a3a;box-shadow:0 3px 0 #0d2a3a}
+.log{color:#dff6ff;min-height:1.4em;font-weight:600}
+.bwrap{position:relative;background:radial-gradient(ellipse at 50% 40%,#2aa0d6,#0f6a9a 55%,#073a5a);border:6px solid #8a5a2a;border-radius:20px;padding:6px;text-align:center;box-shadow:inset 0 0 0 3px #5a3418,inset 0 0 40px #0006,0 12px 30px #0008}
+.bwrap::before{content:"";position:absolute;inset:0;border-radius:14px;pointer-events:none;background:repeating-radial-gradient(ellipse at 50% 45%,#ffffff10 0 2px,#0000 3px 26px)}
+.bsvg{position:relative;width:100%;max-height:70vh;height:auto;display:block;margin:auto;filter:drop-shadow(0 4px 4px #0005)}
+.hx polygon{stroke:#0d2a3a;stroke-width:1.2}
+.hx.pk polygon{stroke:#fff;stroke-width:3;cursor:pointer}
+.hx.pk .pulse{animation:pls 1s infinite alternate}
+@keyframes pls{from{opacity:.2}to{opacity:.75}}
+.tok{cursor:pointer}.tok.sel>circle{stroke:#fff;stroke-width:3}.tok.dim{opacity:.5}
+.tok text{font-weight:800;font-family:system-ui,sans-serif}
+.sel-ring{animation:pls 1s infinite alternate}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.hint{margin:0;color:#dff6ff;font-weight:600}
+.mine{display:flex;gap:6px;flex-wrap:wrap;background:linear-gradient(#0d3a56d9,#082a40d9);border:2px solid #8fd8ee44;border-radius:14px;padding:8px 12px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:4px;background:linear-gradient(#fffdf3,#f2e6c4);color:#0d2a3a;border-radius:12px;padding:2px 10px;border:3px solid var(--c);font-weight:800;box-shadow:0 3px 0 #0d2a3a88}
+.chip.out{opacity:.45;text-decoration:line-through}.chip small{font-weight:500}
+.pls{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}
+.pl{display:grid;grid-template-columns:52px 1fr;gap:2px 8px;align-items:center;background:linear-gradient(#0d3a56d9,#082a40d9);border:2px solid #8fd8ee33;border-radius:14px;padding:6px 10px}
+.pl>span:first-child svg{display:block;border-radius:50%;border:3px solid var(--acc);background:radial-gradient(#fff6e0,#ffd9a0)}
+.pl.cur{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 40%,transparent),0 6px 16px #0006}.pl small{grid-column:1/3}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:.8rem;color:#dff6ff}
+@media(max-width:700px){.actions .btn{flex:1 1 45%}.bsvg{max-height:62vh}}
+.theme-island .topbar .ttl span{font-family:system-ui,"Segoe UI",sans-serif;font-weight:800;letter-spacing:.3px}
+
+</style>
+</head>
+<body>
+<div id="app" aria-live="polite"></div>
+<noscript>Escape the Lost Island needs JavaScript.</noscript>
+<script>
+/* ASC board-game shell (copied into each game's js/ folder by _shared_boardgame/sync.js; each game stays independent).
+   Callers: each game's index.html loads it (then art.js, engine, ai) before game.js, then game.js calls BG.start(config).
+   Data: localStorage keys <id>.settings {sound,motion,symbols,big}, <id>.save {v,setup,state,ts}, <id>.stats {games,wins,mode_x,ach:{id:ts}}.
+   Optional config art hooks (v2 visual redesign): theme, icon, menuScene(), guideChar(n), guideName, characters[].full(n,mood)/bio, modes[].art/time/level. */
+(function () {
+  'use strict';
+  const BG = (window.BG = {});
+  let C, $app, settings, stats;
+  const LS = {
+    get(k, d) { try { const v = localStorage.getItem(C.id + '.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(C.id + '.' + k, JSON.stringify(v)); } catch (e) { /* private mode */ } },
+    del(k) { try { localStorage.removeItem(C.id + '.' + k); } catch (e) { /* ignore */ } }
+  };
+  BG.LS = LS;
+  const h = (t, a, kids) => { const e = document.createElement(t); if (a) for (const k in a) { if (k === 'class') e.className = a[k]; else if (k === 'html') e.innerHTML = a[k]; else if (k.startsWith('on')) e.addEventListener(k.slice(2), a[k]); else e.setAttribute(k, a[k]); } (kids || []).forEach(c => e.append(c)); return e; };
+  BG.h = h;
+  const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  BG.esc = esc;
+
+  /* ---------- colour helpers for the games' SVG art ---------- */
+  const hx = (c) => { c = c.replace('#', ''); if (c.length === 3) c = c.split('').map(x => x + x).join(''); return [0, 2, 4].map(i => parseInt(c.substr(i, 2), 16)); };
+  const toHex = (a) => '#' + a.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+  BG.mix = (a, b, t) => { const x = hx(a), y = hx(b); return toHex(x.map((v, i) => v + (y[i] - v) * t)); };
+  BG.shade = (c, amt) => amt < 0 ? BG.mix(c, '#000000', -amt) : BG.mix(c, '#ffffff', amt);
+
+  /* ---------- UI icons (line style, currentColor) ---------- */
+  const IC = {
+    play: '<path d="M8 5l12 7-12 7z" fill="currentColor"/>',
+    cap: '<path d="M2 9l10-5 10 5-10 5z" fill="currentColor"/><path d="M6 11v5c3 3 9 3 12 0v-5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M21 9v6" stroke="currentColor" stroke-width="2"/>',
+    guide: '<path d="M6 3h9l4 4v14H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 11h7M9 15h7M9 7h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+    book: '<path d="M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 6v14" stroke="currentColor" stroke-width="2"/>',
+    trophy: '<path d="M7 4h10v5a5 5 0 01-10 0z" fill="currentColor"/><path d="M7 6H4c0 3 1 5 4 5M17 6h3c0 3-1 5-4 5M12 14v4M8 20h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+    chart: '<path d="M4 20V10M10 20V4M16 20v-7M21 20H3" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
+    gear: '<circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+    star: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z" fill="currentColor"/>',
+    home: '<path d="M3 11l9-7 9 7M6 9v11h12V9" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 20v-6h4v6" fill="none" stroke="currentColor" stroke-width="2"/>'
+  };
+  const icon = (n) => `<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">${IC[n]}</svg>`;
+  BG.icon = icon;
+
+  /* ---------- audio ---------- */
+  let ac = null;
+  function tone(f, d, type, vol, when) {
+    if (!settings.sound) return;
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      const t = ac.currentTime + (when || 0), o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'sine'; o.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.15, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d + 0.02);
+    } catch (e) { /* audio unavailable */ }
+  }
+  const SFX = {
+    click: () => tone(520, .06, 'square', .06), good: () => { tone(523, .1, 'triangle'); tone(784, .16, 'triangle', .15, .09); },
+    bad: () => { tone(220, .18, 'sawtooth', .1); tone(165, .22, 'sawtooth', .1, .12); }, roll: () => { for (let i = 0; i < 5; i++) tone(300 + Math.random() * 300, .05, 'square', .05, i * .06); },
+    coin: () => { tone(880, .07, 'square', .08); tone(1320, .12, 'square', .08, .07); }, win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .22, 'triangle', .15, i * .14)),
+    splash: () => { for (let i = 0; i < 4; i++) tone(200 - i * 20, .1, 'sine', .1, i * .05); }, thud: () => tone(110, .15, 'sine', .2), gem: () => { tone(1000, .08, 'sine', .1); tone(1500, .1, 'sine', .08, .06); }
+  };
+  BG.sfx = (n) => { if (SFX[n]) SFX[n](); };
+
+  /* ---------- settings / stats ---------- */
+  BG.settings = null;
+  function applySettings() {
+    document.body.classList.toggle('reduce-motion', !settings.motion);
+    document.body.classList.toggle('big-text', !!settings.big);
+    document.body.classList.toggle('symbols', !!settings.symbols);
+  }
+  BG.unlock = (id) => {
+    if (stats.ach[id]) return; const a = C.achievements.find(x => x.id === id); if (!a) return;
+    stats.ach[id] = Date.now(); LS.set('stats', stats); BG.toast('🏆 ' + a.name); BG.sfx('win');
+  };
+  BG.toast = (t) => { const e = h('div', { class: 'toast', role: 'status' }, [t]); document.body.append(e); setTimeout(() => e.remove(), 2600); };
+  BG.stat = (k, n) => { stats[k] = (stats[k] || 0) + (n === undefined ? 1 : n); LS.set('stats', stats); };
+  BG.emit = (type) => { if (BG.coachState && BG.coachState.until === type) BG.coachNext(); };
+
+  /* ---------- screens ---------- */
+  function show(node) { $app.innerHTML = ''; $app.append(node); window.scrollTo(0, 0); const f = node.querySelector('button,a'); if (f) f.focus({ preventScroll: true }); }
+  BG.show = show;
+  function back(label, fn) { return h('button', { class: 'btn ghost', onclick: () => { BG.sfx('click'); fn(); } }, ['← ' + (label || 'Back')]); }
+  const panel = (title, kids, cls) => h('main', { class: 'screen ' + (cls || '') }, [h('h1', { html: title }), ...kids]);
+  const charOf = (id) => C.characters.find(c => c.id === id) || C.characters[0];
+  const portrait = (c, n, mood) => (c.full || c.svg)(n, mood);
+
+  function mainMenu() {
+    BG.coachStop(); if (BG.current && BG.current.net) BG.current.net.leave(); BG.current = null;
+    const sv = loadSave();
+    const big = (t, f, c) => h('button', { class: 'btn big ' + (c || ''), onclick: () => { BG.sfx('click'); f(); } }, [t]);
+    const tile = (ic, t, f) => h('button', { class: 'tile', onclick: () => { BG.sfx('click'); f(); } }, [h('span', { class: 'ti', html: icon(ic) }), h('span', null, [t])]);
+    const main = h('div', { class: 'menu-main' });
+    if (sv) main.append(big('▶ Continue', () => resume(sv), 'primary continue'));
+    main.append(big(sv ? 'New Game' : '▶ Play', () => modeSelect(), sv ? 'second' : 'primary play'));
+    if (C.online && BG.net) main.append(big('🌐 Play online', () => BG.net.open(C), 'second online'));
+    const tiles = h('nav', { class: 'menu-btns', 'aria-label': 'More' }, [
+      tile('cap', 'Interactive Tutorial', startTutorial), tile('guide', 'How to Play', guide), tile('book', 'Illustrated Rulebook', () => rulebook(0)),
+      tile('trophy', 'Achievements', achievements), tile('chart', 'Statistics', statsScreen), tile('gear', 'Settings', settingsScreen), tile('star', 'Credits', credits),
+      h('a', { class: 'tile hub', href: /\/(CrazyCamelRace|GemstoneEmpire|EscapeLostIsland)\/[^/]*$/.test(location.pathname) ? C.hubUrl : 'index.html' }, [h('span', { class: 'ti', html: icon('home') }), h('span', null, ['Return to ASC Game Hub'])])]);
+    show(h('main', { class: 'screen menu' }, [
+      h('div', { class: 'scene', 'aria-hidden': 'true', html: C.menuScene ? C.menuScene() : '' }),
+      h('div', { class: 'mwrap' }, [
+        h('div', { class: 'hero' }, [h('h1', { class: 'sr' }, [C.title]), h('div', { class: 'logo', html: C.logo }), h('p', { class: 'tag' }, [C.tagline]), main]),
+        tiles])]));
+  }
+  BG.mainMenu = mainMenu;
+
+  function modeSelect(onPick, online) {
+    const stars = (n) => '★'.repeat(n || 1) + '☆'.repeat(3 - (n || 1));
+    const card = (m, f) => h('button', { class: 'card mode', onclick: () => { BG.sfx('click'); f(); } }, [
+      h('div', { class: 'mart', html: m.art || '' }), h('b', null, [m.name]), h('span', null, [m.desc]),
+      h('div', { class: 'chips' }, [h('i', null, ['👥 ' + (m.minP || C.minP) + '–' + (m.maxP || C.maxP)]), h('i', null, ['⏱ ' + (m.time || '20 min')]), h('i', { title: 'Complexity' }, [stars(m.level)])]),
+      h('span', { class: 'choose' }, [m.cta || 'Choose ▶'])]);
+    const cards = C.modes.filter(m => !online || m.id !== 'custom').map(m => card(m, () => (onPick || setupScreen)(m)));
+    if (!online) cards.push(card({ name: 'Tutorial', desc: 'Guided practice game with a friendly coach. Learn by playing.', minP: 2, maxP: 2, time: '5 min', level: 1, art: C.tutorialArt || '', cta: 'Start tutorial ▶' }, startTutorial));
+    show(panel('Choose a game mode', [h('div', { class: 'grid modes' }, cards), back('Menu', mainMenu)], 'wide'));
+  }
+  BG.modeSelect = modeSelect;
+
+  /* setup lobby: play style, player count, options, seats with character gallery (no duplicates), review + start */
+  function setupScreen(mode) {
+    const saved = LS.get('lastSetup', null);
+    const st = { mode: mode.id, opts: {}, players: [] };
+    (C.customOptions || []).forEach(o => { st.opts[o.key] = (saved && saved.mode === mode.id && saved.opts && saved.opts[o.key] !== undefined) ? saved.opts[o.key] : o.def; });
+    const minP = mode.minP || C.minP, maxP = mode.maxP || C.maxP;
+    let kind = 'ai', n = Math.min(maxP, Math.max(minP, 3)), active = 0;
+    const seats = [];
+    const freeChar = () => (C.characters.find(c => !seats.some(s => s.char === c.id)) || C.characters[0]).id;
+    const seatName = (i) => seats[i].name || 'Player ' + (i + 1);
+    function fit() {
+      n = Math.max(minP, Math.min(maxP, n));
+      while (seats.length < n) { const i = seats.length, s = { char: null, ai: kind === 'ai' ? i > 0 : false, style: 'balanced', level: 'normal', name: '', edited: false, adv: false }; seats.push(s); s.char = freeChar(); }
+      seats.length = n;
+      seats.forEach((s, i) => { if (!s.edited) s.name = s.ai ? charOf(s.char).name : (i === 0 ? 'You' : 'Player ' + (i + 1)); });
+      if (active >= n) active = 0;
+    }
+    const seg = (items, cur, on, attr, label) => h('div', { class: 'seg', role: 'radiogroup', 'aria-label': label || attr }, items.map(([v, t]) => h('button', { type: 'button', class: 'segb' + (v === cur ? ' on' : ''), role: 'radio', 'aria-checked': v === cur ? 'true' : 'false', ['data-' + attr]: String(v), onclick: (e) => { e.stopPropagation(); BG.sfx('click'); on(v); draw(); } }, [t])));
+    const step = (num, title, kids) => h('section', { class: 'step' }, [h('h2', null, [h('span', { class: 'num' }, [String(num)]), title]), ...kids]);
+    const root = h('div', { class: 'lobby' });
+    function draw() {
+      fit(); root.innerHTML = '';
+      const counts = []; for (let i = minP; i <= maxP; i++) counts.push([i, String(i)]);
+      root.append(h('div', { class: 'steps2' }, [
+        step(1, 'How do you want to play?', [seg([['ai', '🤖 Against the computer'], ['local', '👪 Pass & play']], kind, v => { kind = v; seats.forEach((s, i) => { s.ai = kind === 'ai' ? i > 0 : false; }); }, 'kind', 'Play style')]),
+        step(2, 'How many players?', [seg(counts, n, v => { n = v; }, 'n', 'Players')])]));
+      const opts = (C.customOptions || []).filter(o => mode.id === 'custom' || o.always);
+      if (opts.length) root.append(step('★', 'Game options', opts.map(o => h('div', { class: 'opt' }, [h('span', null, [o.label]), seg(o.options, st.opts[o.key], v => { st.opts[o.key] = v; }, 'opt-' + o.key, o.label)]))));
+      const seatEls = seats.map((s, i) => {
+        const c = charOf(s.char);
+        const nameIn = h('input', { type: 'text', maxlength: 14, value: s.name, 'aria-label': 'Player ' + (i + 1) + ' name', oninput: (e) => { s.name = e.target.value; s.edited = true; } });
+        const kids = [h('button', { type: 'button', class: 'seat-por', 'aria-label': 'Choose character for player ' + (i + 1), html: c.svg(88), onclick: () => { active = i; draw(); const g = root.querySelector('.gallery'); if (g && g.scrollIntoView) g.scrollIntoView({ block: 'nearest' }); } }),
+          h('div', { class: 'seat-info' }, [h('small', null, ['Player ' + (i + 1) + (i === active ? ' · choosing' : '')]), nameIn, h('b', { class: 'cname' }, [c.name + ' ' + c.sym]),
+            seg([['human', '🙂 Human'], ['ai', '🤖 Computer']], s.ai ? 'ai' : 'human', v => { s.ai = v === 'ai'; }, 'type', 'Player type')])];
+        if (s.ai) kids.push(h('div', { class: 'ai-set' }, [h('small', null, ['Difficulty']), seg([['easy', 'Easy'], ['normal', 'Normal'], ['hard', 'Hard']], s.level, v => { s.level = v; }, 'level', 'Difficulty'),
+          h('details', Object.assign({ class: 'adv', ontoggle: (e) => { s.adv = e.target.open; } }, s.adv ? { open: '' } : {}), [h('summary', null, ['Advanced: personality']), seg([['cautious', 'Careful'], ['balanced', 'Balanced'], ['risky', 'Bold']], s.style, v => { s.style = v; }, 'style', 'Personality')])]));
+        return h('div', { class: 'seat' + (i === active ? ' active' : '') + (s.ai ? ' is-ai' : ''), 'data-seat': String(i), style: '--pc:' + c.color, onclick: (e) => { if (e.target.closest('input,button,summary,details')) return; active = i; draw(); } }, kids);
+      });
+      const gal = h('div', { class: 'gallery', 'aria-label': 'Characters' }, C.characters.map(c => {
+        const owner = seats.findIndex(s => s.char === c.id);
+        return h('button', { type: 'button', class: 'ccard' + (owner === active ? ' sel' : '') + (owner >= 0 && owner !== active ? ' taken' : ''), 'data-char': c.id, style: '--pc:' + c.color, 'aria-pressed': owner === active ? 'true' : 'false', onclick: () => {
+          BG.sfx('click'); const s = seats[active]; if (owner >= 0 && owner !== active) seats[owner].char = s.char; s.char = c.id; draw(); } },
+        [h('div', { class: 'cart', html: portrait(c, 140) }), h('b', null, [c.name + ' ' + c.sym]), h('span', { class: 'bio' }, [c.bio || '']), owner >= 0 ? h('em', { class: 'own' }, [owner === active ? '✔ ' + seatName(owner) : 'Taken by ' + seatName(owner) + ' (tap to swap)']) : '']);
+      }));
+      root.append(step(3, 'Players and characters', [h('div', { class: 'seats' }, seatEls), h('p', { class: 'sub' }, ['Choosing for ', h('b', null, [seatName(active)]), ': tap a character card below. Tap a player above to change who is choosing.']), gal]));
+      const go = h('button', { class: 'btn primary big start', onclick: () => {
+        const players = seats.map((s, i) => ({ name: s.name.trim() || 'Player ' + (i + 1), char: s.char, ai: s.ai, style: s.style, level: s.level }));
+        if (!players.some(p => !p.ai)) { BG.toast('At least one human player is needed'); return; }
+        st.players = players; st.seed = (Date.now() ^ (Math.random() * 1e9)) >>> 0;
+        LS.set('lastSetup', { mode: mode.id, opts: st.opts }); BG.sfx('good'); launch(st, null);
+      } }, ['Start game']);
+      root.append(step(4, 'Ready?', [h('div', { class: 'review' }, seats.map((s, i) => h('div', { class: 'rv', style: '--pc:' + charOf(s.char).color }, [h('span', { html: charOf(s.char).svg(44) }), h('b', null, [seatName(i)]), h('small', null, [s.ai ? 'Computer · ' + s.level : 'Human'])]))), h('div', { class: 'row' }, [back('Modes', modeSelect), go])]));
+    }
+    draw();
+    show(panel((mode.art ? '<span class="hart">' + mode.art + '</span>' : '') + esc(mode.name), [h('p', { class: 'sub' }, [mode.desc]), root], 'wide setup'));
+  }
+
+  /* ---------- game lifecycle ---------- */
+  function launch(setup, saved, tut, net) {
+    const root = h('div', { class: 'gamewrap' });
+    const bar = h('div', { class: 'topbar' }, [
+      h('button', { class: 'btn small', onclick: () => pauseMenu() }, ['☰ Menu']),
+      h('b', { class: 'ttl', html: (C.iconSmall || '') + '<span>' + esc(C.title) + '</span>' }), h('button', { class: 'btn small', onclick: () => helpOverlay() }, ['? Help'])]);
+    const stage = h('div', { class: 'stage' });
+    root.append(bar, stage); show(root);
+    if (BG.current && BG.current.net && BG.current.net !== net) BG.current.net.leave();
+    BG.current = { setup, tut: !!tut, finished: false, net: net || null };
+    BG.current.game = C.mount(stage, setup, saved, { tutorial: !!tut, net: net || null });
+  }
+  BG.launch = launch;
+  BG.save = (state) => { if (!BG.current || BG.current.tut || BG.current.finished || BG.current.net) return; LS.set('save', { v: C.saveVersion, setup: BG.current.setup, state, ts: Date.now() }); };
+  function loadSave() { const s = LS.get('save', null); if (!s || s.v !== C.saveVersion || !s.state || !s.setup) return null; try { return C.validateSave ? (C.validateSave(s) ? s : null) : s; } catch (e) { return null; } }
+  function resume(s) { launch(s.setup, s.state); }
+  BG.finish = (result) => {
+    if (!BG.current || BG.current.finished) return; BG.current.finished = true; if (BG.current.net) LS.del('netroom'); else LS.del('save');
+    if (!BG.current.tut) { BG.stat('games'); BG.stat('mode_' + BG.current.setup.mode); if (result.humanWon) BG.stat('wins'); }
+    BG.sfx(result.humanWon ? 'win' : 'bad');
+  };
+  BG.rematch = () => { if (BG.current.net) { BG.current.net.leave(); return mainMenu(); } const s = BG.current.setup; s.seed = (Date.now() ^ (Math.random() * 1e9)) >>> 0; launch(s, null); };
+  function pauseMenu() {
+    const net = BG.current && BG.current.net;
+    if (net) { const o = overlay('Online game', [h('p', null, ['Room ' + net.code + (net.host ? '. You are the host: the game pauses for everyone while you are away.' : '. You can come back with Reconnect on the online menu.')]),
+      btnO('Resume', () => o.remove(), 'primary'), btnO('Help', () => { o.remove(); helpOverlay(); }), btnO('Rulebook', () => { o.remove(); rulebook(0, true); }),
+      btnO('Leave game', () => { net.leave(); o.remove(); mainMenu(); })]); return; }
+    const o = overlay('Paused', [
+      btnO('Resume', () => o.remove(), 'primary'), btnO('Help', () => { o.remove(); helpOverlay(); }), btnO('Rulebook', () => { o.remove(); rulebook(0, true); }),
+      btnO('Settings', () => { o.remove(); settingsScreen(true); }), btnO('Save & quit to menu', () => { o.remove(); mainMenu(); }),
+      btnO('Abandon game', () => { if (confirm('Abandon this game? Progress will be lost.')) { LS.del('save'); o.remove(); mainMenu(); } })]);
+  }
+  const btnO = (t, f, c) => h('button', { class: 'btn ' + (c || ''), onclick: () => { BG.sfx('click'); f(); } }, [t]);
+  function overlay(title, kids) { const o = h('div', { class: 'overlay', role: 'dialog', 'aria-label': title }, [h('div', { class: 'dlg' }, [h('h2', null, [title]), ...kids])]); document.body.append(o); return o; }
+  BG.overlay = overlay;
+  function helpOverlay() {
+    const o = overlay('In-game help', [h('div', { class: 'help', html: C.guide.map(g => '<p>' + g + '</p>').join('') }), btnO('Rulebook', () => { o.remove(); rulebook(0, true); }), btnO('Close', () => o.remove(), 'primary')]);
+  }
+  BG.help = helpOverlay;
+  BG.privacy = (name, charId, cb) => {
+    const c = C.characters.find(x => x.id === charId);
+    const o = h('div', { class: 'overlay privacy', role: 'dialog' }, [h('div', { class: 'dlg' }, [c ? h('div', { class: 'pv-art', html: portrait(c, 170) }) : '', h('h2', null, ['Pass the device to ' + name]), h('p', null, ['Everyone else look away! Secret information is hidden until you tap.']), btnO('I am ' + name + ' — show my turn', () => { o.remove(); cb(); }, 'primary')])]);
+    document.body.append(o); o.querySelector('button').focus();
+  };
+  /* winner (optional): character id shown with its victory artwork */
+  BG.endScreen = (title, lines, extra, winner) => {
+    const c = winner && C.characters.find(x => x.id === winner);
+    const o = overlay(title, [c ? h('div', { class: 'winart', html: portrait(c, 190, 'win') }) : '', h('div', { class: 'results', html: lines }), ...(extra || []), btnO(BG.current && BG.current.net ? '🌐 Play online again' : 'Play again', () => { o.remove(); if (BG.current && BG.current.net && BG.net) { BG.current.net.leave(); BG.current = null; BG.net.open(C); } else BG.rematch(); }, 'primary'), btnO('Main menu', () => { o.remove(); mainMenu(); })]);
+    o.classList.add('end');
+  };
+
+  /* ---------- tutorial coach ---------- */
+  BG.coachState = null;
+  let hlTimer = null;
+  BG.coachStop = () => { clearInterval(hlTimer); hlTimer = null; if (BG.coachState && BG.coachState.el) BG.coachState.el.remove(); BG.coachState = null; document.querySelectorAll('.hl').forEach(x => x.classList.remove('hl')); document.querySelectorAll('.coach-ptr').forEach(x => x.remove()); };
+  function startTutorial() {
+    BG.coachStop();
+    const steps = C.tutorialSteps, setup = C.tutorialSetup();
+    launch(setup, null, true);
+    let i = 0;
+    const el = h('div', { class: 'coach', role: 'status', 'aria-live': 'polite' }); document.body.append(el);
+    const ptr = h('div', { class: 'coach-ptr', 'aria-hidden': 'true' }, ['👇']); document.body.append(ptr);
+    const mark = () => { // game screens re-render, so re-apply the highlight and move the pointer while a step waits
+      const s = steps[i], sel = s && s.highlight; document.querySelectorAll('.hl').forEach(x => { if (!sel || !x.matches(sel)) x.classList.remove('hl'); });
+      const t = sel && document.querySelector(sel); if (!t) { ptr.style.display = 'none'; return; }
+      document.querySelectorAll(sel).forEach(x => x.classList.add('hl'));
+      const r = t.getBoundingClientRect(); ptr.style.display = 'block'; ptr.style.left = Math.round(r.left + Math.min(r.width / 2, 120)) + 'px'; ptr.style.top = Math.max(0, Math.round(r.top - 40)) + 'px';
+    };
+    const draw = () => {
+      el.innerHTML = '';
+      if (i >= steps.length) {
+        ptr.style.display = 'none';
+        el.append(h('div', { class: 'coach-por', html: C.guideChar ? C.guideChar(84, 'win') : '' }), h('div', { class: 'coach-body' }, [h('b', null, ['🎉 Tutorial complete!']), h('p', null, ['You know the basics. Keep playing or return to the menu.']), h('div', { class: 'coach-btns' }, [btnO('Main menu', () => { BG.coachStop(); mainMenu(); }, 'primary'), btnO('Keep playing', () => BG.coachStop())])]));
+        BG.unlock('tutorial'); BG.coachState = { el, until: null }; return;
+      }
+      const s = steps[i];
+      const dots = h('span', { class: 'dots', 'aria-hidden': 'true' }, steps.map((_, k) => h('i', { class: k < i ? 'done' : k === i ? 'cur' : '' })));
+      const btns = [i > 0 ? btnO('◀ Back', () => { i--; draw(); }) : '', s.until === 'next' ? btnO('Next ▶', () => BG.coachNext(), 'primary') : btnO('Skip step', () => BG.coachNext()), btnO('↺ Restart', () => startTutorial()), btnO('Skip tutorial', () => { BG.coachStop(); mainMenu(); }, 'ghost')];
+      el.append(h('div', { class: 'coach-por', html: C.guideChar ? C.guideChar(84) : '' }), h('div', { class: 'coach-body' }, [h('div', { class: 'coach-head' }, [h('b', null, [C.guideName || 'Guide']), dots]), h('small', null, ['Step ' + (i + 1) + ' of ' + steps.length]), h('p', { html: s.text }), s.until !== 'next' ? h('em', null, ['Try it: ' + (s.hint || 'do the highlighted action')]) : '', h('div', { class: 'coach-btns' }, btns)]));
+      BG.coachState = { el, until: s.until === 'next' ? null : s.until };
+      mark();
+    };
+    BG.coachNext = () => { i++; draw(); };
+    draw(); hlTimer = setInterval(mark, 300);
+  }
+
+  /* ---------- info screens ---------- */
+  function guide() {
+    show(panel('How to Play', [h('ol', { class: 'guide' }, C.guide.map(g => h('li', { html: g }))), back('Menu', mainMenu)]));
+  }
+  function rulebook(p, inGame) {
+    const pg = C.rulebook[p];
+    const nav = h('div', { class: 'row' }, [
+      p > 0 ? btnO('◀ Prev', () => rulebook(p - 1, inGame)) : '', h('span', { class: 'pg' }, [(p + 1) + ' / ' + C.rulebook.length]),
+      p < C.rulebook.length - 1 ? btnO('Next ▶', () => rulebook(p + 1, inGame), 'primary') : '']);
+    const done = inGame ? btnO('Back to game', () => { const c = BG.current; launch(c.setup, c.game.getState(), c.tut); }) : back('Menu', mainMenu);
+    show(panel('📖 ' + esc(pg.title), [h('div', { class: 'book', html: pg.html }), nav, done]));
+  }
+  function achievements() {
+    show(panel('🏆 Achievements', [h('div', { class: 'grid' }, C.achievements.map(a => h('div', { class: 'card ' + (stats.ach[a.id] ? 'got' : 'lock') }, [h('b', null, [(stats.ach[a.id] ? '🏆 ' : '🔒 ') + a.name]), h('span', null, [a.desc])]))), back('Menu', mainMenu)]));
+  }
+  function statsScreen() {
+    const rows = [['Games finished', stats.games || 0], ['Wins', stats.wins || 0], ...C.modes.map(m => [m.name + ' games', stats['mode_' + m.id] || 0]), ...(C.statKeys || []).map(k => [k[1], stats[k[0]] || 0]), ['Achievements', Object.keys(stats.ach).length + ' / ' + C.achievements.length]];
+    show(panel('📊 Statistics', [h('table', { class: 'stats' }, rows.map(r => h('tr', null, [h('th', null, [r[0]]), h('td', null, [String(r[1])])]))), btnO('Reset statistics', () => { if (confirm('Reset all statistics and achievements?')) { stats = { ach: {} }; LS.set('stats', stats); statsScreen(); } }), back('Menu', mainMenu)]));
+  }
+  function settingsScreen(inGame) {
+    const tog = (k, label) => h('label', { class: 'tog' }, [h('input', Object.assign({ type: 'checkbox', onchange: (e) => { settings[k] = e.target.checked; LS.set('settings', settings); applySettings(); BG.sfx('click'); } }, settings[k] ? { checked: '' } : {})), ' ' + label]);
+    const bk = inGame ? btnO('Back to game', () => { const c = BG.current; launch(c.setup, c.game.getState(), c.tut); }, 'primary') : back('Menu', mainMenu);
+    show(panel('⚙ Settings', [tog('sound', 'Sound effects'), tog('motion', 'Animations (turn off for reduced motion)'), tog('symbols', 'Colour-blind symbols on pieces'), tog('big', 'Larger text'), bk]));
+  }
+  function credits() {
+    show(panel('✨ Credits', [h('div', { class: 'book', html: C.credits }), back('Menu', mainMenu)]));
+  }
+
+  /* ---------- boot ---------- */
+  BG.start = function (cfg) {
+    C = cfg; BG.config = cfg; $app = document.getElementById('app');
+    settings = Object.assign({ sound: true, motion: !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches), symbols: false, big: false }, LS.get('settings', {}));
+    BG.settings = settings;
+    stats = Object.assign({ ach: {} }, LS.get('stats', {})); stats.ach = stats.ach || {};
+    if (C.theme) document.body.classList.add(C.theme);
+    if (C.icon) document.head.append(h('link', { rel: 'icon', type: 'image/svg+xml', href: 'data:image/svg+xml,' + encodeURIComponent(C.icon) }));
+    applySettings();
+    if (settings.motion && C.logo) { show(h('div', { class: 'splash', role: 'status', 'aria-label': 'Loading ' + C.title }, [h('div', { class: 'logo', html: C.logo }), h('div', { class: 'load' }, [h('i')])])); setTimeout(mainMenu, 1000); }
+    else mainMenu();
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { const o = document.querySelector('.overlay:not(.privacy)'); if (o) o.remove(); } });
+  };
+  BG.rng = function (seed) { let a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+})();
+
+</script>
+<script>
+/* Online play settings for Escape the Lost Island only (its own Firebase project). Paste the web app config below, then run: node EscapeLostIsland/tools/build.js
+   e.g. window.BG_FIREBASE = { apiKey: '…', authDomain: '…', databaseURL: '…', projectId: '…', appId: '…' };
+   Also needed in that project: Anonymous sign-in on, and FIREBASE_DATABASE_RULES.json published. Leave null to keep online play off.
+   The web config is a public client identifier, not a secret; the database rules control access. */
+window.BG_FIREBASE = {
+  apiKey: 'AIzaSyCmRRvzygTbNwnbndooizfu6zWVT2y6OuM',
+  authDomain: 'escapelostisland.firebaseapp.com',
+  databaseURL: 'https://escapelostisland-default-rtdb.asia-southeast1.firebasedatabase.app',
+  projectId: 'escapelostisland',
+  storageBucket: 'escapelostisland.firebasestorage.app',
+  messagingSenderId: '214757776139',
+  appId: '1:214757776139:web:2accd590524b556860e00e'
+};
+
+</script>
+<script>
+/* ASC board games: online play (room codes, host-authoritative). Uses BG (shell.js); a game opts in with CFG.online + CFG.netView.
+   The host's page runs the engine and the AI; other players get their own redacted view and send actions to the host's inbox.
+   Backends: Firebase Realtime Database + Anonymous Auth (config in js/firebase-config.js), or ?net=local for same-browser tab testing.
+   Data: bg/<game>/rooms/<CODE>/{meta, members/<uid>, seats, views/<uid>, inbox/<id>, host}. CODE = 4 digits, always a string
+   (leading zeros kept). Game state travels as JSON strings (Firebase drops empty arrays). Rules: _shared_boardgame/database.rules.json.
+   A 4-digit code is NOT a password: access is limited by anonymous sign-in + the database rules (see MULTIPLAYER_SECURITY.md). */
+(function () {
+  'use strict';
+  const BG = window.BG, h = BG.h;
+  const NET_V = 1, MAX_AGE = 6 * 3600e3, BEAT = 15000; // protocol version, room lifetime, host heartbeat
+  let db = null, C = null;
+  const dis = (cond) => cond ? { disabled: '' } : {};
+
+  /* ---------- backend: local test (one localStorage key per leaf, so tabs never overwrite each other; other tabs hear changes via the storage event) ---------- */
+  function localDb() {
+    const P = 'bgnet:', subs = [];
+    let uid = sessionStorage.getItem('bgnet-uid'); if (!uid) { uid = 'u' + Math.random().toString(36).slice(2, 10); sessionStorage.setItem('bgnet-uid', uid); }
+    const keys = (path) => Object.keys(localStorage).filter(k => k === P + path || k.startsWith(P + path + '/'));
+    function read(path) {
+      const ks = keys(path); if (!ks.length) return null;
+      if (ks.includes(P + path)) return JSON.parse(localStorage.getItem(P + path));
+      const out = {};
+      ks.forEach(k => { const parts = k.slice((P + path + '/').length).split('/'); let o = out; parts.slice(0, -1).forEach(p => { o = o[p] = o[p] || {}; }); o[parts[parts.length - 1]] = JSON.parse(localStorage.getItem(k)); });
+      return out;
+    }
+    const notify = () => { subs.slice().forEach(s => { const v = JSON.stringify(read(s.path)); if (v !== s.last) { s.last = v; s.cb(JSON.parse(v)); } }); };
+    let queued = false;
+    window.addEventListener('storage', (e) => { if (e.key && !e.key.startsWith(P) || queued) return; queued = true; setTimeout(() => { queued = false; notify(); }, 0); });
+    function write(path, val) {
+      keys(path).forEach(k => localStorage.removeItem(k));
+      const put = (p, v) => { if (v && typeof v === 'object') Object.keys(v).forEach(k => put(p + '/' + k, v[k])); else if (v !== null && v !== undefined) localStorage.setItem(P + p, JSON.stringify(v)); };
+      put(path, val);
+    }
+    const done = () => { setTimeout(notify, 0); return Promise.resolve(); };
+    return {
+      uid, kind: 'local', stamp: () => Date.now(), onConn: (cb) => { cb(true); return () => {}; },
+      get: (p) => Promise.resolve(read(p)),
+      set: (p, v) => { write(p, v); return done(); },
+      update: (p, o) => { Object.keys(o).forEach(k => write(p + '/' + k, o[k])); return done(); },
+      push: (p, v) => { write(p + '/' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), v); return done(); },
+      remove: (p) => { write(p, null); return done(); },
+      on: (p, cb) => { const s = { path: p, cb, last: JSON.stringify(read(p)) }; subs.push(s); setTimeout(() => cb(JSON.parse(s.last)), 0); return () => { const i = subs.indexOf(s); if (i >= 0) subs.splice(i, 1); }; }
+    };
+  }
+
+  /* ---------- backend: Firebase (modular SDK from the official CDN, loaded only when online play is opened) ---------- */
+  async function firebaseDb(cfg) {
+    const V = 'https://www.gstatic.com/firebasejs/10.12.2/';
+    const [A, U, D] = await Promise.all(['firebase-app.js', 'firebase-auth.js', 'firebase-database.js'].map(f => import(V + f)));
+    const app = A.initializeApp(cfg, 'bg'), auth = U.getAuth(app), fdb = D.getDatabase(app);
+    const cred = await U.signInAnonymously(auth);
+    const r = (p) => D.ref(fdb, p);
+    return {
+      uid: cred.user.uid, kind: 'firebase',
+      stamp: () => D.serverTimestamp(), onConn: (cb) => D.onValue(r('.info/connected'), s => cb(!!s.val())),
+      get: (p) => D.get(r(p)).then(s => s.val()),
+      set: (p, v) => D.set(r(p), v), update: (p, o) => D.update(r(p), o), push: (p, v) => D.push(r(p), v), remove: (p) => D.remove(r(p)),
+      on: (p, cb) => D.onValue(r(p), s => cb(s.val()), () => cb(null))
+    };
+  }
+
+  async function connect() {
+    if (db) return db;
+    if (/[?&]net=local\b/.test(location.search)) return (db = localDb());
+    const cfg = window.BG_FIREBASE;
+    if (!cfg || !cfg.databaseURL) throw new Error('not-configured');
+    return (db = await firebaseDb(cfg));
+  }
+
+  /* ---------- helpers ---------- */
+  const room = (code) => 'bg/' + C.id + '/rooms/' + code;
+  const panel = (title, kids) => h('main', { class: 'screen wide online' }, [h('h1', { html: title }), ...kids]);
+  const back = (fn) => h('button', { class: 'btn ghost', onclick: () => { BG.sfx('click'); fn(); } }, ['← Back']);
+  const charOf = (id) => C.characters.find(c => c.id === id) || C.characters[0];
+  const cleanName = (s) => String(s || '').replace(/[<>&"'`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14);
+  const cleanCode = (s) => String(s || '').replace(/\D/g, '').slice(0, 4);
+  const newCode = () => String(Math.floor(Math.random() * 1e4)).padStart(4, '0');
+  const modeName = (id) => (C.modes.find(m => m.id === id) || {}).name || '';
+  /* status strip: connection lost / host away (fixed, above everything, never blocks play) */
+  let strip = null, offConn = null;
+  function status(t) {
+    if (!strip) { strip = h('div', { class: 'netstrip', role: 'status', 'aria-live': 'polite' }); document.body.append(strip); }
+    strip.textContent = t || ''; strip.hidden = !t;
+  }
+  /* in-game: room badge in the top bar + a short "Your turn!" pop when the turn comes to this device */
+  let lastTurn = null;
+  function inGame(code, seat) {
+    lastTurn = null;
+    setTimeout(() => { const bar = document.querySelector('.topbar'); if (bar && !bar.querySelector('.netbadge')) bar.append(h('span', { class: 'netbadge', title: 'Online room ' + code }, ['🌐 ' + code])); }, 0);
+  }
+  function turnCue(s, seat) {
+    if (s && s.over) document.querySelectorAll('.netturn').forEach(t => t.remove()); // never cover the results
+    if (!s || s.over || s.turn === lastTurn) { if (s) lastTurn = s.turn; return; }
+    const first = lastTurn === null; lastTurn = s.turn;
+    if (s.turn !== seat || first) return;
+    const t = h('div', { class: 'netturn', role: 'status' }, ['🎲 Your turn!']); document.body.append(t);
+    BG.sfx('good'); setTimeout(() => t.remove(), 1700);
+  }
+  function watchConn() { if (offConn || !db) return; offConn = db.onConn((on) => status(on ? '' : '📡 Connection lost. Trying to reconnect… Your game is safe.')); }
+  /* four big digit boxes: numeric keyboard, auto-advance, paste, backspace to go back */
+  function codeBoxes(onEnter) {
+    const boxes = [0, 1, 2, 3].map(i => h('input', { type: 'text', inputmode: 'numeric', pattern: '[0-9]*', class: 'digit', autocomplete: 'off', 'aria-label': 'Room code number ' + (i + 1) }));
+    const put = (str, from) => { const d = cleanCode(str).slice(0, 4 - from); d.split('').forEach((c, k) => { boxes[from + k].value = c; }); boxes[Math.min(from + d.length, 3)].focus(); };
+    boxes.forEach((b, i) => {
+      b.addEventListener('input', () => { const v = b.value; b.value = ''; put(v, i); if (!cleanCode(v)) b.value = ''; });
+      b.addEventListener('paste', (e) => { e.preventDefault(); put((e.clipboardData || window.clipboardData).getData('text'), i); });
+      b.addEventListener('keydown', (e) => {
+        if (e.key === 'Backspace' && !b.value && i > 0) { boxes[i - 1].value = ''; boxes[i - 1].focus(); e.preventDefault(); }
+        else if (e.key === 'ArrowLeft' && i > 0) boxes[i - 1].focus(); else if (e.key === 'ArrowRight' && i < 3) boxes[i + 1].focus();
+        else if (e.key === 'Enter') onEnter();
+      });
+    });
+    const el = h('div', { class: 'digits', role: 'group', 'aria-label': 'Room code, 4 numbers' }, boxes);
+    el.code = () => boxes.map(b => b.value).join('');
+    return el;
+  }
+  function codeCard(code) {
+    const say = h('span', { class: 'copied', role: 'status' });
+    const copy = h('button', { type: 'button', class: 'btn net-copy', onclick: () => {
+      BG.sfx('click');
+      const ok = () => { say.textContent = 'Copied!'; setTimeout(() => { say.textContent = ''; }, 1600); };
+      if (navigator.clipboard) navigator.clipboard.writeText(code).then(ok, () => { say.textContent = 'Write it down: ' + code; }); else say.textContent = 'Write it down: ' + code;
+    } }, ['📋 Copy code']);
+    const share = navigator.share ? h('button', { type: 'button', class: 'btn net-share', onclick: () => { navigator.share({ title: C.title, text: 'Join my ' + C.title + ' game! Room code: ' + code }).catch(() => {}); } }, ['📤 Share']) : '';
+    return h('section', { class: 'step code' }, [h('h2', null, ['Room code']),
+      h('div', { class: 'roomcode', 'aria-label': 'Room code ' + code.split('').join(' ') }, [code]),
+      h('div', { class: 'row' }, [copy, share, say]),
+      h('p', { class: 'sub' }, ['Friends open ' + C.title + ', tap 🌐 Play online → Join a room, and type these 4 numbers.'])]);
+  }
+  const busy = (t) => BG.show(panel('🌐 Play online', [h('p', { class: 'sub', role: 'status' }, [t])]));
+  function fail(e) {
+    const msg = e && e.message === 'not-configured' ? 'Online play is not switched on yet. The game owner needs to add the online settings. You can still play against the computer or pass & play.'
+      : 'Could not reach the online service. Check the internet connection and try again.';
+    BG.show(panel('🌐 Play online', [h('p', { class: 'sub warn', role: 'alert' }, [msg]), back(BG.mainMenu)]));
+  }
+  function gallery(taken, cur, pick) {
+    return h('div', { class: 'gallery', 'aria-label': 'Characters' }, C.characters.map(c => {
+      const t = taken.includes(c.id) && c.id !== cur;
+      return h('button', Object.assign({ type: 'button', class: 'ccard' + (c.id === cur ? ' sel' : '') + (t ? ' taken' : ''), 'data-char': c.id, style: '--pc:' + c.color,
+        'aria-pressed': c.id === cur ? 'true' : 'false', onclick: () => { BG.sfx('click'); pick(c.id); } }, dis(t)),
+      [h('div', { class: 'cart', html: (c.full || c.svg)(140) }), h('b', null, [c.name + ' ' + c.sym]), t ? h('em', { class: 'own' }, ['Taken']) : '']);
+    }));
+  }
+  const memberList = (list, free) => h('div', { class: 'review' }, list.map(m =>
+    h('div', { class: 'rv' + (m.ready || m.host || m.ai ? ' ready' : ''), style: '--pc:' + charOf(m.char).color }, [h('span', { html: charOf(m.char).svg(44) }), h('b', null, [m.name]),
+      h('small', null, [m.ai ? '🤖 Computer · ' + m.level : (m.host ? '👑 Host' : (m.ready ? '✅ Ready' : '⏳ Choosing…'))])]))
+    .concat(Array.from({ length: Math.max(0, free || 0) }, () => h('div', { class: 'rv empty' }, [h('span', { class: 'seat', 'aria-hidden': 'true' }), h('b', null, ['Free seat']), h('small', null, ['Waiting for a friend'])]))));
+  const vals = (o) => Object.keys(o || {}).map(k => o[k]);
+
+  /* ---------- menu ---------- */
+  function menu() {
+    const rc = BG.LS.get('netroom', null);
+    BG.show(panel('🌐 Play online', [
+      h('p', { class: 'sub' }, ['Play with friends on their own phones or computers. One person creates a room and shares the code.']),
+      h('div', { class: 'menu-main' }, [
+        h('button', { class: 'btn big primary net-create', onclick: () => { BG.sfx('click'); BG.modeSelect((m) => createRoom(m), true); } }, ['➕ Create a room']),
+        h('button', { class: 'btn big net-join', onclick: () => { BG.sfx('click'); joinScreen(); } }, ['🔑 Join a room']),
+        rc ? h('button', { class: 'btn big net-reconnect', onclick: () => { BG.sfx('click'); reconnect(rc); } }, ['↻ Rejoin room ' + rc.code]) : '',
+        h('button', { class: 'btn big ghost net-guide', onclick: () => { BG.sfx('click'); guide(); } }, ['❓ How online play works'])]),
+      h('p', { class: 'sub netsvc' }, [/[?&]net=local\b/.test(location.search) ? '🧪 Test mode: online play works between tabs of this browser only.'
+        : (window.BG_FIREBASE && window.BG_FIREBASE.databaseURL ? '🟢 Online service is set up.' : '⚪ Online service is not set up yet (the game owner needs to add it).')]),
+      back(BG.mainMenu)]));
+  }
+  function guide() {
+    const steps = [['➕', 'Create a room', 'One player taps Create a room and picks the game mode.'], ['🔢', 'Share the code', 'The room gets a code of 4 numbers. Tap Copy code or Share and send it to your friends.'],
+      ['🔑', 'Join a room', 'Friends tap Join a room, type their name and the 4 numbers.'], ['🎭', 'Pick a character', 'Everyone picks a different character. Taken ones are greyed out.'],
+      ['✅', 'Get ready', 'Tap I\'m ready when you have picked.'], ['▶️', 'Host starts', 'When everyone is ready, the host taps Start game. The host can add computer players too.'],
+      ['🎲', 'Take turns', 'On your turn your buttons light up. On other turns you watch their moves happen.'], ['↻', 'Lost connection?', 'Reload the page, tap Play online, then Rejoin room. Your seat is kept for you.'],
+      ['🚪', 'Leaving', 'Use Leave room or the menu. If the host leaves, the game waits until the host comes back.']];
+    BG.show(panel('❓ How online play works', [h('ol', { class: 'netguide' }, steps.map(([i, t, d]) => h('li', null, [h('span', { class: 'gi', 'aria-hidden': 'true' }, [i]), h('div', null, [h('b', null, [t]), h('span', null, [d])])]))),
+      h('p', { class: 'sub' }, ['Room codes are not secret passwords: only share them with friends you are playing with.']), back(menu)]));
+  }
+
+  /* ---------- host ---------- */
+  async function createRoom(mode) {
+    busy('Creating a room…');
+    try {
+      await connect();
+      let code = '';
+      for (let t = 0; t < 15 && !code; t++) {
+        const c = newCode(), old = await db.get(room(c) + '/meta');
+        if (old && Date.now() - (old.created || 0) < MAX_AGE) continue; // in use: try another code
+        try { if (old) await db.remove(room(c)); await db.set(room(c) + '/meta', { host: db.uid, status: 'lobby', mode: mode.id, created: db.stamp(), beat: Date.now(), v: NET_V, maxP: Math.min(mode.maxP || C.maxP, C.maxP), ais: 0 }); code = c; }
+        catch (e) { /* someone took it at the same moment (rules refuse): next code */ }
+      }
+      if (!code) throw new Error('no-code');
+      BG.LS.set('netroom', { code, host: true });
+      hostLobby(code, mode);
+    } catch (e) { fail(e); }
+  }
+  function hostLobby(code, mode) {
+    const maxP = Math.min(mode.maxP || C.maxP, C.maxP), minP = mode.minP || C.minP;
+    const me = { name: cleanName(BG.LS.get('netname', '')) || 'Host', char: C.characters[0].id, host: true };
+    const ais = []; let members = {}, level = 'normal', shown = '';
+    watchConn(); const beat = setInterval(() => db.update(room(code) + '/meta', { beat: Date.now() }), BEAT);
+    const root = h('div', { class: 'lobby' });
+    const taken = () => vals(members).map(m => m.char).concat(ais.map(a => a.char));
+    const count = () => 1 + vals(members).length + ais.length;
+    function draw() {
+      if (taken().includes(me.char)) me.char = (C.characters.find(c => !taken().includes(c.id)) || C.characters[0]).id;
+      const hn = cleanName(me.name) || 'Host';
+      if (shown !== me.char + '|' + hn + '|' + ais.length) { shown = me.char + '|' + hn + '|' + ais.length; db.update(room(code) + '/meta', { hostChar: me.char, hostName: hn, ais: ais.length }); }
+      const waiting = vals(members).filter(m => !m.ready).length;
+      root.innerHTML = '';
+      const nameIn = h('input', { type: 'text', maxlength: 14, value: me.name, 'aria-label': 'Your name', oninput: (e) => { me.name = e.target.value; }, onchange: () => draw() });
+      const addAi = h('button', Object.assign({ class: 'btn net-addai', onclick: () => {
+        const c = C.characters.find(x => !taken().includes(x.id) && x.id !== me.char); if (!c) return;
+        ais.push({ name: c.name, char: c.id, ai: true, level, style: 'balanced' }); BG.sfx('click'); draw(); } }, dis(count() >= maxP)), ['🤖 Add computer player']);
+      const lv = h('div', { class: 'seg', role: 'radiogroup', 'aria-label': 'Computer difficulty' }, [['easy', 'Easy'], ['normal', 'Normal'], ['hard', 'Hard']].map(([v, t]) =>
+        h('button', { type: 'button', class: 'segb' + (v === level ? ' on' : ''), role: 'radio', 'aria-checked': v === level ? 'true' : 'false', 'data-level': v, onclick: () => { level = v; ais.forEach(a => { a.level = v; }); draw(); } }, [t])));
+      const go = h('button', Object.assign({ class: 'btn primary big start net-start', onclick: () => start() }, dis(count() < minP || waiting > 0)), ['▶ Start game']);
+      root.append(
+        codeCard(code),
+        h('section', { class: 'step' }, [h('h2', null, ['Players (' + count() + ' of ' + maxP + ') · ' + mode.name]),
+          memberList([{ name: cleanName(me.name) || 'Host', char: me.char, host: true }].concat(vals(members), ais), maxP - count()),
+          h('div', { class: 'row' }, [addAi, ais.length ? h('button', { class: 'btn ghost', onclick: () => { ais.pop(); draw(); } }, ['Remove computer']) : '']), ais.length ? lv : '',
+          count() < minP ? h('p', { class: 'sub' }, ['Waiting for at least ' + minP + ' players. You can add computer players.'])
+            : waiting ? h('p', { class: 'sub' }, ['Waiting for ' + waiting + ' player' + (waiting > 1 ? 's' : '') + ' to tap I\'m ready.']) : h('p', { class: 'sub' }, ['Everyone is ready!'])]),
+        h('section', { class: 'step' }, [h('h2', null, ['You']), nameIn, gallery(taken(), me.char, (id) => { me.char = id; draw(); })]),
+        h('div', { class: 'row' }, [h('button', { class: 'btn ghost net-leave', onclick: () => { BG.sfx('click'); clearInterval(beat); off(); db.remove(room(code)); BG.LS.del('netroom'); menu(); } }, ['🚪 Close room']), go]));
+    }
+    const off = db.on(room(code) + '/members', (v) => { members = v || {}; while (count() > maxP && ais.length) ais.pop(); if (document.body.contains(root)) draw(); });
+    async function start() {
+      if (count() < minP || vals(members).some(m => !m.ready)) return draw();
+      off(); clearInterval(beat);
+      const uids = Object.keys(members).slice(0, maxP - 1);
+      const players = [{ name: cleanName(me.name) || 'Host', char: me.char, ai: false, style: 'balanced', level: 'normal', uid: db.uid }]
+        .concat(uids.map(u => ({ name: cleanName(members[u].name) || 'Player', char: members[u].char, ai: false, style: 'balanced', level: 'normal', uid: u })))
+        .concat(ais.map(a => Object.assign({}, a))).slice(0, maxP);
+      // two joiners may pick the same character at the same moment: the later seat gets a free one
+      players.forEach((p, i) => { if (players.slice(0, i).some(q => q.char === p.char)) p.char = (C.characters.find(c => !players.some(q => q.char === c.id)) || C.characters[0]).id; });
+      const setup = { mode: mode.id, opts: {}, players, seed: (Date.now() ^ (Math.random() * 1e9)) >>> 0, online: code };
+      BG.LS.set('netname', me.name);
+      await db.set(room(code) + '/seats', JSON.stringify(players));
+      await db.update(room(code) + '/meta', { status: 'play' });
+      hostGame(code, setup, null);
+    }
+    draw();
+    BG.show(panel('🌐 Your room', [root]));
+  }
+  function hostGame(code, setup, saved) {
+    let n = 0, onAction = null, last = null;
+    watchConn(); const beat = setInterval(() => db.update(room(code) + '/meta', { beat: Date.now() }), BEAT);
+    const net = {
+      host: true, seat: 0, code,
+      publish(s, text, moved) {
+        n++; last = [s, text, moved]; turnCue(s, 0);
+        const up = { host: { setup: JSON.stringify(setup), s: JSON.stringify(s) }, 'meta/status': s.over ? 'over' : 'play' };
+        setup.players.forEach((p, i) => { if (p.uid && p.uid !== db.uid) up['views/' + p.uid] = { s: JSON.stringify(C.netView(s, i)), text: text || '', moved: JSON.stringify(moved || []), ai: JSON.stringify(setup.players.map(q => !!q.ai)), n }; });
+        db.update(room(code), up);
+      },
+      onAction(fn) { onAction = fn; },
+      leave() { offIn(); clearInterval(beat); status(''); }
+    };
+    const seen = new Set();
+    const offIn = db.on(room(code) + '/inbox', (v) => {
+      Object.keys(v || {}).forEach(id => {
+        const m = v[id];
+        if (!m || !m.uid || typeof m.a !== 'string' || m.v === undefined || seen.has(id)) return; // incomplete (still arriving) or already handled
+        seen.add(id); db.remove(room(code) + '/inbox/' + id);
+        const before = n, seat = setup.players.findIndex(p => p.uid === m.uid && !p.ai);
+        let a = null; try { a = JSON.parse(m.a); } catch (e) { a = null; }
+        // only a move made on the latest board counts (stops double moves and moves from a stale screen)
+        if (+m.v === n && seat > 0 && a && onAction) onAction(seat, a);
+        if (n === before && last) net.publish(last[0], last[1], []); // refused or stale: resend the board so that player's screen unlocks
+      });
+    });
+    BG.launch(setup, saved, false, net); inGame(code, 0);
+  }
+
+  /* ---------- player ---------- */
+  function joinScreen(msg) {
+    const nameIn = h('input', { type: 'text', class: 'namein', maxlength: 14, value: BG.LS.get('netname', ''), 'aria-label': 'Your name', placeholder: 'Your name' });
+    const go = () => {
+      const code = cleanCode(codeIn.code()), name = cleanName(nameIn.value);
+      if (code.length !== 4) return joinScreen('Room codes have 4 numbers, like 0382. Check the code with your friend.');
+      if (!name) return joinScreen('Please type your name.');
+      BG.LS.set('netname', name); joinRoom(code, name);
+    };
+    const codeIn = codeBoxes(go);
+    BG.show(panel('🔑 Join a room', [msg ? h('p', { class: 'sub warn', role: 'alert' }, [msg]) : '',
+      h('section', { class: 'step' }, [h('h2', null, ['Your name']), nameIn, h('h2', null, ['Room code (4 numbers)']), codeIn]),
+      h('div', { class: 'row' }, [back(menu), h('button', { class: 'btn primary big net-go', onclick: go }, ['🔑 Join'])])]));
+    (nameIn.value ? codeIn.querySelector('input') : nameIn).focus();
+  }
+  async function joinRoom(code, name) {
+    busy('Looking for room ' + code + '…');
+    try {
+      await connect();
+      const meta = await db.get(room(code) + '/meta');
+      if (!meta) return joinScreen('No room with code ' + code + ' in ' + C.title + '. Check the numbers, and that your friend is playing ' + C.title + ' too.');
+      if (Date.now() - (meta.created || 0) > MAX_AGE) return joinScreen('Room ' + code + ' has expired. Ask your friend to make a new room.');
+      if (meta.v !== NET_V) return joinScreen('Your game and your friend\'s game are different versions. Both of you reload the page, then try again.');
+      if (meta.status !== 'lobby') return joinScreen('That game has already started. Ask your friend to make a new room.');
+      const mem = (await db.get(room(code) + '/members')) || {};
+      if (!mem[db.uid] && 1 + (meta.ais || 0) + Object.keys(mem).length >= (meta.maxP || C.maxP)) return joinScreen('Room ' + code + ' is full.');
+      pickChar(code, name);
+    } catch (e) { fail(e); }
+  }
+  function pickChar(code, name) {
+    let members = {}, mine = null, host = null, hostInfo = null, ready = false, mode = '';
+    watchConn();
+    const root = h('div', { class: 'lobby' });
+    const save = () => db.set(room(code) + '/members/' + db.uid, { name, char: mine, ready });
+    function draw() {
+      const taken = Object.keys(members).filter(u => u !== db.uid).map(u => members[u].char).concat(hostInfo ? [hostInfo.char] : []);
+      if (mine && taken.includes(mine)) { mine = null; ready = false; db.remove(room(code) + '/members/' + db.uid); }
+      root.innerHTML = '';
+      const rdy = h('button', Object.assign({ class: 'btn big ' + (ready ? '' : 'primary ') + 'net-ready', 'aria-pressed': ready ? 'true' : 'false', onclick: () => { BG.sfx('click'); ready = !ready; save(); draw(); } }, dis(!mine)),
+        [ready ? '✅ Ready! (tap to undo)' : '👍 I\'m ready']);
+      root.append(h('section', { class: 'step' }, [h('h2', null, [!mine ? 'Choose your character' : ready ? 'Waiting for the host to start…' : 'Tap I\'m ready when you have picked']),
+        mode ? h('p', { class: 'sub' }, ['Game mode: ' + mode]) : '',
+        memberList((hostInfo ? [hostInfo] : []).concat(vals(members)))]),
+        gallery(taken, mine, (id) => { mine = id; ready = false; save(); draw(); }),
+        h('div', { class: 'row' }, [h('button', { class: 'btn ghost net-leave', onclick: () => { BG.sfx('click'); offM(); offS(); clearInterval(tick); db.remove(room(code) + '/members/' + db.uid); menu(); } }, ['🚪 Leave room']), rdy]));
+    }
+    const offM = db.on(room(code) + '/members', (v) => { members = v || {}; if (document.body.contains(root)) draw(); });
+    const offS = db.on(room(code) + '/meta', (m) => {
+      if (m) { host = m.host; lastBeat = m.beat || 0; mode = modeName(m.mode); hostInfo = m.hostChar ? { name: m.hostName || 'Host', char: m.hostChar, host: true } : null; if (document.body.contains(root)) draw(); }
+      if (m && m.status === 'play') { offM(); offS(); clearInterval(tick); BG.LS.set('netroom', { code, host: false }); playerGame(code); }
+      else if (!m && host) { offM(); offS(); clearInterval(tick); joinScreen('The host closed the room.'); }
+    });
+    let lastBeat = Date.now();
+    const tick = setInterval(() => { if (!document.body.contains(root)) return clearInterval(tick); status(Date.now() - lastBeat > 3 * BEAT ? '⏳ The host seems to be away. Waiting for them…' : ''); }, 5000);
+    draw();
+    BG.show(panel('🌐 Room ' + code, [root]));
+  }
+  async function playerGame(code) {
+    busy('Joining the game…');
+    const players = JSON.parse((await db.get(room(code) + '/seats')) || '[]'), meta = await db.get(room(code) + '/meta');
+    const seat = players.findIndex(p => p.uid === db.uid);
+    if (seat < 0 || !meta) { BG.LS.del('netroom'); return joinScreen('You are not in that game.'); }
+    const setup = { mode: meta.mode, opts: {}, players, seed: 0, online: code };
+    let onView = null, started = false, lastN = 0;
+    watchConn();
+    let beat = meta.beat || Date.now();
+    const offB = db.on(room(code) + '/meta', (m) => { if (m) beat = m.beat || beat; });
+    const tick = setInterval(() => status(Date.now() - beat > 3 * BEAT ? '⏳ The host is away. The game continues when they come back.' : ''), 5000);
+    const net = {
+      host: false, seat, code,
+      send: (a) => db.push(room(code) + '/inbox', { uid: db.uid, a: JSON.stringify(a), v: lastN, t: Date.now() }),
+      onView(fn) { onView = fn; },
+      leave() { offV(); offB(); clearInterval(tick); status(''); }
+    };
+    const offV = db.on(room(code) + '/views/' + db.uid, (v) => {
+      if (!v || !v.s || v.n === undefined || v.ai === undefined) return; // incomplete (still arriving)
+      lastN = +v.n;
+      const s = JSON.parse(v.s), ai = JSON.parse(v.ai || '[]'); ai.forEach((x, i) => { if (setup.players[i]) setup.players[i].ai = x; });
+      if (!started) { started = true; BG.launch(setup, s, false, net); inGame(code, seat); } else if (onView) onView(s, v.text, JSON.parse(v.moved || '[]'));
+      turnCue(s, seat);
+    });
+  }
+
+  async function reconnect(rc) {
+    busy('Reconnecting to room ' + rc.code + '…');
+    try {
+      await connect();
+      const meta = await db.get(room(rc.code) + '/meta');
+      if (!meta || meta.status === 'over') { BG.LS.del('netroom'); return joinScreen('That game has ended.'); }
+      if (rc.host && meta.host === db.uid) {
+        if (meta.status === 'lobby') return hostLobby(rc.code, C.modes.find(m => m.id === meta.mode) || C.modes[0]);
+        const hs = await db.get(room(rc.code) + '/host');
+        if (hs) return hostGame(rc.code, JSON.parse(hs.setup), JSON.parse(hs.s));
+      } else if (meta.status === 'play') return playerGame(rc.code);
+      BG.LS.del('netroom'); joinScreen('Please join the room again.');
+    } catch (e) { fail(e); }
+  }
+
+  BG.net = { open(cfg) { C = cfg; menu(); } };
+})();
+
+</script>
+<script>
+/* Escape the Lost Island art (window.ELIART): original hand-built SVG — expedition explorers, sea creatures, boat, terrain tiles, stone logo, tropical scene.
+   Style: adventure-comic ink (deep-sea navy outlines, warm sunset rim light, taller proportions) — distinct from the camel cartoon and gem portraits.
+   Called by js/game.js (characters, CR, BOAT, GLYPH, tile fills, logo, menu scene); needs BG.shade from shell.js. */
+(function () {
+  'use strict';
+  const sh = (c, a) => window.BG.shade(c, a);
+  const rg = (id, st, cx, cy, r) => `<radialGradient id="${id}" cx="${cx || .4}" cy="${cy || .3}" r="${r || .8}">${st.map((s, i) => `<stop offset="${i / (st.length - 1)}" stop-color="${s}"/>`).join('')}</radialGradient>`;
+  const lg = (id, st, x2, y2) => `<linearGradient id="${id}" x1="0" y1="0" x2="${x2 === undefined ? 0 : x2}" y2="${y2 === undefined ? 1 : y2}">${st.map((s, i) => `<stop offset="${i / (st.length - 1)}" stop-color="${s}"/>`).join('')}</linearGradient>`;
+  const inner = (svg) => svg.replace(/^<svg[^>]*>|<\/svg>$/g, '');
+  const INK = '#0d2a3a';
+
+  /* ---------------- explorers ---------------- */
+  const EXP = [
+    { id: 'alex', name: 'Alex', color: '#e4572e', sym: '✦', skin: '#f1c27d', hair: '#4a2c12', hairS: 'short', eye: '#3a5a2a', top: '#c8b48a', top2: '#e4572e', pants: '#6b5a3a', hat: 'explorer', pack: 1, gear: 'compass', bio: 'Expedition Leader. Brave, calm, and always first to check the map.' },
+    { id: 'marina', name: 'Marina', color: '#17bebb', sym: '☾', skin: '#8d5524', hair: '#141414', hairS: 'pony', eye: '#2a1a0a', top: '#1d6fb8', top2: '#17bebb', pants: '#164a7a', hat: 'mask', gear: 'fins', lash: 1, bio: 'Ocean Explorer. Swims faster than the fish and knows every current.' },
+    { id: 'finn', name: 'Captain Finn', color: '#ffc914', sym: '⚓', skin: '#e0ac69', hair: '#eeeeee', hairS: 'short', eye: '#2a4a7a', top: '#1f2f55', top2: '#ffc914', pants: '#1a2440', hat: 'captain', beard: 1, gear: 'wheel', bio: 'Sailor and captain. Has steered a boat through a hundred storms.' },
+    { id: 'luna', name: 'Luna', color: '#9b5de5', sym: '★', skin: '#f6d3b3', hair: '#c0392b', hairS: 'bun', eye: '#3a6a3a', top: '#e8dcc0', top2: '#9b5de5', pants: '#5a3a7a', hat: '', glasses: 1, gear: 'journal', lash: 1, bio: 'Archaeologist. Reads ancient carvings and sketches every ruin.' },
+    { id: 'kai', name: 'Kai', color: '#f39c12', sym: '♣', skin: '#c68642', hair: '#1a1a1a', hairS: 'spiky', eye: '#2a1a0a', top: '#f39c12', top2: '#5a3a1a', pants: '#d4780a', hat: 'goggles', gear: 'wrench', belt: 1, bio: 'Expedition Engineer. Can fix a boat with a shoelace and a coconut.' },
+    { id: 'jasper', name: 'Jasper', color: '#3cb371', sym: '♥', skin: '#ffdbac', hair: '#e1b12c', hairS: 'messy', eye: '#2a5a8a', top: '#5a7a3a', top2: '#3cb371', pants: '#4a5a32', hat: 'ranger', gear: 'binoculars', freckles: 1, bio: 'Wildlife Specialist. Friends with parrots, turtles, even sea serpents.' }
+  ];
+  const GUIDE = { id: 'tala', name: 'Ranger Tala', color: '#2a9d8f', skin: '#a0663a', hair: '#2a1a10', hairS: 'pony', eye: '#2a1a0a', top: '#2a9d8f', top2: '#e9c46a', pants: '#264653', hat: 'ranger', gear: 'map', lash: 1 };
+
+  function hairBack(P) {
+    const c = P.hair;
+    if (P.hairS === 'pony') return `<path d="M78 34 C96 38 98 62 88 76 C86 62 84 50 76 44Z" fill="${c}" stroke="${INK}" stroke-width="1.6"/>`;
+    if (P.hairS === 'bun') return `<circle cx="60" cy="16" r="10" fill="${c}" stroke="${INK}" stroke-width="1.6"/><path d="M52 14 l16 4" stroke="#9b5de5" stroke-width="2.4"/>`;
+    return '';
+  }
+  function hairFront(P) {
+    const c = P.hair, hl = sh(c, .4);
+    if (P.hairS === 'spiky') return `<path d="M38 44 L34 26 L44 30 L44 16 L54 26 L60 10 L66 26 L76 16 L76 30 L86 26 L82 44 C76 34 68 31 60 31 C52 31 44 34 38 44Z" fill="${c}" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>`;
+    if (P.hairS === 'messy') return `<path d="M38 44 C34 30 40 20 50 20 C52 14 62 14 64 19 C72 16 82 22 82 32 C86 36 84 42 82 44 C78 36 72 34 66 34 L64 38 L58 33 L52 37 L50 33 C44 34 40 38 38 44Z" fill="${c}" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/><path d="M48 24 Q56 20 62 22" stroke="${hl}" stroke-width="2" fill="none"/>`;
+    return `<path d="M38 44 C36 28 48 20 60 20 C74 20 84 28 82 44 C76 34 68 31 58 32 C50 33 42 37 38 44Z" fill="${c}" stroke="${INK}" stroke-width="1.6"/><path d="M48 25 Q56 21 64 23" stroke="${hl}" stroke-width="2" fill="none" opacity=".8"/>`;
+  }
+  function hat(P) {
+    switch (P.hat) {
+      case 'explorer': return `<ellipse cx="60" cy="33" rx="34" ry="7" fill="#c8a868" stroke="${INK}" stroke-width="1.8"/><path d="M40 33 C40 12 80 12 80 33Z" fill="#d8bc80" stroke="${INK}" stroke-width="1.8"/><path d="M40 28 Q60 32 80 28 L80 32 Q60 36 40 32Z" fill="${P.top2}"/>`;
+      case 'captain': return `<path d="M36 34 C34 18 86 18 84 34Z" fill="#fff" stroke="${INK}" stroke-width="1.8"/><rect x="34" y="31" width="52" height="7" rx="3" fill="#1f2f55" stroke="${INK}" stroke-width="1.6"/><path d="M38 38 Q60 46 82 38 L84 42 Q60 50 36 42Z" fill="#111a33" stroke="${INK}" stroke-width="1.4"/><g transform="translate(60,26)"><circle r="4.4" fill="#ffc914" stroke="${INK}"/><path d="M0 -2.4 V2.6 M-2.4 1 Q0 3.4 2.4 1" stroke="${INK}" stroke-width="1" fill="none"/></g>`;
+      case 'ranger': return `<ellipse cx="60" cy="32" rx="30" ry="6" fill="#6b5a2a" stroke="${INK}" stroke-width="1.8"/><path d="M42 32 C42 16 50 12 60 18 C70 12 78 16 78 32Z" fill="#8a7a3a" stroke="${INK}" stroke-width="1.8"/><path d="M43 28 Q60 31 77 28" stroke="${P.top2}" stroke-width="3" fill="none"/>`;
+      case 'mask': return `<path d="M42 30 Q60 24 78 30 L76 40 Q60 36 44 40Z" fill="#9fe8ff" fill-opacity=".7" stroke="${INK}" stroke-width="1.8"/><path d="M38 34 Q36 26 42 30 M82 34 Q84 26 78 30" stroke="#17bebb" stroke-width="3" fill="none"/><path d="M80 30 V12 Q80 8 84 8" stroke="#ffd166" stroke-width="3.4" fill="none" stroke-linecap="round"/>`;
+      case 'goggles': return `<path d="M36 34 Q60 26 84 34" stroke="#5a3a1a" stroke-width="4" fill="none"/><circle cx="50" cy="31" r="6.6" fill="#ffd166" stroke="${INK}" stroke-width="2"/><circle cx="70" cy="31" r="6.6" fill="#ffd166" stroke="${INK}" stroke-width="2"/><circle cx="48" cy="29" r="2" fill="#fff"/><circle cx="68" cy="29" r="2" fill="#fff"/>`;
+    }
+    return '';
+  }
+  function face(P, mood, u) {
+    const ln = INK, skD = sh(P.skin, -.3);
+    const eye = (x) => mood === 'win' ? `<path d="M${x - 4.6} 54 Q${x} 48.5 ${x + 4.6} 54" fill="none" stroke="${ln}" stroke-width="2.2" stroke-linecap="round"/>`
+      : `<ellipse cx="${x}" cy="53" rx="4.4" ry="5.2" fill="#fff" stroke="${ln}" stroke-width="1.1"/><circle cx="${x + .5}" cy="53.6" r="3.1" fill="url(#ei${u})"/><circle cx="${x + .6}" cy="53.8" r="1.6" fill="#050a0e"/><circle cx="${x + 1.7}" cy="52.2" r="1.1" fill="#fff"/>${P.lash ? `<path d="M${x - 4.6} 50.5 l-2 -1.6" stroke="${ln}" stroke-width="1.3"/>` : ''}`;
+    const mouth = mood === 'win' ? `<path d="M52 65 Q60 76 68 65 Q60 67.5 52 65Z" fill="#6a1a1a" stroke="${ln}" stroke-width="1.3"/><path d="M53.6 65.6 h12.8" stroke="#fff" stroke-width="1.5"/>`
+      : mood === 'happy' ? `<path d="M53 65 Q60 72 67 65" fill="none" stroke="${ln}" stroke-width="2" stroke-linecap="round"/>`
+        : `<path d="M54 66 Q60 69.5 66 65.5" fill="none" stroke="${ln}" stroke-width="1.9" stroke-linecap="round"/>`;
+    let x = '';
+    if (P.beard) x += `<path d="M40 58 C40 80 50 88 60 88 C70 88 80 80 80 58 C76 70 70 73 60 73 C50 73 44 70 40 58Z" fill="${P.hair}" stroke="${ln}" stroke-width="1.4"/><path d="M51 63 Q56 60 60 62 Q64 60 69 63 Q64 66 60 64.5 Q56 66 51 63Z" fill="#ddd" stroke="${ln}" stroke-width="1"/>`;
+    if (P.freckles) x += `<g fill="${skD}">${[[45, 60], [48, 62], [43, 63], [75, 60], [72, 62], [77, 63]].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="1"/>`).join('')}</g>`;
+    if (P.glasses) x += `<g fill="#fff2" stroke="${ln}" stroke-width="1.8"><rect x="44" y="47" width="13" height="11" rx="4"/><rect x="63" y="47" width="13" height="11" rx="4"/><path d="M57 52 h6" fill="none"/></g>`;
+    return `<ellipse cx="38" cy="56" rx="4" ry="5.6" fill="url(#es${u})" stroke="${ln}" stroke-width="1.3"/><ellipse cx="82" cy="56" rx="4" ry="5.6" fill="url(#es${u})" stroke="${ln}" stroke-width="1.3"/>
+      <path d="M38 50 C38 32 47 25 60 25 C73 25 82 32 82 50 C82 68 73 80 60 81 C47 80 38 68 38 50Z" fill="url(#es${u})" stroke="${ln}" stroke-width="1.8"/>
+      <path d="M74 32 C80 38 81 48 80 56" stroke="#ffd9a0" stroke-width="2" fill="none" opacity=".6"/>
+      <ellipse cx="46" cy="62" rx="4.5" ry="2.4" fill="#ff7a5a" opacity=".3"/><ellipse cx="74" cy="62" rx="4.5" ry="2.4" fill="#ff7a5a" opacity=".3"/>
+      ${eye(51)}${eye(69)}<path d="M45 ${mood === 'win' ? 44 : 45.5} Q51 42 56 44.5 M64 44.5 Q69 42 75 ${mood === 'win' ? 44 : 45.5}" fill="none" stroke="${P.beard ? '#ccc' : sh(P.hair, -.2)}" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M59 56 Q58 61 61.5 60.5" fill="none" stroke="${skD}" stroke-width="1.6" stroke-linecap="round"/>${mouth}${x}`;
+  }
+  function gear(P, win) {
+    const gy = win ? 46 : 72;
+    switch (P.gear) {
+      case 'compass': return `<g transform="translate(97,${gy})"><circle r="8" fill="#ffd166" stroke="${INK}" stroke-width="1.8"/><circle r="5.6" fill="#fff8e0"/><path d="M0 -4.4 L1.6 0 L0 4.4 L-1.6 0Z" fill="#e4572e"/></g>`;
+      case 'fins': return `<path d="M44 168 l-10 10 h20z M76 168 l10 10 h-20z" fill="#17bebb" stroke="${INK}" stroke-width="1.4"/>`;
+      case 'wheel': return `<g transform="translate(98,${gy})"><circle r="10" fill="none" stroke="#8b5a2b" stroke-width="3.4"/>${[0, 45, 90, 135].map(a => `<path d="M0 -14 V14" stroke="#8b5a2b" stroke-width="2.4" transform="rotate(${a})"/>`).join('')}<circle r="3" fill="#ffc914" stroke="${INK}"/></g>`;
+      case 'journal': return `<g transform="translate(96,${gy}) rotate(-12)"><rect x="-9" y="-11" width="18" height="22" rx="2" fill="#7a3fbf" stroke="${INK}" stroke-width="1.6"/><path d="M-5 -6 h10 M-5 -2 h10 M-5 2 h7" stroke="#e8dcc0" stroke-width="1.4"/></g>`;
+      case 'wrench': return `<g transform="translate(98,${gy}) rotate(30)"><rect x="-2" y="-2" width="4" height="22" rx="2" fill="#9aa7b4" stroke="${INK}" stroke-width="1.2"/><path d="M-6 -10 a7 7 0 1 0 12 0 l-3 4 h-6z" fill="#9aa7b4" stroke="${INK}" stroke-width="1.2"/></g>`;
+      case 'binoculars': return `<g transform="translate(97,${gy}) rotate(-15)"><rect x="-10" y="-6" width="9" height="13" rx="3" fill="#2a3a2a" stroke="${INK}"/><rect x="1" y="-6" width="9" height="13" rx="3" fill="#2a3a2a" stroke="${INK}"/><circle cx="-5.5" cy="-6" r="3.2" fill="#7fd0ff"/><circle cx="5.5" cy="-6" r="3.2" fill="#7fd0ff"/></g>`;
+      case 'map': return `<g transform="translate(97,${gy}) rotate(-8)"><path d="M-12 -10 l8 3 8 -3 8 3 v20 l-8 -3 -8 3 -8 -3z" fill="#f2dca3" stroke="${INK}" stroke-width="1.4"/><path d="M-6 -2 l4 4 4 -2 4 4" stroke="#e4572e" stroke-width="1.4" fill="none" stroke-dasharray="2 1.5"/></g>`;
+    }
+    return '';
+  }
+  /* explorer(P, n, mood, crop) — crop 'portrait' = head and shoulders; default full body */
+  function explorer(P, n, mood, crop) {
+    mood = mood || 'idle'; const u = P.id + mood[0] + (crop ? 'p' : 'f'), win = mood === 'win';
+    const defs = `<defs>${rg('es' + u, [sh(P.skin, .3), P.skin, sh(P.skin, -.18)], .62, .3, .8)}${rg('ei' + u, [sh(P.eye, .55), P.eye], .35, .3, .8)}${lg('et' + u, [sh(P.top, .3), P.top, sh(P.top, -.3)], 1, .4)}${lg('ep' + u, [sh(P.pants, .15), sh(P.pants, -.25)])}</defs>`;
+    const arm = (x1, y1, cx, cy, x2, y2) => `<path d="M${x1} ${y1} Q${cx} ${cy} ${x2} ${y2}" fill="none" stroke="${INK}" stroke-width="13" stroke-linecap="round"/><path d="M${x1} ${y1} Q${cx} ${cy} ${x2} ${y2}" fill="none" stroke="url(#et${u})" stroke-width="10" stroke-linecap="round"/><circle cx="${x2}" cy="${y2}" r="5.6" fill="url(#es${u})" stroke="${INK}" stroke-width="1.4"/>`;
+    const body = `<ellipse cx="60" cy="174" rx="30" ry="4.5" fill="#000" opacity=".25"/>
+      ${P.pack ? `<rect x="30" y="86" width="60" height="44" rx="10" fill="#8a5a2a" stroke="${INK}" stroke-width="1.8"/><rect x="36" y="80" width="48" height="10" rx="4" fill="#a06a32" stroke="${INK}" stroke-width="1.4"/>` : ''}
+      <path d="M46 126 L44 166 H58 L60 132 L62 166 H76 L74 126Z" fill="url(#ep${u})" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M40 168 Q40 162 50 162 H58 V172 H40Z M62 162 H72 Q80 162 80 168 V172 H62Z" fill="#4a3020" stroke="${INK}" stroke-width="1.6"/>
+      <rect x="53" y="74" width="14" height="12" rx="4" fill="${sh(P.skin, -.15)}" stroke="${INK}" stroke-width="1.2"/>
+      <path d="M38 92 C38 82 48 80 60 80 C72 80 82 82 82 92 L80 130 H40Z" fill="url(#et${u})" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M52 81 L60 94 L68 81" fill="${P.top2}" stroke="${INK}" stroke-width="1.3"/>
+      ${P.pack ? `<path d="M44 84 V126 M76 84 V126" stroke="#5a3a1a" stroke-width="4"/>` : `<path d="M42 104 h36" stroke="${P.top2}" stroke-width="3"/>`}
+      ${P.belt ? `<rect x="39" y="118" width="42" height="7" rx="2" fill="#5a3a1a" stroke="${INK}" stroke-width="1.3"/><rect x="44" y="114" width="7" height="12" rx="1" fill="#9aa7b4" stroke="${INK}"/><rect x="70" y="114" width="6" height="11" rx="1" fill="#ffd166" stroke="${INK}"/>` : `<rect x="40" y="122" width="40" height="5" fill="${sh(P.pants, -.4)}"/>`}
+      ${win ? arm(42, 88, 30, 72, 24, 50) + arm(78, 88, 90, 72, 96, 50) : arm(42, 88, 32, 104, 34, 122) + arm(78, 88, 92, 80, 97, 74)}`;
+    const head = `${hairBack(P)}${face(P, mood, u)}${hairFront(P)}${hat(P)}`;
+    const vb = crop === 'portrait' ? '24 10 72 72' : '0 0 120 180';
+    return `<svg viewBox="${vb}" width="${n}" height="${crop === 'portrait' ? n : (n * 1.5).toFixed(0)}" role="img" aria-label="${P.name}">${defs}${body}${gear(P, win)}${head}</svg>`;
+  }
+  const characters = EXP.map(P => ({ id: P.id, name: P.name, sym: P.sym, color: P.color, bio: P.bio,
+    svg: (n, mood) => explorer(P, n, mood, 'portrait'), full: (n, mood) => explorer(P, n, mood) }));
+  const guideChar = (n, mood) => explorer(GUIDE, n, mood || 'happy', 'portrait');
+
+  /* ---------------- creatures, boat, terrain (board coordinates, ~32px box) ---------------- */
+  const CR = {
+    chomper: `<g><path d="M-15 5 Q-6 -6 6 -3 Q12 -2 15 3 Q8 9 -2 8 Q-10 8 -15 5Z" fill="#5a6e92" stroke="${INK}" stroke-width="1.3"/><path d="M-4 -4 L0 -15 L5 -3Z" fill="#4a5a7a" stroke="${INK}" stroke-width="1.2"/><path d="M-15 5 L-19 -1 L-17 6 L-19 11Z" fill="#4a5a7a" stroke="${INK}" stroke-width="1.1"/><path d="M-12 6 Q0 11 13 4 Q2 8 -12 6Z" fill="#e8f0f8"/><path d="M4 5 l1.5 -2.4 1.5 2.4 1.5 -2.4 1.5 2.4 1.5 -2.4 1 2" fill="#fff" stroke="${INK}" stroke-width=".6"/><circle cx="8" cy="-.5" r="1.7" fill="#fff" stroke="${INK}" stroke-width=".6"/><circle cx="8.4" cy="-.4" r=".9" fill="${INK}"/><path d="M-6 2 v3 M-8 2 v3" stroke="${INK}" stroke-width=".6"/></g>`,
+    levi: `<g><path d="M-15 8 Q-12 -4 -6 4 Q-1 12 3 2 Q6 -6 9 -8" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round"/><path d="M-15 8 Q-12 -4 -6 4 Q-1 12 3 2 Q6 -6 9 -8" fill="none" stroke="#3fae5a" stroke-width="5.6" stroke-linecap="round"/><path d="M-13 3 l1 -3 1 3 M-4 7 l1 -3 1 3 M2 1 l1 -3 1 3" fill="#ffd166" stroke="${INK}" stroke-width=".5"/><ellipse cx="11" cy="-10" rx="5.6" ry="4.2" fill="#3fae5a" stroke="${INK}" stroke-width="1.2"/><circle cx="12.5" cy="-11.2" r="1.6" fill="#fff" stroke="${INK}" stroke-width=".5"/><circle cx="12.9" cy="-11.1" r=".8" fill="${INK}"/><path d="M15 -8 l3 1 -3 1" stroke="#e4572e" stroke-width=".9" fill="none"/><path d="M8 -14 l1 -3 2 3" fill="#ffd166" stroke="${INK}" stroke-width=".5"/></g>`,
+    splash: `<g><path d="M-15 2 Q-14 -10 0 -10 Q13 -10 14 0 Q14 8 2 9 Q-10 10 -15 2Z" fill="#4a86d8" stroke="${INK}" stroke-width="1.3"/><path d="M-13 4 Q0 11 12 3 Q4 9 -13 4Z" fill="#cfe6ff"/><path d="M14 0 L19 -5 L18 1 L20 6Z" fill="#3a6fc0" stroke="${INK}" stroke-width="1.1"/><circle cx="-8" cy="-2" r="1.6" fill="#fff" stroke="${INK}" stroke-width=".6"/><circle cx="-8.3" cy="-1.8" r=".8" fill="${INK}"/><path d="M-12 1 Q-9 3 -6 1.6" stroke="${INK}" stroke-width=".8" fill="none"/><path d="M-3 -10 Q-5 -16 -8 -15 M-3 -10 Q-1 -17 2 -15 M-3 -10 V-17" stroke="#9fd8ff" stroke-width="1.4" fill="none" stroke-linecap="round"/></g>`
+  };
+  const BOAT = `<g><path d="M-16 1 H16 L11 11 Q0 14 -11 11Z" fill="#9a6232" stroke="${INK}" stroke-width="1.4" stroke-linejoin="round"/><path d="M-15 4 H15 M-13 8 H13" stroke="#6b3e1a" stroke-width="1"/><path d="M-12 1 v-1.6 h24 v1.6" fill="#c48a4a" stroke="${INK}" stroke-width="1"/><path d="M0 1 V-15" stroke="#5a3418" stroke-width="1.8"/><path d="M1 -14 Q11 -8 10 -1 L1 -1Z" fill="#fff6e0" stroke="${INK}" stroke-width="1"/><path d="M1 -9 Q6 -7 8 -4" stroke="#e4572e" stroke-width="1.4" fill="none"/><path d="M0 -15 l-5 2 5 1" fill="#e4572e" stroke="${INK}" stroke-width=".6"/></g>`;
+  const GLYPH = {
+    0: `<g><path d="M-1 6 Q0 -2 3 -8" stroke="#8a5a2a" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M3 -8 Q-4 -12 -9 -7 M3 -8 Q9 -13 12 -6 M3 -8 Q0 -14 -2 -15 M3 -8 Q8 -6 9 -1" stroke="#2f8a3a" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="2" cy="-6" r="1.4" fill="#6b3e1a"/><circle cx="4.4" cy="-6.6" r="1.4" fill="#6b3e1a"/></g>`,
+    1: `<g stroke="${INK}" stroke-width=".9"><rect x="-6" y="3" width="2" height="4" fill="#5b3a1a"/><path d="M-5 -9 L1 2 H-11Z" fill="#2f7d32"/><path d="M-5 -12 L0 -4 H-10Z" fill="#3fa04a"/><rect x="5" y="4" width="2" height="3" fill="#5b3a1a"/><circle cx="6" cy="0" r="5.4" fill="#4fb04a"/></g>`,
+    2: `<g stroke="${INK}" stroke-width=".9"><path d="M-10 6 L-3 -9 L2 -1 L6 -6 L12 6Z" fill="#8a8f96"/><path d="M-3 -9 L-6 -3 L-3 -4 L-1 -5Z" fill="#fff"/><path d="M6 -6 L4 -2 L7 -3Z" fill="#fff"/><path d="M-3 -9 L2 -1 L-1 6" fill="none" stroke="#5a5f66"/></g>`,
+    3: `<g stroke="${INK}" stroke-width="1"><path d="M-11 7 L-4 -7 H4 L11 7Z" fill="#7a2a1a"/><path d="M-4 -7 Q0 -3 4 -7 L3 -2 Q0 1 -3 -2Z" fill="#ff6a1f" stroke="none"/><path d="M-1 -2 L-3 7 M2 -1 L4 7" stroke="#ff9a1f" stroke-width="1.6"/><circle cx="-2" cy="-12" r="2.6" fill="#9aa" stroke="none" opacity=".8"/><circle cx="2" cy="-15" r="3.2" fill="#bbb" stroke="none" opacity=".7"/></g>`
+  };
+  const TILE = ['url(#tl0)', 'url(#tl1)', 'url(#tl2)', 'url(#tl3)'], SEA = 'url(#tlsea)', SAFE = 'url(#tlsafe)';
+  const boardDefs = `<defs>${rg('tl0', ['#fff2c8', '#f2dca3', '#d9b874'], .4, .3, .8)}${rg('tl1', ['#a6dc7a', '#79b858', '#4a8a3a'], .4, .3, .8)}${rg('tl2', ['#d4d4d4', '#a7a7a7', '#7a7a7a'], .4, .3, .8)}${rg('tl3', ['#ff8a5a', '#e0533d', '#8a2a1a'], .4, .3, .8)}${rg('tlsea', ['#5ec0f0', '#2f93cf', '#1d6a9f'], .5, .3, .9)}${rg('tlsafe', ['#a6f0b8', '#58c47a', '#2f8a4e'], .4, .3, .8)}</defs>`;
+
+  /* ---------------- logo set ---------------- */
+  function stoneWord(txt, x, y, fs, uid, ls) {
+    const t = (dx, dy, fill, extra) => `<text x="${x + dx}" y="${y + dy}" text-anchor="middle" font-size="${fs}" font-family="Impact,'Arial Black','Haettenschweiler',sans-serif" letter-spacing="${ls || 3}" fill="${fill}" ${extra || ''}>${txt}</text>`;
+    let g = ''; for (let k = 10; k > 0; k--) g += t(k * .3, k * 1.3, k > 8 ? '#0d1a14' : '#3a4038', k === 10 ? 'stroke="#0d1a14" stroke-width="12" stroke-linejoin="round"' : '');
+    return g + t(0, 0, `url(#stn${uid})`, 'stroke="#1a221c" stroke-width="5" stroke-linejoin="round" paint-order="stroke"') + t(0, 0, `url(#cr${uid})`) + t(0, 0, `url(#mos${uid})`, 'opacity=".75"') + t(0, 0, `url(#lit${uid})`);
+  }
+  function logo(variant) {
+    const uid = variant || 'full', plate = variant !== 'transparent';
+    const defs = `<defs>${lg('stn' + uid, ['#e8e2cf', '#b8b09a', '#7d7868', '#9a9480'])}<linearGradient id="lit${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd27a" stop-opacity=".55"/><stop offset=".5" stop-color="#ffd27a" stop-opacity="0"/></linearGradient>
+      <pattern id="cr${uid}" width="70" height="60" patternUnits="userSpaceOnUse"><path d="M6 8 l10 12 -4 10 12 14 M40 2 l-6 14 10 8 M52 34 l8 10 -6 12" stroke="#3a3a32" stroke-width="2" fill="none"/></pattern>
+      <pattern id="mos${uid}" width="90" height="80" patternUnits="userSpaceOnUse"><path d="M0 80 q10 -14 22 -6 q8 -10 18 0 v6z M56 0 q8 10 20 4 q6 8 14 2 v-6z" fill="#4a8a3a"/></pattern>
+      ${lg('sky' + uid, ['#ff8a4a', '#ffc46a', '#7fd0e8'])}${lg('sea' + uid, ['#1d8ac0', '#0a3a5a'])}${lg('wood' + uid, ['#a8743a', '#7a4a1e', '#5a3412'])}${rg('glw' + uid, ['#ff9a2acc', '#ff6a1a00'], .5, .5, .5)}</defs>`;
+    const leaf = (a) => { const c = Math.cos(a * Math.PI / 180), s = Math.sin(a * Math.PI / 180); return `<path d="M0 0 Q${(60 * c).toFixed(0)} ${(-30 + 24 * s).toFixed(0)} ${(120 * c).toFixed(0)} ${(40 + 30 * s).toFixed(0)} Q${(50 * c).toFixed(0)} 10 0 0Z"/>`; };
+    const bg = plate ? `<clipPath id="lc${uid}"><rect x="16" y="16" width="968" height="488" rx="44"/></clipPath><g clip-path="url(#lc${uid})"><rect width="1000" height="520" fill="url(#sky${uid})"/>
+      <circle cx="500" cy="150" r="150" fill="url(#glw${uid})"/><path d="M330 330 L450 120 H550 L670 330Z" fill="#5a3a2a" stroke="#2a1a10" stroke-width="4"/><path d="M450 120 Q500 150 550 120 L540 160 Q500 180 460 160Z" fill="#ff6a1f"/><path d="M480 160 L470 300 M520 160 L540 300" stroke="#ff9a1f" stroke-width="10" stroke-linecap="round" opacity=".8"/>
+      <g fill="#c8c0b8" opacity=".85"><circle cx="490" cy="90" r="30"/><circle cx="530" cy="60" r="38"/><circle cx="580" cy="30" r="44"/></g>
+      <path d="M0 360 Q120 320 240 360 T480 360 T720 360 T1000 350 V520 H0Z" fill="url(#sea${uid})"/><path d="M0 380 Q60 366 120 380 T240 380 T360 380 T480 380 T600 380 T720 380 T840 380 T1000 380" stroke="#bfefff" stroke-width="5" fill="none" opacity=".6"/>
+      <g fill="#1d5a2a" stroke="#0d2a14" stroke-width="3"><g transform="translate(40,190) rotate(-20)">${[0, 40, 80, 120, 160].map(leaf).join('')}</g><g transform="translate(960,180) rotate(200)">${[0, 40, 80, 120, 160].map(leaf).join('')}</g></g></g>
+      <rect x="16" y="16" width="968" height="488" rx="44" fill="none" stroke="#2a1a10" stroke-width="10"/>` : '';
+    const plank = `<g transform="translate(500,104) rotate(-2)"><rect x="-200" y="-36" width="400" height="66" rx="10" fill="url(#wood${uid})" stroke="#2a1608" stroke-width="5"/><path d="M-190 -14 h120 M-40 8 h150 M60 -20 h120" stroke="#5a3412" stroke-width="3"/><circle cx="-182" cy="-2" r="5" fill="#3a2410"/><circle cx="182" cy="-2" r="5" fill="#3a2410"/><text x="0" y="14" text-anchor="middle" font-size="50" font-family="Impact,'Arial Black',sans-serif" letter-spacing="12" fill="#fff3d0" stroke="#2a1608" stroke-width="6" paint-order="stroke">ESCAPE THE</text></g>`;
+    const vines = `<path d="M180 230 Q160 300 190 360 M820 230 Q850 300 812 370" stroke="#2f7a3a" stroke-width="8" fill="none" stroke-linecap="round"/>${[[176, 270], [186, 330], [830, 280], [822, 340]].map(p => `<ellipse cx="${p[0]}" cy="${p[1]}" rx="14" ry="7" fill="#4fb04a" stroke="#1d4a1a" stroke-width="2" transform="rotate(-30 ${p[0]} ${p[1]})"/>`).join('')}`;
+    const extras = `<g transform="translate(870,430) scale(3)">${BOAT}</g><g transform="translate(130,445) scale(2.6)">${CR.chomper}</g>`;
+    return `<svg viewBox="0 0 1000 520" role="img" aria-label="Escape the Lost Island">${defs}${bg}${plank}${stoneWord('LOST', 500, 280, 160, uid, 14)}${stoneWord('ISLAND', 500, 430, 150, uid, 10)}${vines}${extras}</svg>`;
+  }
+  const icon = () => `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs>${lg('ics', ['#ffb35a', '#7fd0e8'])}</defs><circle cx="32" cy="32" r="30" fill="url(#ics)" stroke="${INK}" stroke-width="3"/><path d="M12 44 L26 18 H38 L52 44Z" fill="#5a3a2a" stroke="${INK}" stroke-width="2"/><path d="M26 18 Q32 22 38 18 L36 26 Q32 28 28 26Z" fill="#ff6a1f"/><path d="M2 46 Q16 40 32 46 T62 46 V58 Q32 66 2 58Z" fill="#1d8ac0"/><g transform="translate(46,44) scale(.8)">${BOAT}</g></svg>`;
+  const compact = () => logo('compact').replace('viewBox="0 0 1000 520"', 'viewBox="200 20 600 480"');
+
+  /* ---------------- scene ---------------- */
+  function tropic(w, hgt, o) {
+    o = o || {}; const id = o.id || 'm';
+    const frond = (a) => { const c = Math.cos(a * Math.PI / 180), s = Math.sin(a * Math.PI / 180); return `<path d="M10 -160 Q${(10 + 70 * c).toFixed(0)} ${(-200 + 30 * s).toFixed(0)} ${(10 + 120 * c).toFixed(0)} ${(-110 + 60 * s).toFixed(0)} Q${(10 + 60 * c).toFixed(0)} -160 10 -160Z"/>`; };
+    const palm = (x, y, s, r) => `<g transform="translate(${x.toFixed(0)},${y.toFixed(0)}) scale(${s.toFixed(3)}) rotate(${r || 0})"><path d="M0 0 Q-10 -80 10 -160" stroke="#6b4420" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M0 0 Q-10 -80 10 -160" stroke="#8a5a2a" stroke-width="6" fill="none" stroke-dasharray="6 8"/><g class="wave" fill="#2f8a3a" stroke="${INK}" stroke-width="3">${[-170, -130, -80, -30, 10].map(frond).join('')}</g><circle cx="6" cy="-156" r="7" fill="#6b3e1a"/><circle cx="16" cy="-154" r="7" fill="#6b3e1a"/></g>`;
+    const people = (o.people || ['alex', 'marina', 'finn']).map((pid, i) => { const P = EXP.find(e => e.id === pid); return `<g transform="translate(${(w * [.02, .46, .9][i]).toFixed(0)},${(hgt * .48).toFixed(0)}) scale(${(hgt / 620).toFixed(3)})"><g class="bob" style="animation-delay:${i * .35}s">${inner(explorer(P, 120, i === 1 ? 'win' : 'happy'))}</g></g>`; }).join('');
+    const wave = (yy) => `M0 ${yy.toFixed(0)} ${Array.from({ length: 16 }, (_, k) => `Q${((k + .5) * w / 16).toFixed(0)} ${(yy - 10).toFixed(0)} ${((k + 1) * w / 16).toFixed(0)} ${yy.toFixed(0)}`).join(' ')}`;
+    return `<svg viewBox="0 0 ${w} ${hgt}" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><defs>${lg('sk' + id, ['#ff7a3a', '#ffb35a', '#ffe0a0', '#8fd8ee'])}${lg('oc' + id, ['#2a9fd0', '#0f5a8a', '#073656'])}${rg('sun' + id, ['#fff8d0', '#ffd06a', '#ffd06a00'], .5, .5, .5)}${lg('sd' + id, ['#ffe8b0', '#e8c078'])}${lg('vl' + id, ['#6a4a3a', '#3a2418'])}</defs>
+      <rect width="${w}" height="${hgt}" fill="url(#sk${id})"/>
+      <circle cx="${w * .2}" cy="${hgt * .3}" r="${hgt * .22}" fill="url(#sun${id})"/>
+      <g class="drift" fill="#fff" opacity=".7">${[[.1, .12], [.62, .08], [.8, .2]].map(p => `<g transform="translate(${w * p[0]},${hgt * p[1]}) scale(${(hgt / 900).toFixed(3)})"><ellipse rx="70" ry="18"/><ellipse cx="30" cy="-12" rx="40" ry="18"/><ellipse cx="-30" cy="-6" rx="34" ry="14"/></g>`).join('')}</g>
+      <path d="M${w * .4} ${hgt * .62} L${w * .56} ${hgt * .2} H${w * .66} L${w * .82} ${hgt * .62}Z" fill="url(#vl${id})" stroke="${INK}" stroke-width="4"/>
+      <path d="M${w * .56} ${hgt * .2} Q${w * .61} ${hgt * .25} ${w * .66} ${hgt * .2} L${w * .65} ${hgt * .26} Q${w * .61} ${hgt * .29} ${w * .57} ${hgt * .26}Z" fill="#ff6a1f"/><path d="M${w * .6} ${hgt * .26} L${w * .58} ${hgt * .45} M${w * .63} ${hgt * .26} L${w * .66} ${hgt * .42}" stroke="#ff8a2a" stroke-width="${(hgt / 110).toFixed(1)}" stroke-linecap="round" opacity=".85"/>
+      <g class="drift" fill="#b8aea8" opacity=".85">${[0, 1, 2, 3].map(i => `<circle cx="${w * (.61 + i * .03)}" cy="${hgt * (.15 - i * .035)}" r="${hgt * (.03 + i * .012)}"/>`).join('')}</g>
+      <path d="M${w * .3} ${hgt * .62} Q${w * .45} ${hgt * .5} ${w * .6} ${hgt * .58} Q${w * .8} ${hgt * .5} ${w * .95} ${hgt * .62}Z" fill="#2f7a3a" stroke="${INK}" stroke-width="3"/>
+      ${palm(w * .34, hgt * .6, hgt / 1000, -6)}${palm(w * .9, hgt * .62, hgt / 900, 8)}${palm(w * .78, hgt * .58, hgt / 1200, 4)}
+      <rect x="0" y="${hgt * .6}" width="${w}" height="${hgt * .4}" fill="url(#oc${id})"/>
+      ${[0, 1, 2, 3].map(i => `<path class="swell" style="animation-delay:${i * .5}s" d="${wave(hgt * (.64 + i * .08))}" stroke="#bfefff" stroke-width="3" fill="none" opacity="${.5 - i * .08}"/>`).join('')}
+      <g class="swim"><g transform="translate(${w * .74},${hgt * .7}) scale(${(hgt / 160).toFixed(3)})">${CR.splash}</g></g>
+      <g class="swim" style="animation-duration:9s"><g transform="translate(${w * .3},${hgt * .82}) scale(${(hgt / 260).toFixed(3)})"><path d="M-4 0 L2 -14 L8 0Z" fill="#4a5a7a" stroke="${INK}" stroke-width="1.2"/></g></g>
+      <g transform="translate(${w * .22},${hgt * .74}) scale(${(hgt / 160).toFixed(3)})"><g class="bob">${BOAT}</g></g>
+      <path d="M0 ${hgt} V${hgt * .82} Q${w * .25} ${hgt * .76} ${w * .5} ${hgt * .84} Q${w * .75} ${hgt * .92} ${w} ${hgt * .82} V${hgt}Z" fill="url(#sd${id})" stroke="${INK}" stroke-width="3"/>
+      ${palm(w * .02, hgt * 1.02, hgt / 600, 10)}${palm(w * .99, hgt * 1.02, hgt / 640, -12)}
+      ${people}</svg>`;
+  }
+  const menuScene = () => tropic(1600, 900, { id: 'menu' });
+  const modeArt = (k) => {
+    if (k === 'classic') return tropic(400, 220, { id: 'mc', people: ['jasper', 'luna', 'kai'] });
+    const bg = { quick: ['#ffb35a', '#2a9fd0'], custom: ['#2a9d8f', '#0f5a8a'], tutorial: ['#ffd27a', '#ff8a4a'] }[k];
+    const body = k === 'quick' ? `<g transform="translate(90,120) scale(4)">${BOAT}</g><g transform="translate(260,140) scale(3)">${CR.splash}</g><g transform="translate(340,44)"><circle r="26" fill="#fff6e0" stroke="${INK}" stroke-width="4"/><path d="M0 0 V-16 M0 0 L11 7" stroke="#e4572e" stroke-width="4" stroke-linecap="round"/></g>`
+      : k === 'custom' ? `<g transform="translate(30,14) scale(1.1)">${inner(explorer(EXP[4], 120, 'happy'))}</g>${[60, 110, 160].map((y, i) => `<rect x="200" y="${y}" width="170" height="10" rx="5" fill="#fff6"/><circle cx="${230 + i * 50}" cy="${y + 5}" r="12" fill="#ffd166" stroke="${INK}" stroke-width="3"/>`).join('')}`
+        : `<g transform="translate(30,14) scale(1.1)">${inner(explorer(GUIDE, 120, 'happy'))}</g><g transform="translate(250,120) scale(3)">${GLYPH[0]}</g><g transform="translate(330,150) scale(2.6)">${BOAT}</g>`;
+    return `<svg viewBox="0 0 400 220"><defs>${lg('ma' + k, bg)}</defs><rect width="400" height="220" fill="url(#ma${k})"/>${body}</svg>`;
+  };
+  const thumb = () => `<svg viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Escape the Lost Island">${inner(tropic(1600, 900, { id: 'th' }))}<g transform="translate(300,80)">${inner(logo('transparent'))}</g></svg>`;
+
+  window.ELIART = { EXP, GUIDE, explorer, characters, guideChar, CR, BOAT, GLYPH, TILE, SEA, SAFE, boardDefs, logo, icon, compact, menuScene, modeArt, thumb, inner };
+})();
+
+</script>
+<script>
+/* Escape the Lost Island rules engine (pure, deterministic, JSON state). Reference: Survive: Escape from Atlantis! (1982 original) structure -
+   hex island that sinks tile by tile, hidden explorer values, boats, sea creatures, safe islands. All names/art/text original.
+   Turn = 1) move up to 3 steps  2) remove one island tile (lowest layer first)  3) roll creature die and move a creature. */
+(function (root) {
+  'use strict';
+  const E = {};
+  E.VERSION = 1; E.MP = 3; E.BOAT_CAP = 3;
+  E.CREATURES = { chomper: { name: 'Chomper', sym: '🦈' }, levi: { name: 'Levi', sym: '🐍' }, splash: { name: 'Splash', sym: '🐬' } };
+  E.VALUES = { 8: [1, 1, 2, 2, 3, 4, 5, 6], 6: [1, 2, 2, 3, 4, 5], 5: [1, 2, 3, 4, 5], 4: [1, 2, 3, 5] };
+  const DIRS = [[1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]];
+  const key = (q, r) => q + ',' + r, parse = (k) => k.split(',').map(Number);
+  const dist = (q, r) => Math.max(Math.abs(q), Math.abs(r), Math.abs(q + r));
+  E.key = key; E.parse = parse; E.dist = dist;
+  E.neighbors = (s, h) => { const [q, r] = parse(h); return DIRS.map(d => key(q + d[0], r + d[1])).filter(k => { const [a, b] = parse(k); return dist(a, b) <= s.B; }); };
+  function rnd(s) { s.rs = (s.rs + 0x6D2B79F5) >>> 0; let t = s.rs; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
+  const ri = (s, n) => Math.floor(rnd(s) * n);
+  function shuffle(s, a) { for (let i = a.length - 1; i > 0; i--) { const j = ri(s, i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  E.clone = (s) => JSON.parse(JSON.stringify(s));
+  /* cfg {players:2-4, R:2|3, ex:per-player explorers} */
+  E.newGame = function (cfg, seed) {
+    const c = Object.assign({ players: 3, R: 3, ex: 8 }, cfg), R = c.R, B = R + 2;
+    const s = { v: E.VERSION, rs: seed >>> 0, cfg: c, B, R, tiles: {}, boats: [], creatures: [], ex: [], turn: 0, phase: 'move', mp: E.MP, die: null, over: false, result: null, log: [], nid: 1, turns: 0, erupted: false };
+    const land = [];
+    for (let q = -R; q <= R; q++) for (let r = -R; r <= R; r++) { const d = dist(q, r); if (d > R) continue; const layer = d === 0 ? 3 : d === R ? 0 : d === R - 1 ? 1 : 2; s.tiles[key(q, r)] = { layer, content: 'empty', removed: false }; if (d > 0) land.push(key(q, r)); }
+    const n = land.length, cnt = n >= 30 ? { chomper: 3, levi: 3, splash: 3, whirlpool: 4, boat: 4 } : { chomper: 2, levi: 2, splash: 2, whirlpool: 2, boat: 3 };
+    const bag = []; Object.keys(cnt).forEach(k => { for (let i = 0; i < cnt[k]; i++) bag.push(k); }); while (bag.length < n) bag.push('empty'); shuffle(s, bag);
+    land.forEach((h, i) => { s.tiles[h].content = bag[i]; }); s.tiles[key(0, 0)].content = 'volcano';
+    const ring = []; for (let q = -(R + 1); q <= R + 1; q++) for (let r = -(R + 1); r <= R + 1; r++) if (dist(q, r) === R + 1) ring.push([q, r]);
+    ring.sort((a, b) => Math.atan2(a[1], a[0]) - Math.atan2(b[1], b[0])); const nb = R === 3 ? 4 : 3, off = ri(s, ring.length);
+    for (let i = 0; i < nb; i++) { const p = ring[(off + Math.floor(i * ring.length / nb)) % ring.length]; s.boats.push({ id: s.nid++, h: key(p[0], p[1]), pass: [], alive: true }); }
+    const vals = E.VALUES[c.ex] || E.VALUES[8];
+    for (let p = 0; p < c.players; p++) shuffle(s, vals.slice()).forEach(v => { s.ex.push({ id: s.nid++, owner: p, value: v, loc: { k: 'land', h: land[ri(s, land.length)] } }); });
+    return s;
+  };
+  E.safeHexes = (s) => { const out = []; for (let q = -s.B; q <= s.B; q++) for (let r = -s.B; r <= s.B; r++) if (dist(q, r) === s.B && (q === 0 || r === 0 || q + r === 0)) out.push(key(q, r)); return out; };
+  E.hexType = function (s, h) { const t = s.tiles[h]; if (t) return t.removed ? 'sea' : 'land'; const [q, r] = parse(h); if (dist(q, r) === s.B && (q === 0 || r === 0 || q + r === 0)) return 'safe'; return 'sea'; };
+  const boatAt = (s, h) => s.boats.find(b => b.alive && b.h === h);
+  const crAt = (s, h, type) => s.creatures.filter(c => c.h === h && (!type || c.type === type));
+  E.boatAt = boatAt; E.crAt = crAt;
+  E.exAt = (s, h) => s.ex.filter(e => (e.loc.k === 'land' || e.loc.k === 'sea') && e.loc.h === h);
+  E.live = (e) => e.loc.k === 'land' || e.loc.k === 'sea' || e.loc.k === 'boat';
+  E.controller = function (s, b) { const c = {}; b.pass.forEach(id => { const o = s.ex.find(e => e.id === id).owner; c[o] = (c[o] || 0) + 1; }); const m = Math.max(0, ...Object.values(c)); return Object.keys(c).filter(k => c[k] === m).map(Number); };
+  E.removable = function (s) { let low = 9; Object.values(s.tiles).forEach(t => { if (!t.removed && t.layer < low) low = t.layer; }); return Object.keys(s.tiles).filter(h => !s.tiles[h].removed && s.tiles[h].layer === low); };
+  E.score = (s) => { const out = new Array(s.cfg.players).fill(0), cnt = new Array(s.cfg.players).fill(0); s.ex.forEach(e => { if (e.loc.k === 'safe') { out[e.owner] += e.value; cnt[e.owner]++; } }); return { pts: out, cnt }; };
+  function kill(s, e, why, ev) { e.loc = { k: 'dead' }; ev.push({ e: 'dead', ex: e.id, owner: e.owner, why }); }
+  function sinkBoat(s, b, why, ev) { b.pass.slice().forEach(id => kill(s, s.ex.find(x => x.id === id), why, ev)); b.pass = []; b.alive = false; ev.push({ e: 'boatlost', boat: b.id, why }); }
+  function enterEffects(s, h, cr, ev) {
+    if (cr.type === 'chomper' && !crAt(s, h, 'splash').length) E.exAt(s, h).filter(e => e.loc.k === 'sea').forEach(e => kill(s, e, 'chomper', ev));
+    if (cr.type === 'levi') { const b = boatAt(s, h); if (b) sinkBoat(s, b, 'levi', ev); }
+  }
+  function swimmerEffects(s, e, ev) { const h = e.loc.h; if (crAt(s, h, 'chomper').length && !crAt(s, h, 'splash').length) kill(s, e, 'chomper', ev); }
+  E.movesFor = function (s, e) {
+    const out = [], from = e.loc.k === 'boat' ? s.boats.find(b => b.id === e.loc.b).h : e.loc.h;
+    E.neighbors(s, from).forEach(h => {
+      const t = E.hexType(s, h), b = boatAt(s, h);
+      if (t === 'land') { if (e.loc.k !== 'sea') out.push(h); }
+      else if (t === 'safe') out.push(h);
+      else if (b) { if (b.pass.length < E.BOAT_CAP && !(e.loc.k === 'boat' && e.loc.b === b.id)) out.push(h); }
+      else out.push(h);
+    }); return out;
+  };
+  E.boatMoves = function (s, b) { return E.neighbors(s, b.h).filter(h => { const t = E.hexType(s, h); return t === 'safe' || (t === 'sea' && !boatAt(s, h)); }); };
+  E.reach = function (s, cr) {
+    const res = {}; res[cr.h] = []; let fr = [cr.h];
+    for (let d = 0; d < 3; d++) { const nx = []; fr.forEach(h => E.neighbors(s, h).forEach(n => { if (n in res || E.hexType(s, n) !== 'sea') return; res[n] = res[h].concat(n); nx.push(n); })); fr = nx; }
+    return res;
+  };
+  E.legalActions = function (s) {
+    if (s.over) return [];
+    const acts = [];
+    if (s.phase === 'move') {
+      if (s.mp > 0) {
+        s.ex.filter(e => e.owner === s.turn && E.live(e)).forEach(e => E.movesFor(s, e).forEach(h => acts.push({ t: 'move', ex: e.id, to: h })));
+        s.boats.filter(b => b.alive && b.pass.length && E.controller(s, b).includes(s.turn)).forEach(b => E.boatMoves(s, b).forEach(h => acts.push({ t: 'boat', boat: b.id, to: h })));
+      }
+      acts.push({ t: 'endmove' });
+    } else if (s.phase === 'remove') E.removable(s).forEach(h => acts.push({ t: 'remove', hex: h }));
+    else if (s.phase === 'creature') {
+      s.creatures.filter(c => c.type === s.die).forEach(c => { const r = E.reach(s, c); Object.keys(r).forEach(h => { if (h !== c.h) acts.push({ t: 'creature', id: c.id, to: h }); }); });
+      acts.push({ t: 'cskip' });
+    }
+    return acts;
+  };
+  const same = (a, b) => a.t === b.t && a.ex === b.ex && a.to === b.to && a.boat === b.boat && a.hex === b.hex && a.id === b.id;
+  E.isLegal = (s, a) => E.legalActions(s).some(x => same(x, a));
+  E.apply = function (s, a) {
+    if (!E.isLegal(s, a)) throw new Error('illegal action ' + JSON.stringify(a));
+    const ev = [];
+    if (a.t === 'move') {
+      const e = s.ex.find(x => x.id === a.ex), t = E.hexType(s, a.to), b = boatAt(s, a.to);
+      if (e.loc.k === 'boat') { const ob = s.boats.find(x => x.id === e.loc.b); ob.pass.splice(ob.pass.indexOf(e.id), 1); }
+      if (t === 'land') e.loc = { k: 'land', h: a.to }; else if (t === 'safe') { e.loc = { k: 'safe', h: a.to }; ev.push({ e: 'safe', ex: e.id, owner: e.owner }); }
+      else if (b) { b.pass.push(e.id); e.loc = { k: 'boat', b: b.id }; } else { e.loc = { k: 'sea', h: a.to }; swimmerEffects(s, e, ev); }
+      s.mp--; ev.push({ e: 'move', ex: e.id, to: a.to });
+    } else if (a.t === 'boat') {
+      const b = s.boats.find(x => x.id === a.boat), t = E.hexType(s, a.to); b.h = a.to; s.mp--; ev.push({ e: 'boat', boat: b.id, to: a.to });
+      if (t === 'safe') { b.pass.forEach(id => { const x = s.ex.find(q => q.id === id); x.loc = { k: 'safe', h: a.to }; ev.push({ e: 'safe', ex: x.id, owner: x.owner }); }); b.pass = []; b.alive = false; }
+      else if (crAt(s, a.to, 'levi').length) sinkBoat(s, b, 'levi', ev);
+    } else if (a.t === 'endmove') { s.phase = 'remove'; }
+    else if (a.t === 'remove') removeTile(s, a.hex, ev);
+    else if (a.t === 'creature') {
+      const c = s.creatures.find(x => x.id === a.id), path = E.reach(s, c)[a.to], carried = c.type === 'splash' ? E.exAt(s, c.h).filter(e => e.loc.k === 'sea') : [];
+      path.forEach(h => { c.h = h; carried.forEach(e => { e.loc.h = h; }); enterEffects(s, h, c, ev); }); ev.push({ e: 'creature', id: c.id, type: c.type, to: a.to, carried: carried.length }); endTurn(s, ev);
+    } else if (a.t === 'cskip') endTurn(s, ev);
+    if (!s.over && s.phase === 'move' && s.mp === 0) s.phase = 'remove';
+    s.log = ev; return ev;
+  };
+  function removeTile(s, h, ev) {
+    const t = s.tiles[h]; t.removed = true; ev.push({ e: 'remove', hex: h, content: t.content });
+    E.exAt(s, h).filter(e => e.loc.k === 'land').forEach(e => { e.loc = { k: 'sea', h }; });
+    const c = t.content;
+    if (c === 'boat') s.boats.push({ id: s.nid++, h, pass: [], alive: true });
+    else if (c === 'chomper' || c === 'levi' || c === 'splash') { const cr = { id: s.nid++, type: c, h }; s.creatures.push(cr); enterEffects(s, h, cr, ev); }
+    else if (c === 'whirlpool') { [h].concat(E.neighbors(s, h)).forEach(x => { E.exAt(s, x).filter(e => e.loc.k === 'sea').forEach(e => kill(s, e, 'whirlpool', ev)); const b = boatAt(s, x); if (b) sinkBoat(s, b, 'whirlpool', ev); }); }
+    else if (c === 'volcano') { s.erupted = true; s.ex.forEach(e => { if (E.live(e)) kill(s, e, 'volcano', ev); }); s.boats.forEach(b => { b.alive = false; b.pass = []; }); endGame(s, ev); return; }
+    s.ex.filter(e => e.loc.k === 'sea').forEach(e => swimmerEffects(s, e, ev));
+    s.die = ['chomper', 'chomper', 'levi', 'levi', 'splash', 'splash'][ri(s, 6)]; ev.push({ e: 'roll', die: s.die });
+    s.phase = 'creature'; if (!s.creatures.some(x => x.type === s.die)) endTurn(s, ev);
+  }
+  function endTurn(s, ev) {
+    s.turns++;
+    if (!s.ex.some(E.live)) { endGame(s, ev); return; }
+    for (let i = 0; i < s.cfg.players; i++) { s.turn = (s.turn + 1) % s.cfg.players; if (s.ex.some(e => e.owner === s.turn && E.live(e))) break; }
+    s.phase = 'move'; s.mp = E.MP; s.die = null;
+    if (s.turns > 500) endGame(s, ev);
+  }
+  function endGame(s, ev) {
+    const sc = E.score(s), best = Math.max(...sc.pts); let w = sc.pts.map((p, i) => p === best ? i : -1).filter(i => i >= 0); const bc = Math.max(...w.map(i => sc.cnt[i])); w = w.filter(i => sc.cnt[i] === bc);
+    s.over = true; s.phase = 'over'; s.result = { pts: sc.pts, cnt: sc.cnt, winners: w, erupted: s.erupted }; ev.push({ e: 'end', result: s.result });
+  }
+  root.ELI = E; if (typeof module !== 'undefined') module.exports = E;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* Escape the Lost Island AI: potential-function planner. Does not peek at hidden explorer values or tile undersides of opponents
+   (opponent explorers are valued at the average). Levels add noise/randomness; styles change how hard it hurts opponents. */
+(function (root) {
+  'use strict';
+  const E = root.ELI || require('./engine.js'), A = {};
+  function rng(seed) { let a = seed >>> 0; return () => { a = (a * 1664525 + 1013904223) >>> 0; return a / 4294967296; }; }
+  const hd = (a, b) => { const [q1, r1] = E.parse(a), [q2, r2] = E.parse(b); return E.dist(q1 - q2, r1 - r2); };
+  function safeDist(s) { // BFS from safe islands through non-land hexes
+    const d = {}; let fr = E.safeHexes(s); fr.forEach(h => { d[h] = 0; });
+    while (fr.length) { const nx = []; fr.forEach(h => E.neighbors(s, h).forEach(n => { if (n in d || E.hexType(s, n) === 'land') return; d[n] = d[h] + 1; nx.push(n); })); fr = nx; } return d;
+  }
+  function phi(s, p, me, sd) {
+    let tot = 0;
+    s.ex.forEach(e => {
+      if (e.owner !== p) return; const v = (p === me) ? e.value : 3.4; let f = 0;
+      if (e.loc.k === 'safe') f = 1;
+      else if (e.loc.k === 'boat') { const b = s.boats.find(x => x.id === e.loc.b), dd = Math.min(sd[b.h] === undefined ? 9 : sd[b.h], 8); f = 0.5 + 0.4 * (1 - dd / 8); }
+      else if (e.loc.k === 'sea') {
+        let near = sd[e.loc.h] === undefined ? 9 : sd[e.loc.h]; s.boats.forEach(b => { if (b.alive && b.pass.length < E.BOAT_CAP) near = Math.min(near, hd(e.loc.h, b.h) + 0.5); });
+        f = 0.12 + 0.22 * (1 - Math.min(near, 7) / 7); if (s.creatures.some(c => c.type === 'chomper' && hd(c.h, e.loc.h) <= 2)) f -= 0.1;
+      } else if (e.loc.k === 'land') {
+        const [q, r] = E.parse(e.loc.h), shore = s.R - E.dist(q, r); let nb = 9; s.boats.forEach(b => { if (b.alive) nb = Math.min(nb, hd(e.loc.h, b.h)); }); f = 0.1 + 0.1 * (1 - Math.min(shore, 4) / 4) + 0.08 * (1 - Math.min(nb, 6) / 6);
+      }
+      tot += v * Math.max(0, f);
+    }); return tot;
+  }
+  A.evaluate = function (s, me, style) {
+    const sd = safeDist(s), w = style === 'risky' ? 0.55 : style === 'cautious' ? 0.15 : 0.35; let opp = 0, n = 0;
+    for (let p = 0; p < s.cfg.players; p++) if (p !== me) { opp += phi(s, p, me, sd); n++; }
+    return phi(s, me, me, sd) - w * opp / Math.max(1, n);
+  };
+  A.choose = function (s, level, style, seed) {
+    const r = rng(seed || s.rs), me = s.turn, acts = E.legalActions(s), noise = level === 'easy' ? 0.5 : level === 'hard' ? 0 : 0.08;
+    if (level === 'easy' && r() < 0.25) { const pick = acts[Math.floor(r() * acts.length)]; return { action: pick, why: 'a quick guess' }; }
+    if (s.phase === 'remove') {
+      let best = null; const sd = null;
+      acts.forEach(a => {
+        const h = a.hex; let sc = 0;
+        s.ex.forEach(e => { if (!E.live(e)) return; const at = e.loc.k === 'land' && e.loc.h === h, adj = e.loc.k === 'sea' && E.neighbors(s, h).includes(e.loc.h); const v = e.owner === me ? e.value : 3.4;
+          if (at) sc += e.owner === me ? -v * 1.0 : v * 0.5; if (adj) sc += e.owner === me ? -v * 0.15 : v * 0.05; });
+        sc += (r() - 0.5) * (0.2 + noise * 4); if (!best || sc > best.sc) best = { a, sc };
+      });
+      return { action: best.a, why: 'sink a tile away from my explorers' };
+    }
+    if (s.phase === 'creature') {
+      const base = A.evaluate(s, me, style); let best = { a: { t: 'cskip' }, sc: 0 };
+      acts.forEach(a => { if (a.t !== 'creature') return; const t = E.clone(s); E.apply(t, a); const sc = A.evaluate(t, me, style) - base + (r() - 0.5) * noise; if (sc > best.sc) best = { a, sc }; });
+      return { action: best.a, why: best.a.t === 'cskip' ? 'leave the creature' : 'move a creature' };
+    }
+    // move phase: greedy single step lookahead
+    const base = A.evaluate(s, me, style); let best = { a: { t: 'endmove' }, sc: 0.004 };
+    acts.forEach(a => { if (a.t === 'endmove') return; const t = E.clone(s); E.apply(t, a); const sc = A.evaluate(t, me, style) - base + (r() - 0.5) * noise; if (sc > best.sc) best = { a, sc }; });
+    return { action: best.a, why: best.a.t === 'endmove' ? 'done moving' : best.a.t === 'boat' ? 'sail a boat' : 'move an explorer' };
+  };
+  root.ELIAI = A; if (typeof module !== 'undefined') module.exports = A;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* Escape the Lost Island UI + config. Uses ELI (engine), ELIAI (ai), BG (shell). Original art: hand-built SVG explorers, boats and sea creatures. */
+(function () {
+  'use strict';
+  const E = window.ELI, AI = window.ELIAI, BG = window.BG, esc = BG.esc;
+  const S = 30, R3 = Math.sqrt(3);
+  const px = (h) => { const [q, r] = E.parse(h); return [S * R3 * (q + r / 2), S * 1.5 * r]; };
+  const HEXPTS = [0, 1, 2, 3, 4, 5].map(i => { const a = (60 * i - 30) * Math.PI / 180; return (S * Math.cos(a)).toFixed(1) + ',' + (S * Math.sin(a)).toFixed(1); }).join(' ');
+
+  /* ---------- art (js/art.js) ---------- */
+  const ART = window.ELIART, characters = ART.characters, CR = ART.CR, BOAT = ART.BOAT, GLYPH = ART.GLYPH, LOGO = ART.logo('full');
+  E.CREATURES.splash.sym = '🐋'; // display only: Splash is drawn as a whale (v2 art); engine logic untouched
+  const PORT = {}; // cached inner portrait markup per character for board tokens
+  const portrait = (id) => PORT[id] || (PORT[id] = ART.inner(characters.find(c => c.id === id).svg(10)));
+  const miniHex = (l, x, y) => `<g transform="translate(${x},${y})"><polygon points="${HEXPTS}" fill="${['#f2dca3', '#79b858', '#a7a7a7', '#e0533d'][l]}" stroke-width="1.5" stroke="#0a3c5c"/>${GLYPH[l]}</g>`;
+  const creatureSVG = (t, n) => `<svg viewBox="-16 -18 32 32" width="${n}" height="${n}" aria-label="${E.CREATURES[t].name}">${CR[t]}</svg>`;
+
+  /* ---------- mount ---------- */
+  function mount(stage, setup, saved, opt) {
+    const tut = opt.tutorial, n = setup.players.length;
+    const cfg = { players: n, R: setup.opts.R || 3, ex: setup.opts.ex || 8 };
+    if (setup.mode === 'quick') { cfg.R = 2; cfg.ex = 5; }
+    if (setup.mode === 'classic') { cfg.R = 3; cfg.ex = 8; }
+    if (tut) { cfg.R = 2; cfg.ex = 4; }
+    let s = saved || E.newGame(cfg, setup.seed);
+    const net = opt.net, ownSeat = (i) => net ? i === net.seat : !setup.players[i].ai; // online: only this device's seat is played here
+    const hum = setup.players.map((p, i) => p.ai ? -1 : i).filter(i => i >= 0), humans = hum.length;
+    const me = { sel: null, cr: null, text: 'Welcome, explorers! Escape before the island sinks!', aiTimer: null, revealed: -1, privFor: -1, busy: false, waitTimer: null, waitLong: false };
+    const nameOf = (i) => setup.players[i].name, chOf = (i) => characters.find(c => c.id === setup.players[i].char);
+    const colorOf = (i) => chOf(i).color, symOf = (i) => chOf(i).sym;
+    const wrap = BG.h('div', { class: 'eli' }); stage.append(wrap);
+    const isAI = () => setup.players[s.turn].ai;
+    const viewer = () => s.over ? -2 : net ? net.seat : humans === 1 ? hum[0] : (!isAI() && me.revealed === s.turn ? s.turn : -1);
+    const REV = { chomper: '🦈 Chomper appears!', levi: '🐍 Levi appears!', splash: '🐋 Splash the Whale appears!', whirlpool: '🌀 a whirlpool!', boat: '⛵ a new boat floats up', empty: 'nothing underneath', volcano: '🌋 THE VOLCANO ERUPTS!' };
+    const WHY = { chomper: 'was eaten by Chomper', levi: 'sank with a boat (Levi)', whirlpool: 'was swallowed by a whirlpool', volcano: 'was lost in the eruption' };
+
+    function describe(ev, who) {
+      const out = [];
+      ev.forEach(x => {
+        if (x.e === 'remove') out.push(`${nameOf(who)} sank a tile: ${REV[x.content]}`);
+        else if (x.e === 'dead') out.push(`${nameOf(x.owner)}'s explorer ${WHY[x.why]}`);
+        else if (x.e === 'safe') out.push(`${nameOf(x.owner)} reached a safe island!`);
+        else if (x.e === 'boatlost') out.push('a boat was lost');
+        else if (x.e === 'roll') out.push('the die shows ' + E.CREATURES[x.die].name);
+        else if (x.e === 'creature') out.push(`${E.CREATURES[x.type].name} swims${x.carried ? ' carrying ' + x.carried + ' swimmer(s)' : ''}`);
+      });
+      return out.join(' · ');
+    }
+
+    function layout(k, cy, rmax) {
+      const r = Math.min(rmax, k <= 2 ? 10 : k <= 4 ? 8.5 : k <= 6 ? 7.5 : 6.5), per = k <= 2 ? k : k <= 4 ? 2 : 3, rows = Math.ceil(k / per), out = [];
+      for (let i = 0; i < k; i++) { const row = Math.floor(i / per), inRow = row === rows - 1 ? k - row * per : per, col = i - row * per; out.push([(col - (inRow - 1) / 2) * (2 * r + 1), cy + (row - (rows - 1) / 2) * (2 * r + 1), r]); }
+      return out;
+    }
+    function destSet() {
+      const d = new Set(); if (s.over || isAI()) return d;
+      if (s.phase === 'move' && me.sel && s.mp > 0) {
+        if (me.sel.type === 'ex') { const e = s.ex.find(x => x.id === me.sel.id); if (e && E.live(e) && e.owner === s.turn) E.movesFor(s, e).forEach(h => d.add(h)); }
+        else { const b = s.boats.find(x => x.id === me.sel.id); if (b && b.alive) E.boatMoves(s, b).forEach(h => d.add(h)); }
+      } else if (s.phase === 'remove') E.removable(s).forEach(h => d.add(h));
+      else if (s.phase === 'creature' && me.cr) { const c = s.creatures.find(x => x.id === me.cr); if (c) Object.keys(E.reach(s, c)).filter(h => h !== c.h).forEach(h => d.add(h)); }
+      return d;
+    }
+    const canPick = (e) => !s.over && !isAI() && s.phase === 'move' && s.mp > 0 && e.owner === s.turn && E.live(e);
+    const canSteer = (b) => !s.over && !isAI() && s.phase === 'move' && s.mp > 0 && b.alive && b.pass.length && E.controller(s, b).includes(s.turn);
+    function exTok(e, x, y, r, v) {
+      const sel = me.sel && me.sel.type === 'ex' && me.sel.id === e.id, mine = canPick(e), show = v === -2 || e.owner === v;
+      return `<g class="tok${sel ? ' sel' : ''}" data-ex="${e.id}" transform="translate(${x.toFixed(1)},${y.toFixed(1)})" ${mine ? 'role="button" tabindex="0"' : ''} aria-label="${esc(nameOf(e.owner))} explorer${show ? ' value ' + e.value : ''}"><circle r="${r}" fill="${colorOf(e.owner)}" stroke="${sel ? '#fff' : '#0d2a3a'}" stroke-width="${sel ? 2.6 : 1.3}"/>${r >= 7 ? `<svg x="${(-r * .9).toFixed(1)}" y="${(-r * .95).toFixed(1)}" width="${(r * 1.8).toFixed(1)}" height="${(r * 1.8).toFixed(1)}" viewBox="24 10 72 72" pointer-events="none">${portrait(setup.players[e.owner].char)}</svg>` : ''}<g transform="translate(${(r * .72).toFixed(1)},${(-r * .72).toFixed(1)})"><circle r="${(r * .5).toFixed(1)}" fill="${show ? '#fff' : colorOf(e.owner)}" stroke="#0d2a3a" stroke-width=".9"/><text text-anchor="middle" y="${(r * .2).toFixed(1)}" font-size="${(r * .62).toFixed(1)}" fill="${show ? '#0d2a3a' : '#fff'}">${show ? e.value : symOf(e.owner)}</text></g></g>`;
+    }
+    function hexSVG(h, dest, v) {
+      const t = s.tiles[h], type = E.hexType(s, h), [x, y] = px(h), pk = dest.has(h);
+      const fill = type === 'safe' ? ART.SAFE : type === 'land' ? ART.TILE[t.layer] : ART.SEA;
+      const glyph = type === 'safe' ? '<path d="M-3 -16V0" stroke="#fff" stroke-width="2"/><path d="M-3 -16l12 4-12 4z" fill="#ffd166"/>' : type === 'land' ? `<g transform="translate(-13,-12) scale(.66)">${GLYPH[t.layer]}</g>` : '<path d="M-10 -9q5-5 10 0t10 0" stroke="#fff7" fill="none" stroke-width="1.4"/>';
+      const boat = E.boatAt(s, h), crs = E.crAt(s, h), exs = s.ex.filter(e => (e.loc.k === 'land' || e.loc.k === 'sea' || e.loc.k === 'safe') && e.loc.h === h);
+      let g = '';
+      if (boat) {
+        const pass = boat.pass.map(id => s.ex.find(e => e.id === id)), sel = me.sel && me.sel.type === 'boat' && me.sel.id === boat.id, st = canSteer(boat);
+        g += `<g class="tok${sel ? ' sel' : ''}" data-boat="${boat.id}" transform="translate(0,${exs.length || crs.length ? -6 : 4})" ${st ? 'role="button" tabindex="0"' : ''} aria-label="boat with ${pass.length} explorer(s)"><g transform="scale(.9)">${BOAT}</g>${sel ? '<ellipse rx="17" ry="6" cy="11" fill="none" stroke="#fff" stroke-width="2.5" class="sel-ring"/>' : ''}</g>`;
+        layout(pass.length, -8, 6.5).forEach((p, i) => { g += exTok(pass[i], p[0], p[1] - 8, 6, v); });
+      }
+      crs.forEach((c, i) => { const sel = me.cr === c.id, can = !s.over && !isAI() && s.phase === 'creature' && c.type === s.die; g += `<g class="tok${sel ? ' sel' : ''}${s.phase === 'creature' && !can && !s.over ? ' dim' : ''}" data-cr="${c.id}" transform="translate(${i * 8 - 4},-5)" ${can ? 'role="button" tabindex="0"' : ''} aria-label="${E.CREATURES[c.type].name}">${sel ? '<circle r="15" fill="none" stroke="#fff" stroke-width="2.5" class="sel-ring"/>' : ''}${CR[c.type]}</g>`; });
+      const base = boat ? 15 : crs.length ? 12 : 0;
+      layout(exs.length, base, boat || crs.length ? 6.5 : 10).forEach((p, i) => { g += exTok(exs[i], p[0], p[1], p[2], v); });
+      return `<g class="hx${pk ? ' pk' : ''}" data-hex="${h}" transform="translate(${x.toFixed(1)},${y.toFixed(1)})" ${pk ? 'role="button" tabindex="0" aria-label="choose this hex"' : ''}><polygon points="${HEXPTS}" fill="${fill}"/>${glyph}${pk ? `<polygon class="pulse" points="${HEXPTS}" fill="#fff" opacity=".35" pointer-events="none"/>` : ''}${g}</g>`;
+    }
+    function boardHTML() {
+      const B = s.B, W = S * R3 * (B + .5) + 8, H = S * 1.5 * B + S + 8, dest = destSet(), v = viewer();
+      const hexes = []; for (let q = -B; q <= B; q++) for (let r = -B; r <= B; r++) if (E.dist(q, r) <= B) hexes.push(E.key(q, r));
+      return `<div class="bwrap"><svg class="bsvg" viewBox="${-W} ${-H} ${2 * W} ${2 * H}" role="group" aria-label="Island board">${ART.boardDefs}${hexes.map(h => hexSVG(h, dest, v)).join('')}</svg></div>`;
+    }
+    const stateOf = (e) => ({ land: 'on the island', sea: 'swimming!', boat: 'in a boat', safe: 'SAFE ✔', dead: 'lost' }[e.loc.k]);
+    function render() {
+      const cur = s.turn, human = !isAI() && !s.over && ownSeat(cur) && !me.busy, v = viewer();
+      if (s.phase === 'creature' && human && !me.cr) { const c = s.creatures.filter(x => x.type === s.die); if (c.length === 1) me.cr = c[0].id; }
+      const dots = [0, 1, 2].map(i => `<i class="${i < s.mp ? '' : 'off'}"></i>`).join('');
+      const phase = { move: `Step 1: move (${s.mp} step${s.mp === 1 ? '' : 's'} left)`, remove: 'Step 2: sink a tile', creature: 'Step 3: sea creature', over: 'Game over' }[s.phase];
+      const die = s.die ? `<span class="dieb" title="creature die">${E.CREATURES[s.die].sym} ${E.CREATURES[s.die].name}</span>` : '';
+      const pl = s.cfg.players ? setup.players.map((p, i) => { const mine = s.ex.filter(e => e.owner === i), sf = mine.filter(e => e.loc.k === 'safe').length, lost = mine.filter(e => e.loc.k === 'dead').length, ing = mine.length - sf - lost; return `<div class="pl ${i === cur && !s.over ? 'cur' : ''}" style="--acc:${colorOf(i)}"><span>${chOf(i).svg(48)}</span><b>${symOf(i)} ${esc(p.name)}${p.ai ? ' 🤖' : ''}</b><small>In danger: ${ing} · Safe: ${sf} · Lost: ${lost}</small></div>`; }).join('') : '';
+      let acts = '';
+      if (human) {
+        if (s.phase === 'move') acts = `<div class="actions"><button class="btn primary act-end" data-a="end">✅ Done moving</button><span class="hint">${me.sel ? 'Now tap a glowing hex.' : 'Tap one of your explorers (or a boat you steer), then a glowing hex.'}</span></div>`;
+        else if (s.phase === 'remove') acts = '<p class="hint act-remove">Tap a glowing tile to sink it. Outer tiles go first!</p>';
+        else acts = `<div class="actions"><button class="btn act-skip" data-a="skip">⏭ Skip creature move</button><span class="hint">${me.cr ? 'Tap a glowing sea hex (up to 3 steps).' : 'Tap a ' + E.CREATURES[s.die].name + ' to choose it.'}</span></div>`;
+      } else acts = `<p class="hint">${s.over ? 'Game over!' : me.busy ? 'Sending your move…' : net && !isAI() ? esc(nameOf(cur)) + '\'s turn. Waiting for them…' : esc(nameOf(cur)) + ' is thinking…'}</p>${net && net.host && me.waitLong && !isAI() && !s.over ? `<button class="btn takeover" data-takeover>🤖 Let the computer play for ${esc(nameOf(cur))}</button>` : ''}`;
+      const mine = v >= 0 ? `<div class="mine"><b>Your secret explorers:</b> ${s.ex.filter(e => e.owner === v).map(e => `<span class="chip${e.loc.k === 'dead' ? ' out' : ''}" style="--c:${colorOf(v)}">${e.value}<small>${stateOf(e)}</small></span>`).join('')}</div>` : (humans > 1 && !s.over ? '<div class="mine">Secret values are hidden until a human player takes their turn.</div>' : '');
+      wrap.innerHTML = `<div class="top"><div><b>${esc(nameOf(cur))}${nameOf(cur) === 'You' ? 'r' : "'s"}</b> turn · ${phase} <span class="mp" aria-hidden="true">${dots}</span>${die}</div><div class="log" aria-live="polite">${esc(me.text)}</div></div>${boardHTML()}${acts}${mine}<div class="legend"><span>Tile layers (sunk first → last): beach · forest · mountain · volcano</span><span>Flag hex = safe island</span><span>Numbers = your secret values; symbols = other players</span></div><div class="pls">${pl}</div>`;
+    }
+
+    function doAction(a) {
+      if (s.over) return;
+      if (net && !net.host) { if (s.turn !== net.seat || me.busy) return; me.busy = true; net.send(a); render(); return; }
+      clearTimeout(me.waitTimer); me.waitLong = false;
+      const who = s.turn, humanActor = !setup.players[who].ai && ownSeat(who), v0 = s.ex.map(e => e.loc.k);
+      const ev = E.apply(s, a); BG.save(s); me.sel = null; me.cr = null;
+      const txt = describe(ev, who);
+      me.text = txt || (a.t === 'move' ? `${nameOf(who)} walks (${s.mp} step${s.mp === 1 ? '' : 's'} left)` : a.t === 'boat' ? `${nameOf(who)} sails a boat` : a.t === 'endmove' ? `${nameOf(who)} stops moving` : a.t === 'cskip' ? `${nameOf(who)} skips the creature` : '');
+      BG.sfx(ev.some(x => x.e === 'dead') ? 'bad' : ev.some(x => x.e === 'safe') ? 'good' : a.t === 'remove' ? 'roll' : 'click');
+      if (humanActor) {
+        BG.emit(a.t === 'boat' ? 'move' : a.t);
+        if (a.t === 'creature' || a.t === 'cskip') BG.emit('creature');
+        if (s.phase === 'remove' && a.t !== 'remove') BG.emit('endmove');
+        if (a.t === 'remove' && (s.turn !== who || s.over)) BG.emit('creature');
+      }
+      const saves = ev.filter(x => x.e === 'safe' && ownSeat(x.owner));
+      if (saves.some(x => s.ex.find(e => e.id === x.ex).value >= 5)) BG.unlock('big5');
+      if (saves.length >= 3) BG.unlock('fullboat');
+      if (ev.some(x => x.e === 'creature' && x.type === 'splash' && x.carried > 0)) BG.unlock('dolphin');
+      if (net) net.publish(s, me.text, []);
+      render();
+      if (s.over) return setTimeout(finish, BG.settings.motion ? 700 : 100);
+      next();
+    }
+    function finish() {
+      const r = s.result, humanWon = r.winners.some(i => ownSeat(i));
+      if (humanWon) BG.unlock('first_win');
+      if (setup.players.some((p, i) => ownSeat(i) && r.cnt[i] === s.cfg.ex)) BG.unlock('perfect');
+      BG.finish({ humanWon }); render();
+      const rows = setup.players.map((p, i) => ({ i, pts: r.pts[i], cnt: r.cnt[i] })).sort((a, b) => b.pts - a.pts || b.cnt - a.cnt).map(x => `<li>${symOf(x.i)} ${esc(nameOf(x.i))}: <b>${x.pts} points</b> (${x.cnt} saved: ${s.ex.filter(e => e.owner === x.i && e.loc.k === 'safe').map(e => e.value).sort((a, b) => b - a).join(', ') || 'none'})${r.winners.includes(x.i) ? ' 🏆' : ''}</li>`).join('');
+      BG.endScreen(r.winners.length > 1 ? 'Shared victory!' : esc(nameOf(r.winners[0])) + ' wins!', `<p>${r.erupted ? '🌋 The volcano erupted — everyone not on a safe island was lost.' : 'Everyone has escaped or been lost.'}</p><ol>${rows}</ol>`, null, setup.players[r.winners[0]].char);
+    }
+    function next() {
+      if (s.over) return; const p = setup.players[s.turn]; clearTimeout(me.aiTimer);
+      me.sel = null;
+      if (net && !net.host) return render();
+      if (net && !p.ai && !ownSeat(s.turn)) { clearTimeout(me.waitTimer); me.waitTimer = setTimeout(() => { me.waitLong = true; render(); }, 20000); }
+      if (p.ai) { render(); me.aiTimer = setTimeout(() => { if (!BG.current || BG.current.game !== api) return; const d = AI.choose(s, p.level, p.style, (s.rs ^ (s.turns * 977) ^ s.mp) >>> 0); doAction(d.action); }, BG.settings.motion ? (s.phase === 'move' ? 520 : 800) : 60); return; }
+      render();
+      if (!net && humans > 1 && !tut && me.privFor !== s.turns) { me.privFor = s.turns; BG.privacy(p.name, p.char, () => { me.revealed = s.turn; render(); }); }
+    }
+    wrap.addEventListener('click', (e) => {
+      if (e.target.closest('[data-takeover]') && net && net.host && !s.over) { const p = setup.players[s.turn]; p.ai = true; p.level = 'normal'; me.waitLong = false; me.text = 'The computer now plays for ' + p.name + '.'; net.publish(s, me.text, []); return next(); }
+      if (s.over || isAI() || !ownSeat(s.turn) || me.busy) return;
+      const exEl = e.target.closest('[data-ex]'), boatEl = e.target.closest('[data-boat]'), crEl = e.target.closest('[data-cr]'), hexEl = e.target.closest('[data-hex]'), btn = e.target.closest('button[data-a]');
+      if (btn) { if (btn.dataset.a === 'end' && s.phase === 'move') doAction({ t: 'endmove' }); else if (btn.dataset.a === 'skip' && s.phase === 'creature') doAction({ t: 'cskip' }); return; }
+      const hex = hexEl && hexEl.dataset.hex, dest = destSet();
+      if (s.phase === 'move') {
+        if (exEl) { const ex = s.ex.find(x => x.id === +exEl.dataset.ex); if (ex && canPick(ex)) { me.sel = me.sel && me.sel.type === 'ex' && me.sel.id === ex.id ? null : { type: 'ex', id: ex.id }; BG.sfx('click'); return render(); } }
+        if (boatEl && !(me.sel && dest.has(hex))) { const b = s.boats.find(x => x.id === +boatEl.dataset.boat); if (b && canSteer(b)) { me.sel = me.sel && me.sel.type === 'boat' && me.sel.id === b.id ? null : { type: 'boat', id: b.id }; BG.sfx('click'); return render(); } }
+        if (me.sel && hex && dest.has(hex)) return doAction(me.sel.type === 'ex' ? { t: 'move', ex: me.sel.id, to: hex } : { t: 'boat', boat: me.sel.id, to: hex });
+        if (me.sel) { me.sel = null; render(); }
+      } else if (s.phase === 'remove') { if (hex && dest.has(hex)) doAction({ t: 'remove', hex }); }
+      else if (s.phase === 'creature') {
+        if (crEl && !(me.cr && dest.has(hex))) { const c = s.creatures.find(x => x.id === +crEl.dataset.cr); if (c && c.type === s.die) { me.cr = me.cr === c.id ? null : c.id; BG.sfx('click'); return render(); } }
+        if (me.cr && hex && dest.has(hex)) doAction({ t: 'creature', id: me.cr, to: hex });
+      }
+    });
+    wrap.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.getAttribute && e.target.getAttribute('role') === 'button' && e.target.tagName !== 'BUTTON') { e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); } });
+    const api = { getState: () => s, destroy: () => { clearTimeout(me.aiTimer); clearTimeout(me.waitTimer); } };
+    if (net && net.host) net.onAction((seat, a) => { if (!s.over && seat === s.turn && !setup.players[seat].ai && E.isLegal(s, a)) doAction(a); });
+    if (net && !net.host) net.onView((ns, text) => { if (!BG.current || BG.current.game !== api) return; const wasOver = s.over; s = ns; me.busy = false; me.sel = null; me.cr = null; me.text = text || me.text; BG.sfx('click'); render(); if (s.over && !wasOver) setTimeout(finish, 100); });
+    setTimeout(() => { BG.current && (BG.current.game = BG.current.game || api); if (net && net.host) net.publish(s, me.text, []); if (s.over && net) return finish(); next(); }, 0);
+    return api;
+  }
+
+  /* ---------- copy ---------- */
+  const rb = (t, h) => ({ title: t, html: h });
+  const cd = (t) => `<span style="display:inline-flex;align-items:center;gap:4px">${creatureSVG(t, 34)} <b>${E.CREATURES[t].name}</b></span>`;
+  const CFG = {
+    // online: each player gets a copy with other players' explorer values, unsunk tiles' contents and the random seed hidden
+    online: true, netView: (s, seat) => { if (s.over) return s; const v = JSON.parse(JSON.stringify(s)); v.rs = 0; v.ex.forEach(e => { if (e.owner !== seat) e.value = 0; }); Object.keys(v.tiles).forEach(k => { if (!v.tiles[k].removed) v.tiles[k].content = 'hidden'; }); return v; },
+    id: 'escapelostisland', title: 'Escape the Lost Island', tagline: 'Race your explorers to safety before the island sinks!', hubUrl: '../index.html', logo: LOGO, saveVersion: 1,
+    theme: 'theme-island', icon: ART.icon(), iconSmall: `<span class="ticon">${ART.icon()}</span>`, menuScene: ART.menuScene, guideChar: ART.guideChar, guideName: 'Ranger Tala · Expedition Guide', tutorialArt: ART.modeArt('tutorial'),
+    minP: 2, maxP: 4, characters, mount,
+    modes: [{ id: 'classic', name: 'Classic Mode', desc: 'The full escape: 37-tile island, 8 explorers each, 4 boats, three sea creatures and the volcano. Follows the structure of the 1982 survival-race classic.', minP: 2, maxP: 4, time: '30 min', level: 2, art: ART.modeArt('classic') },
+      { id: 'quick', name: 'Quick Play', desc: 'A small 19-tile island with 5 explorers each — about 10 minutes.', minP: 2, maxP: 4, time: '10 min', level: 1, art: ART.modeArt('quick') },
+      { id: 'custom', name: 'Custom Game', desc: 'Pick island size and number of explorers.', minP: 2, maxP: 4, time: '10–35 min', level: 2, art: ART.modeArt('custom') }],
+    customOptions: [{ key: 'R', label: 'Island size', def: 3, options: [[2, 'Small (19 tiles)'], [3, 'Big (37 tiles)']] }, { key: 'ex', label: 'Explorers per player', def: 8, options: [[4, '4'], [5, '5'], [6, '6'], [8, '8']] }],
+    achievements: [{ id: 'first_win', name: 'Island Hero', desc: 'Win a game as a human player.' }, { id: 'tutorial', name: 'Island Student', desc: 'Complete the tutorial.' }, { id: 'big5', name: 'Big Rescue', desc: 'Get an explorer worth 5 or 6 to a safe island.' }, { id: 'fullboat', name: 'Full Boat', desc: 'Save 3 explorers with one boat move.' }, { id: 'dolphin', name: 'Whale Friend', desc: 'Have Splash carry a swimmer to a new place.' }, { id: 'perfect', name: 'Everybody Home', desc: 'Save every one of your explorers.' }],
+    guide: ['<b>Goal:</b> get your explorers to a green <b>safe island</b> (flag hexes at the edge). Each explorer has a <b>secret number</b> — the biggest total of saved numbers wins.', '<b>Your turn has 3 steps:</b> 1) move up to <b>3 steps</b> (explorers and boats) · 2) <b>sink one island tile</b> (outermost layer first) · 3) roll the <b>creature die</b> and move a matching creature up to 3 sea hexes.', 'Explorers on land can step onto land, a boat, the sea or a safe island. Swimmers can step into the sea, onto a boat or a safe island — never back onto land.', 'A <b>boat</b> holds 3. Whoever has the <b>most explorers aboard</b> steers it. Reaching a safe island saves everyone aboard.', '🦈 Chomper eats swimmers, 🐍 Levi sinks boats, 🐬 Splash protects and carries swimmers. 🌀 Whirlpools destroy swimmers and boats nearby.', 'The last tile is the 🌋 volcano. When it sinks the game ends and everyone not safe is lost.'],
+    rulebook: [
+      rb('The Sinking Island', `<p>An island is sinking into the sea and every explorer must flee! You lead a team of explorers — ${characters.slice(0, 3).map(c => c.svg(36)).join('')} — each carrying a <b>secret number</b> from 1 to 6. Only you know which is which.</p><p>Get explorers to a <b>safe island</b> (the six green flag hexes at the edge of the board). When the game ends, add up the numbers of your saved explorers: the highest total wins!</p>`),
+      rb('Your Turn', `<ol><li><b>Move</b> up to 3 steps. Each step moves ONE explorer one hex, or sails ONE boat one hex.</li><li><b>Sink a tile.</b> You must remove one island tile. Outer layers go first: beach, then forest, then mountain, last the volcano. Whatever hides under it appears!</li><li><b>Creature die.</b> Roll it: 🦈 Chomper, 🐍 Levi or 🐬 Splash. Move one creature of that kind up to 3 sea hexes (or skip).</li></ol>`),
+      rb('Moving', `<p>On <b>land</b> an explorer can step to any neighbouring land hex, a boat, the sea, or a safe island. In the <b>sea</b> a swimmer can step to the sea, a boat with room, or a safe island — but <b>never back onto land</b>.</p><p><svg viewBox="0 0 220 70" width="220">${miniHex(0, 30, 35)}${miniHex(1, 90, 35)}<g transform="translate(150,38)">${BOAT}</g><path d="M60 35h12M120 35h12" stroke="#fff" stroke-width="3"/></svg></p>`),
+      rb('Boats', `<p><svg viewBox="-16 -18 32 32" width="60">${BOAT}</svg></p><p>A boat holds <b>3 explorers</b>. A player who has the <b>most explorers aboard</b> may sail it (a tie lets either tied player sail). Each hex sailed uses one of your 3 steps. A boat that reaches a safe island saves everyone inside!</p>`),
+      rb('Sinking Tiles', `<p><svg viewBox="-10 -34 250 68" width="250">${[0, 1, 2, 3].map(i => miniHex(i, 28 + i * 62, 0)).join('')}</svg></p><p>Beach (outer ring) → forest → mountain → volcano (centre). Explorers standing on a sunk tile fall into the sea. Each tile hides something: a creature, a new boat, a whirlpool, or nothing.</p>`),
+      rb('Sea Creatures', `<p>${cd('chomper')}</p><p>Eats every swimmer in each hex it swims into — unless Splash is there.</p><p>${cd('levi')}</p><p>Sinks any boat it reaches, with everyone aboard.</p><p>${cd('splash')}</p><p>Protects swimmers in its hex and <b>carries them along</b> when it moves. 🌀 Whirlpool tiles destroy all swimmers and boats in and next to their hex.</p>`),
+      rb('Winning', `<p>The game ends when the 🌋 <b>volcano</b> tile is sunk (everyone not safe is lost) — or when nobody is left in danger. Add your saved explorers' numbers: highest total wins. A tie goes to whoever saved more explorers.</p>`),
+      rb('Reference & Differences', `<p><b>Classic Mode follows the structure of the 1982 board game <i>Survive: Escape from Atlantis!</i></b> (sinking hex island, hidden explorer values, boats, sea creatures, safe islands). All names, art and text here are original.</p><p>Differences from the commercial game: 8 explorers each with values 1,1,2,2,3,4,5,6; creature die has Chomper ×2, Levi ×2, Splash ×2; the volcano is the final tile; hex board and tile counts are simplified for quick online play.</p>`)],
+    tutorialSetup: () => ({ mode: 'quick', opts: {}, seed: 2468, players: [{ name: 'You', char: 'alex', ai: false, style: 'balanced', level: 'easy' }, { name: 'Robo Reef', char: 'marina', ai: true, style: 'cautious', level: 'easy' }] }),
+    tutorialSteps: [
+      { text: 'Welcome, explorer! The island is sinking. Your goal: reach a <b>green flag island</b> with your explorers. The numbers on <b>your</b> tokens are your secret values.', until: 'next' },
+      { text: 'Step 1 — <b>move</b>. Tap one of your explorers, then tap a glowing neighbouring hex. You get 3 steps.', until: 'move', hint: 'tap an explorer, then a glowing hex', highlight: '.bsvg' },
+      { text: 'Use your steps or press <b>Done moving</b>. Boats (⛵) carry 3 explorers; swimmers cannot climb back onto land!', until: 'endmove', hint: 'press Done moving', highlight: '.act-end' },
+      { text: 'Step 2 — you must <b>sink an island tile</b>. Only the outermost glowing ones. It may hide a creature, a boat or a whirlpool!', until: 'remove', hint: 'tap a glowing tile', highlight: '.bsvg' },
+      { text: 'Step 3 — the <b>creature die</b>. If a matching creature exists, tap it and then a glowing sea hex; or press Skip.', until: 'creature', hint: 'move a creature or skip', highlight: '.top' },
+      { text: 'Well done! Sail boats to the flag islands, watch out for 🦈 Chomper and 🐍 Levi, and keep your big numbers safe. Good luck!', until: 'next' }],
+    credits: '<p><b>Escape the Lost Island</b> — an ASC Game Hub original, inspired by the sinking-island survival-race genre. All names, art (hand-built SVG) and text are original. Sounds are synthesised with the Web Audio API. No third-party assets.</p>'
+  };
+  window.addEventListener('DOMContentLoaded', () => BG.start(CFG));
+})();
+
+</script>
+</body>
+</html>

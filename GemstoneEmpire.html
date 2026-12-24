@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gemstone Empire</title>
+<style>
+/* Shared shell styling (copied per game). Callers: index.html of each board game. Each game's style.css sets the theme variables. */
+:root{--bg:#14233a;--bg2:#1d3557;--ink:#f6f3ea;--mut:#c4cfdd;--acc:#ffcc4d;--acc2:#ff8a00;--acc-ink:#2a1d00;--bad:#ff6b6b;--good:#5bd68b;--card:#ffffff14;--panel:#0f1b2ccc;--line:#ffffff30;--r:16px;--disp:"Trebuchet MS","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:radial-gradient(1200px 700px at 50% -10%,var(--bg2),var(--bg));background-attachment:fixed;color:var(--ink);font:16px/1.45 system-ui,"Segoe UI",Roboto,sans-serif}
+body.big-text{font-size:19px}
+button,select,input{font:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.screen{max-width:960px;margin:0 auto;padding:18px 16px 40px}
+.screen.wide{max-width:1240px}
+.screen>h1{margin:.2em 0 .3em;font:800 clamp(1.7rem,4vw,2.6rem)/1.1 var(--disp);letter-spacing:.5px;text-shadow:0 3px 0 #0006;display:flex;align-items:center;gap:12px}
+.hart svg{width:72px;height:auto;border-radius:12px;display:block}
+.btn{display:inline-block;text-decoration:none;text-align:center;background:linear-gradient(#ffffff26,#ffffff10);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:11px 18px;cursor:pointer;min-height:44px;font-weight:600;transition:transform .12s,box-shadow .12s,background .12s;box-shadow:0 3px 0 #0005}
+.btn:hover{background:linear-gradient(#ffffff38,#ffffff1c);transform:translateY(-1px)}.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #0005}
+.btn:focus-visible,select:focus-visible,input:focus-visible,.card:focus-visible,.tile:focus-visible,.segb:focus-visible,.ccard:focus-visible,.seat-por:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px var(--acc)}
+.btn.primary{background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 70%,#fff),var(--acc) 45%,var(--acc2));color:var(--acc-ink);border-color:#fff8;font-weight:800;box-shadow:0 4px 0 color-mix(in srgb,var(--acc2) 60%,#000),0 8px 18px #0006;text-shadow:0 1px 0 #fff6}
+.btn.ghost{background:transparent;box-shadow:none}.btn.small{padding:6px 12px;min-height:38px}.btn[disabled]{opacity:.4;cursor:not-allowed}
+.btn.big{font-size:1.25rem;padding:14px 24px;min-height:60px;border-radius:18px;width:100%}
+.btn.big.play,.btn.big.continue{font:900 1.6rem/1 var(--disp);letter-spacing:1px;min-height:72px;animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.03)}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:12px 0}
+.card{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--panel);border:2px solid var(--line);border-radius:var(--r);padding:14px;color:var(--ink);box-shadow:0 8px 24px #0005}
+button.card{cursor:pointer;transition:transform .15s,border-color .15s}button.card:hover{transform:translateY(-4px);border-color:var(--acc)}
+.card.got{border-color:var(--acc)}.card.lock{opacity:.6}.card span{color:var(--mut);font-size:.92em}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+select,input[type=text]{background:#0008;color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:8px 10px;min-height:40px;width:100%}
+.row select{width:auto}
+.sub{color:var(--mut)}.guide li,.book p,.book li{margin:.5em 0}.book svg{max-width:100%;height:auto}
+.book,.guide{background:var(--panel);padding:14px 18px 14px 34px;border-radius:var(--r);margin:10px 0;border:2px solid var(--line)}.book{padding-left:18px}
+.stats{width:100%;border-collapse:collapse;margin:10px 0;background:var(--panel);border-radius:var(--r)}.stats th{text-align:left;padding:8px;border-bottom:1px solid var(--line)}.stats td{text-align:right;padding:8px}
+.tog{display:block;margin:12px 0;font-size:1.1em}.tog input{width:22px;height:22px;vertical-align:middle}
+/* splash */
+.splash{min-height:100vh;display:grid;place-content:center;justify-items:center;gap:18px;padding:20px}
+.splash .logo svg{width:min(88vw,620px);height:auto;animation:logoin .9s cubic-bezier(.2,1.4,.4,1) both}
+.load{width:200px;height:8px;border-radius:8px;background:#0006;overflow:hidden}.load i{display:block;height:100%;width:100%;background:var(--acc);animation:load 1s ease-out both;transform-origin:left}
+@keyframes logoin{from{opacity:0;transform:scale(.6) translateY(20px)}}@keyframes load{from{transform:scaleX(0)}}
+/* main menu */
+.menu{position:relative;max-width:none;min-height:100vh;padding:0;overflow:hidden}
+.menu .scene{position:absolute;inset:0;z-index:0}.menu .scene>svg{width:100%;height:100%;display:block}
+.mwrap{position:relative;z-index:1;display:grid;grid-template-columns:minmax(300px,600px) minmax(260px,400px);gap:20px 48px;align-items:center;justify-content:center;padding:28px 24px;min-height:100vh}
+.hero{text-align:center;display:grid;gap:12px;justify-items:center}
+.hero .logo{width:100%}.hero .logo svg{width:100%;max-width:600px;height:auto;filter:drop-shadow(0 10px 18px #0008);animation:logoin .8s cubic-bezier(.2,1.4,.4,1) both}
+.tag{margin:0;font-weight:700;font-size:1.1rem;color:#fff;background:#0007;padding:6px 16px;border-radius:30px;backdrop-filter:blur(3px)}
+.menu-main{display:grid;gap:10px;width:min(100%,420px)}
+.menu-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:var(--panel);padding:14px;border-radius:22px;border:2px solid var(--line);backdrop-filter:blur(6px);box-shadow:0 14px 40px #0008}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:84px;padding:10px 6px;background:linear-gradient(#ffffff22,#ffffff08);border:2px solid var(--line);border-radius:16px;color:var(--ink);text-decoration:none;font-weight:700;font-size:.92rem;text-align:center;cursor:pointer;transition:transform .12s,background .12s}
+.tile:hover{transform:translateY(-2px);background:linear-gradient(#ffffff36,#ffffff12)}.tile .ti{color:var(--acc);line-height:0}.tile.hub{grid-column:1/-1;flex-direction:row;min-height:56px}
+/* modes */
+.modes{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.card.mode{padding:0;overflow:hidden}.card.mode>*:not(.mart){margin:0 14px}.card.mode b{font:800 1.3rem var(--disp);margin-top:4px}
+.mart{line-height:0;border-bottom:2px solid var(--line)}.mart svg{width:100%;height:auto;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips i{font-style:normal;font-size:.82rem;background:#0006;border:1px solid var(--line);border-radius:20px;padding:2px 9px;color:#fff}
+.choose{align-self:flex-end;margin:4px 14px 14px!important;background:var(--acc);color:var(--acc-ink)!important;font-weight:800;border-radius:12px;padding:6px 14px}
+/* lobby */
+.lobby{display:grid;gap:14px}.steps2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.step{background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:12px 14px;backdrop-filter:blur(4px)}
+.step h2{margin:0 0 10px;font:800 1.15rem var(--disp);display:flex;align-items:center;gap:10px}
+.num{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--acc);color:var(--acc-ink);font-weight:900}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;background:#0007;padding:4px;border-radius:14px}
+.segb{border:0;background:transparent;color:var(--ink);padding:8px 14px;border-radius:10px;cursor:pointer;min-height:40px;font-weight:700}
+.segb.on{background:var(--acc);color:var(--acc-ink);box-shadow:0 2px 0 #0006}.segb:not(.on):hover{background:#ffffff1f}
+.opt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}.opt>span{min-width:150px;font-weight:700}
+.seats{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:10px}
+.seat{display:grid;grid-template-columns:96px 1fr;gap:6px 12px;align-items:start;background:linear-gradient(135deg,color-mix(in srgb,var(--pc) 30%,transparent),#0005);border:3px solid color-mix(in srgb,var(--pc) 60%,#fff0);border-radius:18px;padding:10px;cursor:pointer;transition:transform .15s}
+.seat.active{border-color:#fff;box-shadow:0 0 0 4px var(--acc),0 8px 20px #0007;transform:translateY(-2px)}
+.seat-por{grid-row:span 2;width:96px;height:96px;padding:0;border-radius:50%;border:3px solid #fff;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--pc) 40%,#fff),var(--pc));overflow:hidden;cursor:pointer;line-height:0}
+.seat-por svg{width:100%;height:100%}
+.seat-info{display:grid;gap:5px}.seat-info small{color:var(--mut);font-weight:700}.cname{color:#fff}
+.ai-set{grid-column:1/-1;display:grid;gap:4px}.ai-set small{color:var(--mut)}
+.adv summary{cursor:pointer;color:var(--mut);font-size:.9rem;padding:4px 0}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:8px}
+.ccard{position:relative;display:grid;justify-items:center;gap:2px;padding:8px 8px 10px;border-radius:18px;border:3px solid transparent;background:linear-gradient(180deg,color-mix(in srgb,var(--pc) 45%,#fff0) ,#0006 70%);color:var(--ink);cursor:pointer;transition:transform .15s,border-color .15s}
+.ccard:hover{transform:translateY(-4px)}.ccard.sel{border-color:#fff;box-shadow:0 0 0 4px var(--acc);animation:selpop .4s}.ccard.taken{opacity:.62}
+@keyframes selpop{40%{transform:scale(1.06)}}
+.cart{line-height:0}.cart svg{width:140px;height:140px;max-width:100%}
+.ccard b{font:800 1.05rem var(--disp)}.bio{font-size:.8rem;color:var(--mut);text-align:center;line-height:1.25}
+.own{font-style:normal;font-size:.75rem;font-weight:800;background:#000a;border-radius:10px;padding:1px 8px;margin-top:3px}.ccard.sel .own{background:var(--acc);color:var(--acc-ink)}
+.review{display:flex;flex-wrap:wrap;gap:8px}.rv{display:flex;align-items:center;gap:6px;background:#0006;border:2px solid var(--pc);border-radius:30px;padding:2px 12px 2px 2px}.rv span{line-height:0}.rv span svg{border-radius:50%;background:var(--pc)}.rv small{color:var(--mut)}
+.btn.start{width:auto;min-width:240px}
+/* game chrome */
+.gamewrap{display:flex;flex-direction:column;min-height:100vh}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;background:linear-gradient(#000a,#0006);position:sticky;top:0;z-index:20;border-bottom:2px solid var(--line);backdrop-filter:blur(4px)}
+.ttl{font:800 1.05rem var(--disp);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:8px}.ttl svg{height:30px;width:auto;flex:none}
+.stage{flex:1;padding:8px;max-width:1500px;width:100%;margin:0 auto}
+.overlay{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;z-index:50;padding:12px;overflow:auto;animation:fadein .25s}
+@keyframes fadein{from{opacity:0}}
+.overlay.privacy{background:radial-gradient(circle,var(--bg2),#05080f);z-index:80}
+.dlg{background:linear-gradient(180deg,var(--bg2),var(--bg));border:3px solid var(--line);border-radius:22px;padding:20px;max-width:580px;width:100%;display:flex;flex-direction:column;gap:10px;text-align:center;max-height:94vh;overflow:auto;box-shadow:0 20px 60px #000c;animation:dlgin .3s cubic-bezier(.2,1.3,.4,1)}
+@keyframes dlgin{from{transform:scale(.85);opacity:0}}
+.dlg h2{margin:.2em 0;font:900 1.7rem var(--disp)}.results{text-align:left}
+.pv-art svg,.winart svg{max-width:100%;height:auto}.winart{line-height:0;animation:winbob 1.6s ease-in-out infinite}
+@keyframes winbob{50%{transform:translateY(-8px)}}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--acc);color:var(--acc-ink);padding:10px 16px;border-radius:20px;z-index:90;font-weight:800;box-shadow:0 4px 16px #0007}
+/* tutorial coach */
+.coach{position:fixed;left:8px;right:8px;bottom:8px;max-width:640px;margin:0 auto;background:linear-gradient(#fffef8,#f3ead6);color:#1b2430;border:4px solid var(--acc);border-radius:20px;padding:10px 14px 10px 10px;z-index:60;display:grid;grid-template-columns:auto 1fr;gap:10px;box-shadow:0 10px 30px #000b;animation:dlgin .3s}
+.coach-por{line-height:0;align-self:end}.coach-por svg{width:84px;height:auto}
+.coach-body{display:grid;gap:4px}.coach-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.dots{display:flex;gap:4px}.dots i{width:10px;height:10px;border-radius:50%;background:#cfd6e0}.dots i.done{background:#5bd68b}.dots i.cur{background:var(--acc2);transform:scale(1.25)}
+.coach p{margin:0}.coach em{color:#8a4b00;font-weight:600}.coach small{color:#667}
+.coach-btns{display:flex;flex-wrap:wrap;gap:6px}.coach .btn{background:#e9eef6;color:#1b2430;padding:6px 12px;min-height:38px}.coach .btn.primary{background:var(--acc);color:var(--acc-ink)}
+.coach-ptr{position:fixed;z-index:61;font-size:32px;pointer-events:none;transform:translateX(-50%);animation:ptr .8s ease-in-out infinite alternate;display:none;filter:drop-shadow(0 2px 2px #000a)}
+@keyframes ptr{to{margin-top:10px}}
+.hl{outline:4px solid var(--acc)!important;outline-offset:3px;animation:hl 1s infinite alternate}
+@keyframes hl{to{outline-color:#ff8a00}}
+body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after{animation:none!important;transition:none!important}
+@media(max-width:860px){.mwrap{grid-template-columns:1fr;padding:16px 12px;align-content:start;gap:14px}.menu-btns{grid-template-columns:1fr 1fr 1fr}.tile{min-height:72px;font-size:.8rem}}
+@media(max-width:700px){.screen{padding:12px 10px 30px}.seat{grid-template-columns:72px 1fr}.seat-por{width:72px;height:72px}.gallery{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.cart svg{width:112px;height:112px}.coach{grid-template-columns:1fr}.coach-por{display:none}.menu-btns{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ambient scene animation hooks used by each game's art.js (killed by reduced-motion rule above) */
+.scene .bob{animation:bob 1.3s ease-in-out infinite alternate;transform-box:fill-box}
+.scene .wave{animation:wave 1.7s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 0}
+.scene .spin{animation:spin 80s linear infinite}
+.scene .twinkle{animation:twk 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.scene .drift{animation:drift 9s ease-in-out infinite alternate}
+.scene .swim{animation:swim 14s ease-in-out infinite alternate}
+.scene .swell{animation:swell 4s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-6px)}}@keyframes wave{to{transform:skewX(-8deg) scaleY(.92)}}@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes twk{0%,100%{opacity:.15;transform:scale(.6)}50%{opacity:1;transform:scale(1)}}@keyframes drift{to{transform:translateX(40px)}}@keyframes swim{to{transform:translateX(-120px)}}@keyframes swell{to{transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){.scene *{animation:none!important}}
+.reduce-motion *{animation:none!important;transition:none!important}
+.dlg>*{flex:none}.winart{max-height:32vh}.winart svg{max-height:32vh;width:auto}.dlg .wincamel svg{max-height:16vh;width:auto}
+/* online play (net.js) */
+.roomcode{font:900 clamp(2.4rem,9vw,4rem)/1 ui-monospace,Consolas,monospace;letter-spacing:.35em;text-align:center;padding:.3em .2em .3em .55em;background:#fff;color:#1a1a1a;border-radius:16px;border:4px dashed var(--acc);user-select:all;margin:.3em 0}
+.online .codein{font:800 1.8rem ui-monospace,Consolas,monospace;letter-spacing:.3em;text-transform:uppercase;max-width:12ch;text-align:center}
+.online input[type=text]{display:block;width:100%;max-width:340px;margin:.3em 0 .8em;padding:.55em .8em;border-radius:12px;border:2px solid var(--line);font-size:1.1rem}
+.online .menu-main{max-width:420px;margin:1rem auto}
+.online .warn{color:#ffd28a;font-weight:700}
+.btn.takeover{margin-top:.4rem}
+/* online v2: 4-digit code boxes, status strip, guide, seats */
+.online .digits{display:flex;gap:.5rem;margin:.4em 0 1em}
+.online input.digit{display:block;flex:none;margin:0;padding:0;max-width:none;width:3.6rem;height:4.2rem;text-align:center;font:900 2.2rem/1 ui-monospace,Consolas,monospace;border-radius:14px;border:3px solid var(--line);background:#fff;color:#1a1a1a;caret-color:var(--acc)}
+.online input.digit:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 35%,transparent);transform:translateY(-2px)}
+.online .copied{align-self:center;font-weight:800;color:var(--acc)}
+.online .netsvc{opacity:.85;font-size:.95rem}
+.netstrip{position:fixed;left:50%;top:.5rem;transform:translateX(-50%);z-index:9999;background:#2b2b2b;color:#fff;padding:.5em 1em;border-radius:999px;font-weight:700;box-shadow:0 6px 20px #0006;max-width:92vw;text-align:center}
+.netstrip[hidden]{display:none}
+.netguide{list-style:none;padding:0;display:grid;gap:.6rem;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));counter-reset:g}
+.netguide li{display:flex;align-items:flex-start;gap:.6rem;padding:.7rem;border-radius:14px;background:color-mix(in srgb,var(--acc) 12%,transparent);border:2px solid color-mix(in srgb,var(--acc) 30%,transparent)}
+.netguide .gi{flex:none;width:2.2rem;font-size:1.8rem;line-height:1}.netguide li div{display:flex;flex-direction:column;gap:.15rem}
+.review .rv.empty{opacity:.55;border-style:dashed}
+.review .rv.empty .seat{display:grid;place-items:center;flex:none;width:40px;height:40px;line-height:1;border-radius:50%;border:2px dashed currentColor;font-size:1.3rem;box-sizing:border-box}
+.review .rv.ready small{color:var(--acc);font-weight:800}
+@media (max-width:420px){.online input.digit{width:3.4rem;height:4rem;font-size:2rem}}
+.netbadge{font-weight:800;font-size:.85rem;padding:.25em .7em;border-radius:999px;background:#0005;border:2px solid var(--acc);white-space:nowrap}
+.netturn{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:9998;font:900 clamp(1.8rem,7vw,3rem)/1.1 system-ui,sans-serif;color:#fff;background:var(--acc);padding:.5em 1em;border-radius:24px;box-shadow:0 12px 40px #0008;pointer-events:none;animation:netturn 1.7s ease forwards}
+@keyframes netturn{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%)}}
+@media (max-width:480px){.netbadge{font-size:.7rem;padding:.2em .45em;border-width:1px}}
+
+</style>
+<style>
+/* Gemstone Empire styling — royal night market, gilded jewel-box (v2 visual redesign). Theme vars feed css/shell.css. */
+:root{--bg:#070b22;--bg2:#2a2068;--ink:#fbf6e8;--mut:#d8cfee;--acc:#f3c64a;--acc2:#b8801c;--acc-ink:#2a1a02;--panel:#141a44e0;--line:#d9b26a66;--r:14px;--disp:Georgia,"Palatino Linotype","Book Antiqua","Times New Roman",serif}
+html,body{background:radial-gradient(1300px 760px at 50% -15%,#3b2a7a,#141a44 50%,#070b22) fixed}
+.theme-gem .screen>h1,.theme-gem .card b,.theme-gem .step h2{letter-spacing:.5px}
+.theme-gem .btn.primary{border-color:#fff6d0}
+.ticon svg{width:24px;height:32px;vertical-align:middle;margin-right:6px}
+.gi{display:inline-block;line-height:0}
+
+.gem-game{display:grid;gap:10px}
+.top{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between;align-items:center;background:linear-gradient(#1d2460e6,#10153ae6);border:2px solid #d9b26a66;border-radius:12px;padding:8px 12px;font-family:var(--disp)}
+.top>b{color:#f3c64a}.log{color:#f6e7b8}
+.gb{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:12px}
+.gl{background-color:#22163e;border:3px solid #b8801c;border-radius:16px;padding:10px;box-shadow:inset 0 0 0 2px #f3c64a44,0 12px 30px #0008;background-image:radial-gradient(#ffffff08 1px,#0000 1.5px);background-size:12px 12px}
+
+/* nobles: portrait plaques */
+.nobles{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.noble{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;gap:0 6px;align-items:center;background:linear-gradient(#fff6dc,#e8d49a);color:#3a2404;border:3px solid #b8801c;border-radius:12px;padding:3px 8px 3px 3px;font-weight:700;box-shadow:0 3px 0 #6b4410,0 6px 12px #0006}
+.noble .np{grid-row:span 2;line-height:0;border-radius:8px;overflow:hidden;background:radial-gradient(#fff,#d9c08a);border:1px solid #b8801c}
+.noble em{font:700 1rem var(--disp);font-style:normal;color:#9b2335}.noble .nr{display:flex;gap:3px}
+.noble.pick{outline:4px solid var(--acc);cursor:pointer;animation:hl 1s infinite alternate}
+
+/* market */
+.mrow{display:flex;gap:10px;margin:6px 0;align-items:stretch;justify-content:center}
+.deck{display:grid;place-items:center;align-content:center;gap:2px;min-width:70px;border-radius:12px;text-align:center;color:#fff6d8;border:3px solid #b8801c;background:repeating-linear-gradient(45deg,#1f2a78 0 8px,#182264 8px 16px);box-shadow:inset 0 0 0 3px #0004,0 4px 0 #0006}
+.deck.l1{background-color:#1d5a34;background-image:repeating-linear-gradient(45deg,#1d5a34 0 8px,#174a2a 8px 16px)}.deck.l2{background-image:repeating-linear-gradient(45deg,#7a5a10 0 8px,#6a4c0c 8px 16px)}
+.deck b{font:700 1.4rem var(--disp)}.deck small{font-weight:700}
+.gcard{position:relative;display:flex;flex-direction:column;justify-content:space-between;min-width:0;flex:1 1 0;max-width:168px;aspect-ratio:1/1.3;background:linear-gradient(170deg,#fffdf4,#f1e6c8);color:#1b2430;border:3px solid #b8801c;border-radius:12px;padding:0;cursor:pointer;text-align:left;overflow:hidden;box-shadow:0 4px 0 #5a3a08,0 8px 14px #0007;transition:transform .15s}
+.gcard:hover{transform:translateY(-4px)}
+.gcard.l1{border-color:#3fa66a}.gcard.l2{border-color:#d8a52b}.gcard.l3{border-color:#6a8cf0}
+.gcard .art{position:absolute;inset:0 0 auto 0;height:58%;line-height:0;border-bottom:2px solid #b8801c}.gcard .art svg{width:100%;height:100%}
+.gcard .top{position:relative;display:flex;justify-content:space-between;align-items:flex-start;background:linear-gradient(#000a,#0000);padding:3px 4px;border:0;border-radius:0}
+.gcard em{font:700 1.7rem/1 var(--disp);font-style:normal;color:#fff;text-shadow:0 2px 0 #000,0 0 6px #000}
+.gcard.afford{box-shadow:0 0 0 3px #5bd68b,0 0 16px #5bd68b,0 4px 0 #5a3a08}
+.cost{position:relative;display:flex;flex-wrap:wrap;gap:3px;align-items:flex-end;padding:4px}
+.cc{display:inline-flex;align-items:center;gap:1px;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--g) 50%,#fff),var(--g) 60%,color-mix(in srgb,var(--g) 60%,#000));color:#fff;border-radius:50%;min-width:24px;height:24px;justify-content:center;font-size:.82rem;font-weight:800;border:2px solid #fff8;box-shadow:0 1px 2px #0007;text-shadow:0 0 2px #000,0 1px 0 #000}.cc b{font-size:.6rem;opacity:.85}
+.gm{position:relative;display:inline-grid;place-items:center;line-height:0}.gm svg{display:block}.gm i{position:absolute;bottom:-4px;right:-6px;font:800 .8rem/1 system-ui;font-style:normal;background:#000c;color:#fff;border-radius:8px;padding:2px 4px}
+.sy{position:absolute;top:-2px;left:-2px;font:700 .6rem/1 system-ui;color:#fff;background:#0009;border-radius:6px;padding:1px 2px}
+.gcard .gm .sy{display:none}
+
+/* bank: velvet tray */
+.gr2{display:grid;gap:8px;align-content:start}
+.bank{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px;border-radius:16px;background:radial-gradient(circle at 50% 30%,#5a1a3a,#2a0a1a);border:3px solid #b8801c;box-shadow:inset 0 4px 14px #000a,0 8px 20px #0007}
+.tk{position:relative;display:grid;place-items:center;aspect-ratio:1;border-radius:50%;background:radial-gradient(#ffffff14,#0000 70%);color:#fff;border:2px solid #ffffff22;cursor:pointer;padding:0;line-height:0;transition:transform .12s}
+.tk:not([disabled]):hover{transform:scale(1.08) rotate(-4deg)}.tk[disabled]{opacity:.55;cursor:default}
+.tk i{position:absolute;bottom:2px;right:2px;font:800 .85rem/1 system-ui;font-style:normal;background:#000c;border-radius:8px;padding:2px 5px}
+.tk.sel{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc),0 0 16px var(--acc)}.tk u{position:absolute;top:-6px;right:-6px;background:var(--acc);color:#000;border-radius:10px;padding:2px 6px;font:800 .75rem/1 system-ui;text-decoration:none}
+.actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.hint{margin:0;color:#f6e7b8;font-size:.92rem}
+
+/* players */
+.gps{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px}
+.gp{background:linear-gradient(#1d2460d9,#10153ad9);border:2px solid #d9b26a44;border-radius:14px;padding:8px 10px;display:grid;gap:6px}
+.gp.cur{border-color:var(--acc);box-shadow:0 0 0 3px #f3c64a44,0 8px 18px #0006}
+.gh{display:grid;grid-template-columns:52px 1fr auto;gap:8px;align-items:center}.gh>span:first-child svg{display:block;border-radius:50%;border:2px solid #f3c64a;background:radial-gradient(#fff6dc,#b8a070)}
+.gh b{font-family:var(--disp)}.pt{font:700 1.1rem var(--disp);color:#f3c64a}
+.gt{display:flex;gap:4px;flex-wrap:wrap}
+.mini{position:relative;display:inline-flex;align-items:center;gap:3px;background:#0006;color:#fff;border:2px solid color-mix(in srgb,var(--g) 70%,#fff);border-radius:10px;padding:1px 6px 1px 2px;font-weight:800}.mini .sy{display:none}.mini sub{opacity:.85;color:#bfe;font-weight:700}.mini.disc{outline:3px solid #ff6b6b;cursor:pointer}
+.gr{display:flex;gap:4px;align-items:center;flex-wrap:wrap}.gcard.small{max-width:66px;font-size:.7rem}.gcard.small em{font-size:1rem}.gcard.small .cc{min-width:16px;height:16px;font-size:.6rem}
+.back{display:inline-block;width:34px;height:46px;border-radius:6px;border:2px solid #b8801c;background:repeating-linear-gradient(45deg,#1f2a78 0 5px,#182264 5px 10px)}
+.nb{line-height:0;border-radius:6px;overflow:hidden;border:2px solid #b8801c;background:#fff6dc}
+.gcard.big{max-width:170px;margin:0 auto}
+@media(max-width:820px){.gb{grid-template-columns:1fr}.bank{grid-template-columns:repeat(6,1fr);padding:6px;gap:4px}.tk svg{width:34px;height:34px}.gcard{font-size:.8rem}.deck{min-width:46px}.gcard em{font-size:1.2rem}.cc{min-width:18px;height:18px;font-size:.68rem}.noble .np svg{width:34px;height:auto}}
+
+</style>
+</head>
+<body>
+<div id="app" aria-live="polite"></div>
+<noscript>Gemstone Empire needs JavaScript.</noscript>
+<script>
+/* ASC board-game shell (copied into each game's js/ folder by _shared_boardgame/sync.js; each game stays independent).
+   Callers: each game's index.html loads it (then art.js, engine, ai) before game.js, then game.js calls BG.start(config).
+   Data: localStorage keys <id>.settings {sound,motion,symbols,big}, <id>.save {v,setup,state,ts}, <id>.stats {games,wins,mode_x,ach:{id:ts}}.
+   Optional config art hooks (v2 visual redesign): theme, icon, menuScene(), guideChar(n), guideName, characters[].full(n,mood)/bio, modes[].art/time/level. */
+(function () {
+  'use strict';
+  const BG = (window.BG = {});
+  let C, $app, settings, stats;
+  const LS = {
+    get(k, d) { try { const v = localStorage.getItem(C.id + '.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(C.id + '.' + k, JSON.stringify(v)); } catch (e) { /* private mode */ } },
+    del(k) { try { localStorage.removeItem(C.id + '.' + k); } catch (e) { /* ignore */ } }
+  };
+  BG.LS = LS;
+  const h = (t, a, kids) => { const e = document.createElement(t); if (a) for (const k in a) { if (k === 'class') e.className = a[k]; else if (k === 'html') e.innerHTML = a[k]; else if (k.startsWith('on')) e.addEventListener(k.slice(2), a[k]); else e.setAttribute(k, a[k]); } (kids || []).forEach(c => e.append(c)); return e; };
+  BG.h = h;
+  const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  BG.esc = esc;
+
+  /* ---------- colour helpers for the games' SVG art ---------- */
+  const hx = (c) => { c = c.replace('#', ''); if (c.length === 3) c = c.split('').map(x => x + x).join(''); return [0, 2, 4].map(i => parseInt(c.substr(i, 2), 16)); };
+  const toHex = (a) => '#' + a.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+  BG.mix = (a, b, t) => { const x = hx(a), y = hx(b); return toHex(x.map((v, i) => v + (y[i] - v) * t)); };
+  BG.shade = (c, amt) => amt < 0 ? BG.mix(c, '#000000', -amt) : BG.mix(c, '#ffffff', amt);
+
+  /* ---------- UI icons (line style, currentColor) ---------- */
+  const IC = {
+    play: '<path d="M8 5l12 7-12 7z" fill="currentColor"/>',
+    cap: '<path d="M2 9l10-5 10 5-10 5z" fill="currentColor"/><path d="M6 11v5c3 3 9 3 12 0v-5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M21 9v6" stroke="currentColor" stroke-width="2"/>',
+    guide: '<path d="M6 3h9l4 4v14H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 11h7M9 15h7M9 7h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+    book: '<path d="M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 6v14" stroke="currentColor" stroke-width="2"/>',
+    trophy: '<path d="M7 4h10v5a5 5 0 01-10 0z" fill="currentColor"/><path d="M7 6H4c0 3 1 5 4 5M17 6h3c0 3-1 5-4 5M12 14v4M8 20h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+    chart: '<path d="M4 20V10M10 20V4M16 20v-7M21 20H3" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
+    gear: '<circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+    star: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z" fill="currentColor"/>',
+    home: '<path d="M3 11l9-7 9 7M6 9v11h12V9" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 20v-6h4v6" fill="none" stroke="currentColor" stroke-width="2"/>'
+  };
+  const icon = (n) => `<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">${IC[n]}</svg>`;
+  BG.icon = icon;
+
+  /* ---------- audio ---------- */
+  let ac = null;
+  function tone(f, d, type, vol, when) {
+    if (!settings.sound) return;
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      const t = ac.currentTime + (when || 0), o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'sine'; o.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.15, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d + 0.02);
+    } catch (e) { /* audio unavailable */ }
+  }
+  const SFX = {
+    click: () => tone(520, .06, 'square', .06), good: () => { tone(523, .1, 'triangle'); tone(784, .16, 'triangle', .15, .09); },
+    bad: () => { tone(220, .18, 'sawtooth', .1); tone(165, .22, 'sawtooth', .1, .12); }, roll: () => { for (let i = 0; i < 5; i++) tone(300 + Math.random() * 300, .05, 'square', .05, i * .06); },
+    coin: () => { tone(880, .07, 'square', .08); tone(1320, .12, 'square', .08, .07); }, win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .22, 'triangle', .15, i * .14)),
+    splash: () => { for (let i = 0; i < 4; i++) tone(200 - i * 20, .1, 'sine', .1, i * .05); }, thud: () => tone(110, .15, 'sine', .2), gem: () => { tone(1000, .08, 'sine', .1); tone(1500, .1, 'sine', .08, .06); }
+  };
+  BG.sfx = (n) => { if (SFX[n]) SFX[n](); };
+
+  /* ---------- settings / stats ---------- */
+  BG.settings = null;
+  function applySettings() {
+    document.body.classList.toggle('reduce-motion', !settings.motion);
+    document.body.classList.toggle('big-text', !!settings.big);
+    document.body.classList.toggle('symbols', !!settings.symbols);
+  }
+  BG.unlock = (id) => {
+    if (stats.ach[id]) return; const a = C.achievements.find(x => x.id === id); if (!a) return;
+    stats.ach[id] = Date.now(); LS.set('stats', stats); BG.toast('🏆 ' + a.name); BG.sfx('win');
+  };
+  BG.toast = (t) => { const e = h('div', { class: 'toast', role: 'status' }, [t]); document.body.append(e); setTimeout(() => e.remove(), 2600); };
+  BG.stat = (k, n) => { stats[k] = (stats[k] || 0) + (n === undefined ? 1 : n); LS.set('stats', stats); };
+  BG.emit = (type) => { if (BG.coachState && BG.coachState.until === type) BG.coachNext(); };
+
+  /* ---------- screens ---------- */
+  function show(node) { $app.innerHTML = ''; $app.append(node); window.scrollTo(0, 0); const f = node.querySelector('button,a'); if (f) f.focus({ preventScroll: true }); }
+  BG.show = show;
+  function back(label, fn) { return h('button', { class: 'btn ghost', onclick: () => { BG.sfx('click'); fn(); } }, ['← ' + (label || 'Back')]); }
+  const panel = (title, kids, cls) => h('main', { class: 'screen ' + (cls || '') }, [h('h1', { html: title }), ...kids]);
+  const charOf = (id) => C.characters.find(c => c.id === id) || C.characters[0];
+  const portrait = (c, n, mood) => (c.full || c.svg)(n, mood);
+
+  function mainMenu() {
+    BG.coachStop(); if (BG.current && BG.current.net) BG.current.net.leave(); BG.current = null;
+    const sv = loadSave();
+    const big = (t, f, c) => h('button', { class: 'btn big ' + (c || ''), onclick: () => { BG.sfx('click'); f(); } }, [t]);
+    const tile = (ic, t, f) => h('button', { class: 'tile', onclick: () => { BG.sfx('click'); f(); } }, [h('span', { class: 'ti', html: icon(ic) }), h('span', null, [t])]);
+    const main = h('div', { class: 'menu-main' });
+    if (sv) main.append(big('▶ Continue', () => resume(sv), 'primary continue'));
+    main.append(big(sv ? 'New Game' : '▶ Play', () => modeSelect(), sv ? 'second' : 'primary play'));
+    if (C.online && BG.net) main.append(big('🌐 Play online', () => BG.net.open(C), 'second online'));
+    const tiles = h('nav', { class: 'menu-btns', 'aria-label': 'More' }, [
+      tile('cap', 'Interactive Tutorial', startTutorial), tile('guide', 'How to Play', guide), tile('book', 'Illustrated Rulebook', () => rulebook(0)),
+      tile('trophy', 'Achievements', achievements), tile('chart', 'Statistics', statsScreen), tile('gear', 'Settings', settingsScreen), tile('star', 'Credits', credits),
+      h('a', { class: 'tile hub', href: /\/(CrazyCamelRace|GemstoneEmpire|EscapeLostIsland)\/[^/]*$/.test(location.pathname) ? C.hubUrl : 'index.html' }, [h('span', { class: 'ti', html: icon('home') }), h('span', null, ['Return to ASC Game Hub'])])]);
+    show(h('main', { class: 'screen menu' }, [
+      h('div', { class: 'scene', 'aria-hidden': 'true', html: C.menuScene ? C.menuScene() : '' }),
+      h('div', { class: 'mwrap' }, [
+        h('div', { class: 'hero' }, [h('h1', { class: 'sr' }, [C.title]), h('div', { class: 'logo', html: C.logo }), h('p', { class: 'tag' }, [C.tagline]), main]),
+        tiles])]));
+  }
+  BG.mainMenu = mainMenu;
+
+  function modeSelect(onPick, online) {
+    const stars = (n) => '★'.repeat(n || 1) + '☆'.repeat(3 - (n || 1));
+    const card = (m, f) => h('button', { class: 'card mode', onclick: () => { BG.sfx('click'); f(); } }, [
+      h('div', { class: 'mart', html: m.art || '' }), h('b', null, [m.name]), h('span', null, [m.desc]),
+      h('div', { class: 'chips' }, [h('i', null, ['👥 ' + (m.minP || C.minP) + '–' + (m.maxP || C.maxP)]), h('i', null, ['⏱ ' + (m.time || '20 min')]), h('i', { title: 'Complexity' }, [stars(m.level)])]),
+      h('span', { class: 'choose' }, [m.cta || 'Choose ▶'])]);
+    const cards = C.modes.filter(m => !online || m.id !== 'custom').map(m => card(m, () => (onPick || setupScreen)(m)));
+    if (!online) cards.push(card({ name: 'Tutorial', desc: 'Guided practice game with a friendly coach. Learn by playing.', minP: 2, maxP: 2, time: '5 min', level: 1, art: C.tutorialArt || '', cta: 'Start tutorial ▶' }, startTutorial));
+    show(panel('Choose a game mode', [h('div', { class: 'grid modes' }, cards), back('Menu', mainMenu)], 'wide'));
+  }
+  BG.modeSelect = modeSelect;
+
+  /* setup lobby: play style, player count, options, seats with character gallery (no duplicates), review + start */
+  function setupScreen(mode) {
+    const saved = LS.get('lastSetup', null);
+    const st = { mode: mode.id, opts: {}, players: [] };
+    (C.customOptions || []).forEach(o => { st.opts[o.key] = (saved && saved.mode === mode.id && saved.opts && saved.opts[o.key] !== undefined) ? saved.opts[o.key] : o.def; });
+    const minP = mode.minP || C.minP, maxP = mode.maxP || C.maxP;
+    let kind = 'ai', n = Math.min(maxP, Math.max(minP, 3)), active = 0;
+    const seats = [];
+    const freeChar = () => (C.characters.find(c => !seats.some(s => s.char === c.id)) || C.characters[0]).id;
+    const seatName = (i) => seats[i].name || 'Player ' + (i + 1);
+    function fit() {
+      n = Math.max(minP, Math.min(maxP, n));
+      while (seats.length < n) { const i = seats.length, s = { char: null, ai: kind === 'ai' ? i > 0 : false, style: 'balanced', level: 'normal', name: '', edited: false, adv: false }; seats.push(s); s.char = freeChar(); }
+      seats.length = n;
+      seats.forEach((s, i) => { if (!s.edited) s.name = s.ai ? charOf(s.char).name : (i === 0 ? 'You' : 'Player ' + (i + 1)); });
+      if (active >= n) active = 0;
+    }
+    const seg = (items, cur, on, attr, label) => h('div', { class: 'seg', role: 'radiogroup', 'aria-label': label || attr }, items.map(([v, t]) => h('button', { type: 'button', class: 'segb' + (v === cur ? ' on' : ''), role: 'radio', 'aria-checked': v === cur ? 'true' : 'false', ['data-' + attr]: String(v), onclick: (e) => { e.stopPropagation(); BG.sfx('click'); on(v); draw(); } }, [t])));
+    const step = (num, title, kids) => h('section', { class: 'step' }, [h('h2', null, [h('span', { class: 'num' }, [String(num)]), title]), ...kids]);
+    const root = h('div', { class: 'lobby' });
+    function draw() {
+      fit(); root.innerHTML = '';
+      const counts = []; for (let i = minP; i <= maxP; i++) counts.push([i, String(i)]);
+      root.append(h('div', { class: 'steps2' }, [
+        step(1, 'How do you want to play?', [seg([['ai', '🤖 Against the computer'], ['local', '👪 Pass & play']], kind, v => { kind = v; seats.forEach((s, i) => { s.ai = kind === 'ai' ? i > 0 : false; }); }, 'kind', 'Play style')]),
+        step(2, 'How many players?', [seg(counts, n, v => { n = v; }, 'n', 'Players')])]));
+      const opts = (C.customOptions || []).filter(o => mode.id === 'custom' || o.always);
+      if (opts.length) root.append(step('★', 'Game options', opts.map(o => h('div', { class: 'opt' }, [h('span', null, [o.label]), seg(o.options, st.opts[o.key], v => { st.opts[o.key] = v; }, 'opt-' + o.key, o.label)]))));
+      const seatEls = seats.map((s, i) => {
+        const c = charOf(s.char);
+        const nameIn = h('input', { type: 'text', maxlength: 14, value: s.name, 'aria-label': 'Player ' + (i + 1) + ' name', oninput: (e) => { s.name = e.target.value; s.edited = true; } });
+        const kids = [h('button', { type: 'button', class: 'seat-por', 'aria-label': 'Choose character for player ' + (i + 1), html: c.svg(88), onclick: () => { active = i; draw(); const g = root.querySelector('.gallery'); if (g && g.scrollIntoView) g.scrollIntoView({ block: 'nearest' }); } }),
+          h('div', { class: 'seat-info' }, [h('small', null, ['Player ' + (i + 1) + (i === active ? ' · choosing' : '')]), nameIn, h('b', { class: 'cname' }, [c.name + ' ' + c.sym]),
+            seg([['human', '🙂 Human'], ['ai', '🤖 Computer']], s.ai ? 'ai' : 'human', v => { s.ai = v === 'ai'; }, 'type', 'Player type')])];
+        if (s.ai) kids.push(h('div', { class: 'ai-set' }, [h('small', null, ['Difficulty']), seg([['easy', 'Easy'], ['normal', 'Normal'], ['hard', 'Hard']], s.level, v => { s.level = v; }, 'level', 'Difficulty'),
+          h('details', Object.assign({ class: 'adv', ontoggle: (e) => { s.adv = e.target.open; } }, s.adv ? { open: '' } : {}), [h('summary', null, ['Advanced: personality']), seg([['cautious', 'Careful'], ['balanced', 'Balanced'], ['risky', 'Bold']], s.style, v => { s.style = v; }, 'style', 'Personality')])]));
+        return h('div', { class: 'seat' + (i === active ? ' active' : '') + (s.ai ? ' is-ai' : ''), 'data-seat': String(i), style: '--pc:' + c.color, onclick: (e) => { if (e.target.closest('input,button,summary,details')) return; active = i; draw(); } }, kids);
+      });
+      const gal = h('div', { class: 'gallery', 'aria-label': 'Characters' }, C.characters.map(c => {
+        const owner = seats.findIndex(s => s.char === c.id);
+        return h('button', { type: 'button', class: 'ccard' + (owner === active ? ' sel' : '') + (owner >= 0 && owner !== active ? ' taken' : ''), 'data-char': c.id, style: '--pc:' + c.color, 'aria-pressed': owner === active ? 'true' : 'false', onclick: () => {
+          BG.sfx('click'); const s = seats[active]; if (owner >= 0 && owner !== active) seats[owner].char = s.char; s.char = c.id; draw(); } },
+        [h('div', { class: 'cart', html: portrait(c, 140) }), h('b', null, [c.name + ' ' + c.sym]), h('span', { class: 'bio' }, [c.bio || '']), owner >= 0 ? h('em', { class: 'own' }, [owner === active ? '✔ ' + seatName(owner) : 'Taken by ' + seatName(owner) + ' (tap to swap)']) : '']);
+      }));
+      root.append(step(3, 'Players and characters', [h('div', { class: 'seats' }, seatEls), h('p', { class: 'sub' }, ['Choosing for ', h('b', null, [seatName(active)]), ': tap a character card below. Tap a player above to change who is choosing.']), gal]));
+      const go = h('button', { class: 'btn primary big start', onclick: () => {
+        const players = seats.map((s, i) => ({ name: s.name.trim() || 'Player ' + (i + 1), char: s.char, ai: s.ai, style: s.style, level: s.level }));
+        if (!players.some(p => !p.ai)) { BG.toast('At least one human player is needed'); return; }
+        st.players = players; st.seed = (Date.now() ^ (Math.random() * 1e9)) >>> 0;
+        LS.set('lastSetup', { mode: mode.id, opts: st.opts }); BG.sfx('good'); launch(st, null);
+      } }, ['Start game']);
+      root.append(step(4, 'Ready?', [h('div', { class: 'review' }, seats.map((s, i) => h('div', { class: 'rv', style: '--pc:' + charOf(s.char).color }, [h('span', { html: charOf(s.char).svg(44) }), h('b', null, [seatName(i)]), h('small', null, [s.ai ? 'Computer · ' + s.level : 'Human'])]))), h('div', { class: 'row' }, [back('Modes', modeSelect), go])]));
+    }
+    draw();
+    show(panel((mode.art ? '<span class="hart">' + mode.art + '</span>' : '') + esc(mode.name), [h('p', { class: 'sub' }, [mode.desc]), root], 'wide setup'));
+  }
+
+  /* ---------- game lifecycle ---------- */
+  function launch(setup, saved, tut, net) {
+    const root = h('div', { class: 'gamewrap' });
+    const bar = h('div', { class: 'topbar' }, [
+      h('button', { class: 'btn small', onclick: () => pauseMenu() }, ['☰ Menu']),
+      h('b', { class: 'ttl', html: (C.iconSmall || '') + '<span>' + esc(C.title) + '</span>' }), h('button', { class: 'btn small', onclick: () => helpOverlay() }, ['? Help'])]);
+    const stage = h('div', { class: 'stage' });
+    root.append(bar, stage); show(root);
+    if (BG.current && BG.current.net && BG.current.net !== net) BG.current.net.leave();
+    BG.current = { setup, tut: !!tut, finished: false, net: net || null };
+    BG.current.game = C.mount(stage, setup, saved, { tutorial: !!tut, net: net || null });
+  }
+  BG.launch = launch;
+  BG.save = (state) => { if (!BG.current || BG.current.tut || BG.current.finished || BG.current.net) return; LS.set('save', { v: C.saveVersion, setup: BG.current.setup, state, ts: Date.now() }); };
+  function loadSave() { const s = LS.get('save', null); if (!s || s.v !== C.saveVersion || !s.state || !s.setup) return null; try { return C.validateSave ? (C.validateSave(s) ? s : null) : s; } catch (e) { return null; } }
+  function resume(s) { launch(s.setup, s.state); }
+  BG.finish = (result) => {
+    if (!BG.current || BG.current.finished) return; BG.current.finished = true; if (BG.current.net) LS.del('netroom'); else LS.del('save');
+    if (!BG.current.tut) { BG.stat('games'); BG.stat('mode_' + BG.current.setup.mode); if (result.humanWon) BG.stat('wins'); }
+    BG.sfx(result.humanWon ? 'win' : 'bad');
+  };
+  BG.rematch = () => { if (BG.current.net) { BG.current.net.leave(); return mainMenu(); } const s = BG.current.setup; s.seed = (Date.now() ^ (Math.random() * 1e9)) >>> 0; launch(s, null); };
+  function pauseMenu() {
+    const net = BG.current && BG.current.net;
+    if (net) { const o = overlay('Online game', [h('p', null, ['Room ' + net.code + (net.host ? '. You are the host: the game pauses for everyone while you are away.' : '. You can come back with Reconnect on the online menu.')]),
+      btnO('Resume', () => o.remove(), 'primary'), btnO('Help', () => { o.remove(); helpOverlay(); }), btnO('Rulebook', () => { o.remove(); rulebook(0, true); }),
+      btnO('Leave game', () => { net.leave(); o.remove(); mainMenu(); })]); return; }
+    const o = overlay('Paused', [
+      btnO('Resume', () => o.remove(), 'primary'), btnO('Help', () => { o.remove(); helpOverlay(); }), btnO('Rulebook', () => { o.remove(); rulebook(0, true); }),
+      btnO('Settings', () => { o.remove(); settingsScreen(true); }), btnO('Save & quit to menu', () => { o.remove(); mainMenu(); }),
+      btnO('Abandon game', () => { if (confirm('Abandon this game? Progress will be lost.')) { LS.del('save'); o.remove(); mainMenu(); } })]);
+  }
+  const btnO = (t, f, c) => h('button', { class: 'btn ' + (c || ''), onclick: () => { BG.sfx('click'); f(); } }, [t]);
+  function overlay(title, kids) { const o = h('div', { class: 'overlay', role: 'dialog', 'aria-label': title }, [h('div', { class: 'dlg' }, [h('h2', null, [title]), ...kids])]); document.body.append(o); return o; }
+  BG.overlay = overlay;
+  function helpOverlay() {
+    const o = overlay('In-game help', [h('div', { class: 'help', html: C.guide.map(g => '<p>' + g + '</p>').join('') }), btnO('Rulebook', () => { o.remove(); rulebook(0, true); }), btnO('Close', () => o.remove(), 'primary')]);
+  }
+  BG.help = helpOverlay;
+  BG.privacy = (name, charId, cb) => {
+    const c = C.characters.find(x => x.id === charId);
+    const o = h('div', { class: 'overlay privacy', role: 'dialog' }, [h('div', { class: 'dlg' }, [c ? h('div', { class: 'pv-art', html: portrait(c, 170) }) : '', h('h2', null, ['Pass the device to ' + name]), h('p', null, ['Everyone else look away! Secret information is hidden until you tap.']), btnO('I am ' + name + ' — show my turn', () => { o.remove(); cb(); }, 'primary')])]);
+    document.body.append(o); o.querySelector('button').focus();
+  };
+  /* winner (optional): character id shown with its victory artwork */
+  BG.endScreen = (title, lines, extra, winner) => {
+    const c = winner && C.characters.find(x => x.id === winner);
+    const o = overlay(title, [c ? h('div', { class: 'winart', html: portrait(c, 190, 'win') }) : '', h('div', { class: 'results', html: lines }), ...(extra || []), btnO(BG.current && BG.current.net ? '🌐 Play online again' : 'Play again', () => { o.remove(); if (BG.current && BG.current.net && BG.net) { BG.current.net.leave(); BG.current = null; BG.net.open(C); } else BG.rematch(); }, 'primary'), btnO('Main menu', () => { o.remove(); mainMenu(); })]);
+    o.classList.add('end');
+  };
+
+  /* ---------- tutorial coach ---------- */
+  BG.coachState = null;
+  let hlTimer = null;
+  BG.coachStop = () => { clearInterval(hlTimer); hlTimer = null; if (BG.coachState && BG.coachState.el) BG.coachState.el.remove(); BG.coachState = null; document.querySelectorAll('.hl').forEach(x => x.classList.remove('hl')); document.querySelectorAll('.coach-ptr').forEach(x => x.remove()); };
+  function startTutorial() {
+    BG.coachStop();
+    const steps = C.tutorialSteps, setup = C.tutorialSetup();
+    launch(setup, null, true);
+    let i = 0;
+    const el = h('div', { class: 'coach', role: 'status', 'aria-live': 'polite' }); document.body.append(el);
+    const ptr = h('div', { class: 'coach-ptr', 'aria-hidden': 'true' }, ['👇']); document.body.append(ptr);
+    const mark = () => { // game screens re-render, so re-apply the highlight and move the pointer while a step waits
+      const s = steps[i], sel = s && s.highlight; document.querySelectorAll('.hl').forEach(x => { if (!sel || !x.matches(sel)) x.classList.remove('hl'); });
+      const t = sel && document.querySelector(sel); if (!t) { ptr.style.display = 'none'; return; }
+      document.querySelectorAll(sel).forEach(x => x.classList.add('hl'));
+      const r = t.getBoundingClientRect(); ptr.style.display = 'block'; ptr.style.left = Math.round(r.left + Math.min(r.width / 2, 120)) + 'px'; ptr.style.top = Math.max(0, Math.round(r.top - 40)) + 'px';
+    };
+    const draw = () => {
+      el.innerHTML = '';
+      if (i >= steps.length) {
+        ptr.style.display = 'none';
+        el.append(h('div', { class: 'coach-por', html: C.guideChar ? C.guideChar(84, 'win') : '' }), h('div', { class: 'coach-body' }, [h('b', null, ['🎉 Tutorial complete!']), h('p', null, ['You know the basics. Keep playing or return to the menu.']), h('div', { class: 'coach-btns' }, [btnO('Main menu', () => { BG.coachStop(); mainMenu(); }, 'primary'), btnO('Keep playing', () => BG.coachStop())])]));
+        BG.unlock('tutorial'); BG.coachState = { el, until: null }; return;
+      }
+      const s = steps[i];
+      const dots = h('span', { class: 'dots', 'aria-hidden': 'true' }, steps.map((_, k) => h('i', { class: k < i ? 'done' : k === i ? 'cur' : '' })));
+      const btns = [i > 0 ? btnO('◀ Back', () => { i--; draw(); }) : '', s.until === 'next' ? btnO('Next ▶', () => BG.coachNext(), 'primary') : btnO('Skip step', () => BG.coachNext()), btnO('↺ Restart', () => startTutorial()), btnO('Skip tutorial', () => { BG.coachStop(); mainMenu(); }, 'ghost')];
+      el.append(h('div', { class: 'coach-por', html: C.guideChar ? C.guideChar(84) : '' }), h('div', { class: 'coach-body' }, [h('div', { class: 'coach-head' }, [h('b', null, [C.guideName || 'Guide']), dots]), h('small', null, ['Step ' + (i + 1) + ' of ' + steps.length]), h('p', { html: s.text }), s.until !== 'next' ? h('em', null, ['Try it: ' + (s.hint || 'do the highlighted action')]) : '', h('div', { class: 'coach-btns' }, btns)]));
+      BG.coachState = { el, until: s.until === 'next' ? null : s.until };
+      mark();
+    };
+    BG.coachNext = () => { i++; draw(); };
+    draw(); hlTimer = setInterval(mark, 300);
+  }
+
+  /* ---------- info screens ---------- */
+  function guide() {
+    show(panel('How to Play', [h('ol', { class: 'guide' }, C.guide.map(g => h('li', { html: g }))), back('Menu', mainMenu)]));
+  }
+  function rulebook(p, inGame) {
+    const pg = C.rulebook[p];
+    const nav = h('div', { class: 'row' }, [
+      p > 0 ? btnO('◀ Prev', () => rulebook(p - 1, inGame)) : '', h('span', { class: 'pg' }, [(p + 1) + ' / ' + C.rulebook.length]),
+      p < C.rulebook.length - 1 ? btnO('Next ▶', () => rulebook(p + 1, inGame), 'primary') : '']);
+    const done = inGame ? btnO('Back to game', () => { const c = BG.current; launch(c.setup, c.game.getState(), c.tut); }) : back('Menu', mainMenu);
+    show(panel('📖 ' + esc(pg.title), [h('div', { class: 'book', html: pg.html }), nav, done]));
+  }
+  function achievements() {
+    show(panel('🏆 Achievements', [h('div', { class: 'grid' }, C.achievements.map(a => h('div', { class: 'card ' + (stats.ach[a.id] ? 'got' : 'lock') }, [h('b', null, [(stats.ach[a.id] ? '🏆 ' : '🔒 ') + a.name]), h('span', null, [a.desc])]))), back('Menu', mainMenu)]));
+  }
+  function statsScreen() {
+    const rows = [['Games finished', stats.games || 0], ['Wins', stats.wins || 0], ...C.modes.map(m => [m.name + ' games', stats['mode_' + m.id] || 0]), ...(C.statKeys || []).map(k => [k[1], stats[k[0]] || 0]), ['Achievements', Object.keys(stats.ach).length + ' / ' + C.achievements.length]];
+    show(panel('📊 Statistics', [h('table', { class: 'stats' }, rows.map(r => h('tr', null, [h('th', null, [r[0]]), h('td', null, [String(r[1])])]))), btnO('Reset statistics', () => { if (confirm('Reset all statistics and achievements?')) { stats = { ach: {} }; LS.set('stats', stats); statsScreen(); } }), back('Menu', mainMenu)]));
+  }
+  function settingsScreen(inGame) {
+    const tog = (k, label) => h('label', { class: 'tog' }, [h('input', Object.assign({ type: 'checkbox', onchange: (e) => { settings[k] = e.target.checked; LS.set('settings', settings); applySettings(); BG.sfx('click'); } }, settings[k] ? { checked: '' } : {})), ' ' + label]);
+    const bk = inGame ? btnO('Back to game', () => { const c = BG.current; launch(c.setup, c.game.getState(), c.tut); }, 'primary') : back('Menu', mainMenu);
+    show(panel('⚙ Settings', [tog('sound', 'Sound effects'), tog('motion', 'Animations (turn off for reduced motion)'), tog('symbols', 'Colour-blind symbols on pieces'), tog('big', 'Larger text'), bk]));
+  }
+  function credits() {
+    show(panel('✨ Credits', [h('div', { class: 'book', html: C.credits }), back('Menu', mainMenu)]));
+  }
+
+  /* ---------- boot ---------- */
+  BG.start = function (cfg) {
+    C = cfg; BG.config = cfg; $app = document.getElementById('app');
+    settings = Object.assign({ sound: true, motion: !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches), symbols: false, big: false }, LS.get('settings', {}));
+    BG.settings = settings;
+    stats = Object.assign({ ach: {} }, LS.get('stats', {})); stats.ach = stats.ach || {};
+    if (C.theme) document.body.classList.add(C.theme);
+    if (C.icon) document.head.append(h('link', { rel: 'icon', type: 'image/svg+xml', href: 'data:image/svg+xml,' + encodeURIComponent(C.icon) }));
+    applySettings();
+    if (settings.motion && C.logo) { show(h('div', { class: 'splash', role: 'status', 'aria-label': 'Loading ' + C.title }, [h('div', { class: 'logo', html: C.logo }), h('div', { class: 'load' }, [h('i')])])); setTimeout(mainMenu, 1000); }
+    else mainMenu();
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { const o = document.querySelector('.overlay:not(.privacy)'); if (o) o.remove(); } });
+  };
+  BG.rng = function (seed) { let a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+})();
+
+</script>
+<script>
+/* Online play settings for Gemstone Empire only (its own Firebase project). Paste the web app config below, then run: node GemstoneEmpire/tools/build.js
+   e.g. window.BG_FIREBASE = { apiKey: '…', authDomain: '…', databaseURL: '…', projectId: '…', appId: '…' };
+   Also needed in that project: Anonymous sign-in on, and FIREBASE_DATABASE_RULES.json published. Leave null to keep online play off.
+   The web config is a public client identifier, not a secret; the database rules control access. */
+window.BG_FIREBASE = {
+  apiKey: 'AIzaSyBT-F4KDLvcbEI0wPy6akJK6fm-ESbb7w8',
+  authDomain: 'gemstoneempire-762a2.firebaseapp.com',
+  databaseURL: 'https://gemstoneempire-762a2-default-rtdb.asia-southeast1.firebasedatabase.app',
+  projectId: 'gemstoneempire-762a2',
+  storageBucket: 'gemstoneempire-762a2.firebasestorage.app',
+  messagingSenderId: '348783200289',
+  appId: '1:348783200289:web:ff767e065532889a377b60'
+};
+
+</script>
+<script>
+/* ASC board games: online play (room codes, host-authoritative). Uses BG (shell.js); a game opts in with CFG.online + CFG.netView.
+   The host's page runs the engine and the AI; other players get their own redacted view and send actions to the host's inbox.
+   Backends: Firebase Realtime Database + Anonymous Auth (config in js/firebase-config.js), or ?net=local for same-browser tab testing.
+   Data: bg/<game>/rooms/<CODE>/{meta, members/<uid>, seats, views/<uid>, inbox/<id>, host}. CODE = 4 digits, always a string
+   (leading zeros kept). Game state travels as JSON strings (Firebase drops empty arrays). Rules: _shared_boardgame/database.rules.json.
+   A 4-digit code is NOT a password: access is limited by anonymous sign-in + the database rules (see MULTIPLAYER_SECURITY.md). */
+(function () {
+  'use strict';
+  const BG = window.BG, h = BG.h;
+  const NET_V = 1, MAX_AGE = 6 * 3600e3, BEAT = 15000; // protocol version, room lifetime, host heartbeat
+  let db = null, C = null;
+  const dis = (cond) => cond ? { disabled: '' } : {};
+
+  /* ---------- backend: local test (one localStorage key per leaf, so tabs never overwrite each other; other tabs hear changes via the storage event) ---------- */
+  function localDb() {
+    const P = 'bgnet:', subs = [];
+    let uid = sessionStorage.getItem('bgnet-uid'); if (!uid) { uid = 'u' + Math.random().toString(36).slice(2, 10); sessionStorage.setItem('bgnet-uid', uid); }
+    const keys = (path) => Object.keys(localStorage).filter(k => k === P + path || k.startsWith(P + path + '/'));
+    function read(path) {
+      const ks = keys(path); if (!ks.length) return null;
+      if (ks.includes(P + path)) return JSON.parse(localStorage.getItem(P + path));
+      const out = {};
+      ks.forEach(k => { const parts = k.slice((P + path + '/').length).split('/'); let o = out; parts.slice(0, -1).forEach(p => { o = o[p] = o[p] || {}; }); o[parts[parts.length - 1]] = JSON.parse(localStorage.getItem(k)); });
+      return out;
+    }
+    const notify = () => { subs.slice().forEach(s => { const v = JSON.stringify(read(s.path)); if (v !== s.last) { s.last = v; s.cb(JSON.parse(v)); } }); };
+    let queued = false;
+    window.addEventListener('storage', (e) => { if (e.key && !e.key.startsWith(P) || queued) return; queued = true; setTimeout(() => { queued = false; notify(); }, 0); });
+    function write(path, val) {
+      keys(path).forEach(k => localStorage.removeItem(k));
+      const put = (p, v) => { if (v && typeof v === 'object') Object.keys(v).forEach(k => put(p + '/' + k, v[k])); else if (v !== null && v !== undefined) localStorage.setItem(P + p, JSON.stringify(v)); };
+      put(path, val);
+    }
+    const done = () => { setTimeout(notify, 0); return Promise.resolve(); };
+    return {
+      uid, kind: 'local', stamp: () => Date.now(), onConn: (cb) => { cb(true); return () => {}; },
+      get: (p) => Promise.resolve(read(p)),
+      set: (p, v) => { write(p, v); return done(); },
+      update: (p, o) => { Object.keys(o).forEach(k => write(p + '/' + k, o[k])); return done(); },
+      push: (p, v) => { write(p + '/' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), v); return done(); },
+      remove: (p) => { write(p, null); return done(); },
+      on: (p, cb) => { const s = { path: p, cb, last: JSON.stringify(read(p)) }; subs.push(s); setTimeout(() => cb(JSON.parse(s.last)), 0); return () => { const i = subs.indexOf(s); if (i >= 0) subs.splice(i, 1); }; }
+    };
+  }
+
+  /* ---------- backend: Firebase (modular SDK from the official CDN, loaded only when online play is opened) ---------- */
+  async function firebaseDb(cfg) {
+    const V = 'https://www.gstatic.com/firebasejs/10.12.2/';
+    const [A, U, D] = await Promise.all(['firebase-app.js', 'firebase-auth.js', 'firebase-database.js'].map(f => import(V + f)));
+    const app = A.initializeApp(cfg, 'bg'), auth = U.getAuth(app), fdb = D.getDatabase(app);
+    const cred = await U.signInAnonymously(auth);
+    const r = (p) => D.ref(fdb, p);
+    return {
+      uid: cred.user.uid, kind: 'firebase',
+      stamp: () => D.serverTimestamp(), onConn: (cb) => D.onValue(r('.info/connected'), s => cb(!!s.val())),
+      get: (p) => D.get(r(p)).then(s => s.val()),
+      set: (p, v) => D.set(r(p), v), update: (p, o) => D.update(r(p), o), push: (p, v) => D.push(r(p), v), remove: (p) => D.remove(r(p)),
+      on: (p, cb) => D.onValue(r(p), s => cb(s.val()), () => cb(null))
+    };
+  }
+
+  async function connect() {
+    if (db) return db;
+    if (/[?&]net=local\b/.test(location.search)) return (db = localDb());
+    const cfg = window.BG_FIREBASE;
+    if (!cfg || !cfg.databaseURL) throw new Error('not-configured');
+    return (db = await firebaseDb(cfg));
+  }
+
+  /* ---------- helpers ---------- */
+  const room = (code) => 'bg/' + C.id + '/rooms/' + code;
+  const panel = (title, kids) => h('main', { class: 'screen wide online' }, [h('h1', { html: title }), ...kids]);
+  const back = (fn) => h('button', { class: 'btn ghost', onclick: () => { BG.sfx('click'); fn(); } }, ['← Back']);
+  const charOf = (id) => C.characters.find(c => c.id === id) || C.characters[0];
+  const cleanName = (s) => String(s || '').replace(/[<>&"'`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14);
+  const cleanCode = (s) => String(s || '').replace(/\D/g, '').slice(0, 4);
+  const newCode = () => String(Math.floor(Math.random() * 1e4)).padStart(4, '0');
+  const modeName = (id) => (C.modes.find(m => m.id === id) || {}).name || '';
+  /* status strip: connection lost / host away (fixed, above everything, never blocks play) */
+  let strip = null, offConn = null;
+  function status(t) {
+    if (!strip) { strip = h('div', { class: 'netstrip', role: 'status', 'aria-live': 'polite' }); document.body.append(strip); }
+    strip.textContent = t || ''; strip.hidden = !t;
+  }
+  /* in-game: room badge in the top bar + a short "Your turn!" pop when the turn comes to this device */
+  let lastTurn = null;
+  function inGame(code, seat) {
+    lastTurn = null;
+    setTimeout(() => { const bar = document.querySelector('.topbar'); if (bar && !bar.querySelector('.netbadge')) bar.append(h('span', { class: 'netbadge', title: 'Online room ' + code }, ['🌐 ' + code])); }, 0);
+  }
+  function turnCue(s, seat) {
+    if (s && s.over) document.querySelectorAll('.netturn').forEach(t => t.remove()); // never cover the results
+    if (!s || s.over || s.turn === lastTurn) { if (s) lastTurn = s.turn; return; }
+    const first = lastTurn === null; lastTurn = s.turn;
+    if (s.turn !== seat || first) return;
+    const t = h('div', { class: 'netturn', role: 'status' }, ['🎲 Your turn!']); document.body.append(t);
+    BG.sfx('good'); setTimeout(() => t.remove(), 1700);
+  }
+  function watchConn() { if (offConn || !db) return; offConn = db.onConn((on) => status(on ? '' : '📡 Connection lost. Trying to reconnect… Your game is safe.')); }
+  /* four big digit boxes: numeric keyboard, auto-advance, paste, backspace to go back */
+  function codeBoxes(onEnter) {
+    const boxes = [0, 1, 2, 3].map(i => h('input', { type: 'text', inputmode: 'numeric', pattern: '[0-9]*', class: 'digit', autocomplete: 'off', 'aria-label': 'Room code number ' + (i + 1) }));
+    const put = (str, from) => { const d = cleanCode(str).slice(0, 4 - from); d.split('').forEach((c, k) => { boxes[from + k].value = c; }); boxes[Math.min(from + d.length, 3)].focus(); };
+    boxes.forEach((b, i) => {
+      b.addEventListener('input', () => { const v = b.value; b.value = ''; put(v, i); if (!cleanCode(v)) b.value = ''; });
+      b.addEventListener('paste', (e) => { e.preventDefault(); put((e.clipboardData || window.clipboardData).getData('text'), i); });
+      b.addEventListener('keydown', (e) => {
+        if (e.key === 'Backspace' && !b.value && i > 0) { boxes[i - 1].value = ''; boxes[i - 1].focus(); e.preventDefault(); }
+        else if (e.key === 'ArrowLeft' && i > 0) boxes[i - 1].focus(); else if (e.key === 'ArrowRight' && i < 3) boxes[i + 1].focus();
+        else if (e.key === 'Enter') onEnter();
+      });
+    });
+    const el = h('div', { class: 'digits', role: 'group', 'aria-label': 'Room code, 4 numbers' }, boxes);
+    el.code = () => boxes.map(b => b.value).join('');
+    return el;
+  }
+  function codeCard(code) {
+    const say = h('span', { class: 'copied', role: 'status' });
+    const copy = h('button', { type: 'button', class: 'btn net-copy', onclick: () => {
+      BG.sfx('click');
+      const ok = () => { say.textContent = 'Copied!'; setTimeout(() => { say.textContent = ''; }, 1600); };
+      if (navigator.clipboard) navigator.clipboard.writeText(code).then(ok, () => { say.textContent = 'Write it down: ' + code; }); else say.textContent = 'Write it down: ' + code;
+    } }, ['📋 Copy code']);
+    const share = navigator.share ? h('button', { type: 'button', class: 'btn net-share', onclick: () => { navigator.share({ title: C.title, text: 'Join my ' + C.title + ' game! Room code: ' + code }).catch(() => {}); } }, ['📤 Share']) : '';
+    return h('section', { class: 'step code' }, [h('h2', null, ['Room code']),
+      h('div', { class: 'roomcode', 'aria-label': 'Room code ' + code.split('').join(' ') }, [code]),
+      h('div', { class: 'row' }, [copy, share, say]),
+      h('p', { class: 'sub' }, ['Friends open ' + C.title + ', tap 🌐 Play online → Join a room, and type these 4 numbers.'])]);
+  }
+  const busy = (t) => BG.show(panel('🌐 Play online', [h('p', { class: 'sub', role: 'status' }, [t])]));
+  function fail(e) {
+    const msg = e && e.message === 'not-configured' ? 'Online play is not switched on yet. The game owner needs to add the online settings. You can still play against the computer or pass & play.'
+      : 'Could not reach the online service. Check the internet connection and try again.';
+    BG.show(panel('🌐 Play online', [h('p', { class: 'sub warn', role: 'alert' }, [msg]), back(BG.mainMenu)]));
+  }
+  function gallery(taken, cur, pick) {
+    return h('div', { class: 'gallery', 'aria-label': 'Characters' }, C.characters.map(c => {
+      const t = taken.includes(c.id) && c.id !== cur;
+      return h('button', Object.assign({ type: 'button', class: 'ccard' + (c.id === cur ? ' sel' : '') + (t ? ' taken' : ''), 'data-char': c.id, style: '--pc:' + c.color,
+        'aria-pressed': c.id === cur ? 'true' : 'false', onclick: () => { BG.sfx('click'); pick(c.id); } }, dis(t)),
+      [h('div', { class: 'cart', html: (c.full || c.svg)(140) }), h('b', null, [c.name + ' ' + c.sym]), t ? h('em', { class: 'own' }, ['Taken']) : '']);
+    }));
+  }
+  const memberList = (list, free) => h('div', { class: 'review' }, list.map(m =>
+    h('div', { class: 'rv' + (m.ready || m.host || m.ai ? ' ready' : ''), style: '--pc:' + charOf(m.char).color }, [h('span', { html: charOf(m.char).svg(44) }), h('b', null, [m.name]),
+      h('small', null, [m.ai ? '🤖 Computer · ' + m.level : (m.host ? '👑 Host' : (m.ready ? '✅ Ready' : '⏳ Choosing…'))])]))
+    .concat(Array.from({ length: Math.max(0, free || 0) }, () => h('div', { class: 'rv empty' }, [h('span', { class: 'seat', 'aria-hidden': 'true' }), h('b', null, ['Free seat']), h('small', null, ['Waiting for a friend'])]))));
+  const vals = (o) => Object.keys(o || {}).map(k => o[k]);
+
+  /* ---------- menu ---------- */
+  function menu() {
+    const rc = BG.LS.get('netroom', null);
+    BG.show(panel('🌐 Play online', [
+      h('p', { class: 'sub' }, ['Play with friends on their own phones or computers. One person creates a room and shares the code.']),
+      h('div', { class: 'menu-main' }, [
+        h('button', { class: 'btn big primary net-create', onclick: () => { BG.sfx('click'); BG.modeSelect((m) => createRoom(m), true); } }, ['➕ Create a room']),
+        h('button', { class: 'btn big net-join', onclick: () => { BG.sfx('click'); joinScreen(); } }, ['🔑 Join a room']),
+        rc ? h('button', { class: 'btn big net-reconnect', onclick: () => { BG.sfx('click'); reconnect(rc); } }, ['↻ Rejoin room ' + rc.code]) : '',
+        h('button', { class: 'btn big ghost net-guide', onclick: () => { BG.sfx('click'); guide(); } }, ['❓ How online play works'])]),
+      h('p', { class: 'sub netsvc' }, [/[?&]net=local\b/.test(location.search) ? '🧪 Test mode: online play works between tabs of this browser only.'
+        : (window.BG_FIREBASE && window.BG_FIREBASE.databaseURL ? '🟢 Online service is set up.' : '⚪ Online service is not set up yet (the game owner needs to add it).')]),
+      back(BG.mainMenu)]));
+  }
+  function guide() {
+    const steps = [['➕', 'Create a room', 'One player taps Create a room and picks the game mode.'], ['🔢', 'Share the code', 'The room gets a code of 4 numbers. Tap Copy code or Share and send it to your friends.'],
+      ['🔑', 'Join a room', 'Friends tap Join a room, type their name and the 4 numbers.'], ['🎭', 'Pick a character', 'Everyone picks a different character. Taken ones are greyed out.'],
+      ['✅', 'Get ready', 'Tap I\'m ready when you have picked.'], ['▶️', 'Host starts', 'When everyone is ready, the host taps Start game. The host can add computer players too.'],
+      ['🎲', 'Take turns', 'On your turn your buttons light up. On other turns you watch their moves happen.'], ['↻', 'Lost connection?', 'Reload the page, tap Play online, then Rejoin room. Your seat is kept for you.'],
+      ['🚪', 'Leaving', 'Use Leave room or the menu. If the host leaves, the game waits until the host comes back.']];
+    BG.show(panel('❓ How online play works', [h('ol', { class: 'netguide' }, steps.map(([i, t, d]) => h('li', null, [h('span', { class: 'gi', 'aria-hidden': 'true' }, [i]), h('div', null, [h('b', null, [t]), h('span', null, [d])])]))),
+      h('p', { class: 'sub' }, ['Room codes are not secret passwords: only share them with friends you are playing with.']), back(menu)]));
+  }
+
+  /* ---------- host ---------- */
+  async function createRoom(mode) {
+    busy('Creating a room…');
+    try {
+      await connect();
+      let code = '';
+      for (let t = 0; t < 15 && !code; t++) {
+        const c = newCode(), old = await db.get(room(c) + '/meta');
+        if (old && Date.now() - (old.created || 0) < MAX_AGE) continue; // in use: try another code
+        try { if (old) await db.remove(room(c)); await db.set(room(c) + '/meta', { host: db.uid, status: 'lobby', mode: mode.id, created: db.stamp(), beat: Date.now(), v: NET_V, maxP: Math.min(mode.maxP || C.maxP, C.maxP), ais: 0 }); code = c; }
+        catch (e) { /* someone took it at the same moment (rules refuse): next code */ }
+      }
+      if (!code) throw new Error('no-code');
+      BG.LS.set('netroom', { code, host: true });
+      hostLobby(code, mode);
+    } catch (e) { fail(e); }
+  }
+  function hostLobby(code, mode) {
+    const maxP = Math.min(mode.maxP || C.maxP, C.maxP), minP = mode.minP || C.minP;
+    const me = { name: cleanName(BG.LS.get('netname', '')) || 'Host', char: C.characters[0].id, host: true };
+    const ais = []; let members = {}, level = 'normal', shown = '';
+    watchConn(); const beat = setInterval(() => db.update(room(code) + '/meta', { beat: Date.now() }), BEAT);
+    const root = h('div', { class: 'lobby' });
+    const taken = () => vals(members).map(m => m.char).concat(ais.map(a => a.char));
+    const count = () => 1 + vals(members).length + ais.length;
+    function draw() {
+      if (taken().includes(me.char)) me.char = (C.characters.find(c => !taken().includes(c.id)) || C.characters[0]).id;
+      const hn = cleanName(me.name) || 'Host';
+      if (shown !== me.char + '|' + hn + '|' + ais.length) { shown = me.char + '|' + hn + '|' + ais.length; db.update(room(code) + '/meta', { hostChar: me.char, hostName: hn, ais: ais.length }); }
+      const waiting = vals(members).filter(m => !m.ready).length;
+      root.innerHTML = '';
+      const nameIn = h('input', { type: 'text', maxlength: 14, value: me.name, 'aria-label': 'Your name', oninput: (e) => { me.name = e.target.value; }, onchange: () => draw() });
+      const addAi = h('button', Object.assign({ class: 'btn net-addai', onclick: () => {
+        const c = C.characters.find(x => !taken().includes(x.id) && x.id !== me.char); if (!c) return;
+        ais.push({ name: c.name, char: c.id, ai: true, level, style: 'balanced' }); BG.sfx('click'); draw(); } }, dis(count() >= maxP)), ['🤖 Add computer player']);
+      const lv = h('div', { class: 'seg', role: 'radiogroup', 'aria-label': 'Computer difficulty' }, [['easy', 'Easy'], ['normal', 'Normal'], ['hard', 'Hard']].map(([v, t]) =>
+        h('button', { type: 'button', class: 'segb' + (v === level ? ' on' : ''), role: 'radio', 'aria-checked': v === level ? 'true' : 'false', 'data-level': v, onclick: () => { level = v; ais.forEach(a => { a.level = v; }); draw(); } }, [t])));
+      const go = h('button', Object.assign({ class: 'btn primary big start net-start', onclick: () => start() }, dis(count() < minP || waiting > 0)), ['▶ Start game']);
+      root.append(
+        codeCard(code),
+        h('section', { class: 'step' }, [h('h2', null, ['Players (' + count() + ' of ' + maxP + ') · ' + mode.name]),
+          memberList([{ name: cleanName(me.name) || 'Host', char: me.char, host: true }].concat(vals(members), ais), maxP - count()),
+          h('div', { class: 'row' }, [addAi, ais.length ? h('button', { class: 'btn ghost', onclick: () => { ais.pop(); draw(); } }, ['Remove computer']) : '']), ais.length ? lv : '',
+          count() < minP ? h('p', { class: 'sub' }, ['Waiting for at least ' + minP + ' players. You can add computer players.'])
+            : waiting ? h('p', { class: 'sub' }, ['Waiting for ' + waiting + ' player' + (waiting > 1 ? 's' : '') + ' to tap I\'m ready.']) : h('p', { class: 'sub' }, ['Everyone is ready!'])]),
+        h('section', { class: 'step' }, [h('h2', null, ['You']), nameIn, gallery(taken(), me.char, (id) => { me.char = id; draw(); })]),
+        h('div', { class: 'row' }, [h('button', { class: 'btn ghost net-leave', onclick: () => { BG.sfx('click'); clearInterval(beat); off(); db.remove(room(code)); BG.LS.del('netroom'); menu(); } }, ['🚪 Close room']), go]));
+    }
+    const off = db.on(room(code) + '/members', (v) => { members = v || {}; while (count() > maxP && ais.length) ais.pop(); if (document.body.contains(root)) draw(); });
+    async function start() {
+      if (count() < minP || vals(members).some(m => !m.ready)) return draw();
+      off(); clearInterval(beat);
+      const uids = Object.keys(members).slice(0, maxP - 1);
+      const players = [{ name: cleanName(me.name) || 'Host', char: me.char, ai: false, style: 'balanced', level: 'normal', uid: db.uid }]
+        .concat(uids.map(u => ({ name: cleanName(members[u].name) || 'Player', char: members[u].char, ai: false, style: 'balanced', level: 'normal', uid: u })))
+        .concat(ais.map(a => Object.assign({}, a))).slice(0, maxP);
+      // two joiners may pick the same character at the same moment: the later seat gets a free one
+      players.forEach((p, i) => { if (players.slice(0, i).some(q => q.char === p.char)) p.char = (C.characters.find(c => !players.some(q => q.char === c.id)) || C.characters[0]).id; });
+      const setup = { mode: mode.id, opts: {}, players, seed: (Date.now() ^ (Math.random() * 1e9)) >>> 0, online: code };
+      BG.LS.set('netname', me.name);
+      await db.set(room(code) + '/seats', JSON.stringify(players));
+      await db.update(room(code) + '/meta', { status: 'play' });
+      hostGame(code, setup, null);
+    }
+    draw();
+    BG.show(panel('🌐 Your room', [root]));
+  }
+  function hostGame(code, setup, saved) {
+    let n = 0, onAction = null, last = null;
+    watchConn(); const beat = setInterval(() => db.update(room(code) + '/meta', { beat: Date.now() }), BEAT);
+    const net = {
+      host: true, seat: 0, code,
+      publish(s, text, moved) {
+        n++; last = [s, text, moved]; turnCue(s, 0);
+        const up = { host: { setup: JSON.stringify(setup), s: JSON.stringify(s) }, 'meta/status': s.over ? 'over' : 'play' };
+        setup.players.forEach((p, i) => { if (p.uid && p.uid !== db.uid) up['views/' + p.uid] = { s: JSON.stringify(C.netView(s, i)), text: text || '', moved: JSON.stringify(moved || []), ai: JSON.stringify(setup.players.map(q => !!q.ai)), n }; });
+        db.update(room(code), up);
+      },
+      onAction(fn) { onAction = fn; },
+      leave() { offIn(); clearInterval(beat); status(''); }
+    };
+    const seen = new Set();
+    const offIn = db.on(room(code) + '/inbox', (v) => {
+      Object.keys(v || {}).forEach(id => {
+        const m = v[id];
+        if (!m || !m.uid || typeof m.a !== 'string' || m.v === undefined || seen.has(id)) return; // incomplete (still arriving) or already handled
+        seen.add(id); db.remove(room(code) + '/inbox/' + id);
+        const before = n, seat = setup.players.findIndex(p => p.uid === m.uid && !p.ai);
+        let a = null; try { a = JSON.parse(m.a); } catch (e) { a = null; }
+        // only a move made on the latest board counts (stops double moves and moves from a stale screen)
+        if (+m.v === n && seat > 0 && a && onAction) onAction(seat, a);
+        if (n === before && last) net.publish(last[0], last[1], []); // refused or stale: resend the board so that player's screen unlocks
+      });
+    });
+    BG.launch(setup, saved, false, net); inGame(code, 0);
+  }
+
+  /* ---------- player ---------- */
+  function joinScreen(msg) {
+    const nameIn = h('input', { type: 'text', class: 'namein', maxlength: 14, value: BG.LS.get('netname', ''), 'aria-label': 'Your name', placeholder: 'Your name' });
+    const go = () => {
+      const code = cleanCode(codeIn.code()), name = cleanName(nameIn.value);
+      if (code.length !== 4) return joinScreen('Room codes have 4 numbers, like 0382. Check the code with your friend.');
+      if (!name) return joinScreen('Please type your name.');
+      BG.LS.set('netname', name); joinRoom(code, name);
+    };
+    const codeIn = codeBoxes(go);
+    BG.show(panel('🔑 Join a room', [msg ? h('p', { class: 'sub warn', role: 'alert' }, [msg]) : '',
+      h('section', { class: 'step' }, [h('h2', null, ['Your name']), nameIn, h('h2', null, ['Room code (4 numbers)']), codeIn]),
+      h('div', { class: 'row' }, [back(menu), h('button', { class: 'btn primary big net-go', onclick: go }, ['🔑 Join'])])]));
+    (nameIn.value ? codeIn.querySelector('input') : nameIn).focus();
+  }
+  async function joinRoom(code, name) {
+    busy('Looking for room ' + code + '…');
+    try {
+      await connect();
+      const meta = await db.get(room(code) + '/meta');
+      if (!meta) return joinScreen('No room with code ' + code + ' in ' + C.title + '. Check the numbers, and that your friend is playing ' + C.title + ' too.');
+      if (Date.now() - (meta.created || 0) > MAX_AGE) return joinScreen('Room ' + code + ' has expired. Ask your friend to make a new room.');
+      if (meta.v !== NET_V) return joinScreen('Your game and your friend\'s game are different versions. Both of you reload the page, then try again.');
+      if (meta.status !== 'lobby') return joinScreen('That game has already started. Ask your friend to make a new room.');
+      const mem = (await db.get(room(code) + '/members')) || {};
+      if (!mem[db.uid] && 1 + (meta.ais || 0) + Object.keys(mem).length >= (meta.maxP || C.maxP)) return joinScreen('Room ' + code + ' is full.');
+      pickChar(code, name);
+    } catch (e) { fail(e); }
+  }
+  function pickChar(code, name) {
+    let members = {}, mine = null, host = null, hostInfo = null, ready = false, mode = '';
+    watchConn();
+    const root = h('div', { class: 'lobby' });
+    const save = () => db.set(room(code) + '/members/' + db.uid, { name, char: mine, ready });
+    function draw() {
+      const taken = Object.keys(members).filter(u => u !== db.uid).map(u => members[u].char).concat(hostInfo ? [hostInfo.char] : []);
+      if (mine && taken.includes(mine)) { mine = null; ready = false; db.remove(room(code) + '/members/' + db.uid); }
+      root.innerHTML = '';
+      const rdy = h('button', Object.assign({ class: 'btn big ' + (ready ? '' : 'primary ') + 'net-ready', 'aria-pressed': ready ? 'true' : 'false', onclick: () => { BG.sfx('click'); ready = !ready; save(); draw(); } }, dis(!mine)),
+        [ready ? '✅ Ready! (tap to undo)' : '👍 I\'m ready']);
+      root.append(h('section', { class: 'step' }, [h('h2', null, [!mine ? 'Choose your character' : ready ? 'Waiting for the host to start…' : 'Tap I\'m ready when you have picked']),
+        mode ? h('p', { class: 'sub' }, ['Game mode: ' + mode]) : '',
+        memberList((hostInfo ? [hostInfo] : []).concat(vals(members)))]),
+        gallery(taken, mine, (id) => { mine = id; ready = false; save(); draw(); }),
+        h('div', { class: 'row' }, [h('button', { class: 'btn ghost net-leave', onclick: () => { BG.sfx('click'); offM(); offS(); clearInterval(tick); db.remove(room(code) + '/members/' + db.uid); menu(); } }, ['🚪 Leave room']), rdy]));
+    }
+    const offM = db.on(room(code) + '/members', (v) => { members = v || {}; if (document.body.contains(root)) draw(); });
+    const offS = db.on(room(code) + '/meta', (m) => {
+      if (m) { host = m.host; lastBeat = m.beat || 0; mode = modeName(m.mode); hostInfo = m.hostChar ? { name: m.hostName || 'Host', char: m.hostChar, host: true } : null; if (document.body.contains(root)) draw(); }
+      if (m && m.status === 'play') { offM(); offS(); clearInterval(tick); BG.LS.set('netroom', { code, host: false }); playerGame(code); }
+      else if (!m && host) { offM(); offS(); clearInterval(tick); joinScreen('The host closed the room.'); }
+    });
+    let lastBeat = Date.now();
+    const tick = setInterval(() => { if (!document.body.contains(root)) return clearInterval(tick); status(Date.now() - lastBeat > 3 * BEAT ? '⏳ The host seems to be away. Waiting for them…' : ''); }, 5000);
+    draw();
+    BG.show(panel('🌐 Room ' + code, [root]));
+  }
+  async function playerGame(code) {
+    busy('Joining the game…');
+    const players = JSON.parse((await db.get(room(code) + '/seats')) || '[]'), meta = await db.get(room(code) + '/meta');
+    const seat = players.findIndex(p => p.uid === db.uid);
+    if (seat < 0 || !meta) { BG.LS.del('netroom'); return joinScreen('You are not in that game.'); }
+    const setup = { mode: meta.mode, opts: {}, players, seed: 0, online: code };
+    let onView = null, started = false, lastN = 0;
+    watchConn();
+    let beat = meta.beat || Date.now();
+    const offB = db.on(room(code) + '/meta', (m) => { if (m) beat = m.beat || beat; });
+    const tick = setInterval(() => status(Date.now() - beat > 3 * BEAT ? '⏳ The host is away. The game continues when they come back.' : ''), 5000);
+    const net = {
+      host: false, seat, code,
+      send: (a) => db.push(room(code) + '/inbox', { uid: db.uid, a: JSON.stringify(a), v: lastN, t: Date.now() }),
+      onView(fn) { onView = fn; },
+      leave() { offV(); offB(); clearInterval(tick); status(''); }
+    };
+    const offV = db.on(room(code) + '/views/' + db.uid, (v) => {
+      if (!v || !v.s || v.n === undefined || v.ai === undefined) return; // incomplete (still arriving)
+      lastN = +v.n;
+      const s = JSON.parse(v.s), ai = JSON.parse(v.ai || '[]'); ai.forEach((x, i) => { if (setup.players[i]) setup.players[i].ai = x; });
+      if (!started) { started = true; BG.launch(setup, s, false, net); inGame(code, seat); } else if (onView) onView(s, v.text, JSON.parse(v.moved || '[]'));
+      turnCue(s, seat);
+    });
+  }
+
+  async function reconnect(rc) {
+    busy('Reconnecting to room ' + rc.code + '…');
+    try {
+      await connect();
+      const meta = await db.get(room(rc.code) + '/meta');
+      if (!meta || meta.status === 'over') { BG.LS.del('netroom'); return joinScreen('That game has ended.'); }
+      if (rc.host && meta.host === db.uid) {
+        if (meta.status === 'lobby') return hostLobby(rc.code, C.modes.find(m => m.id === meta.mode) || C.modes[0]);
+        const hs = await db.get(room(rc.code) + '/host');
+        if (hs) return hostGame(rc.code, JSON.parse(hs.setup), JSON.parse(hs.s));
+      } else if (meta.status === 'play') return playerGame(rc.code);
+      BG.LS.del('netroom'); joinScreen('Please join the room again.');
+    } catch (e) { fail(e); }
+  }
+
+  BG.net = { open(cfg) { C = cfg; menu(); } };
+})();
+
+</script>
+<script>
+/* Gemstone Empire art (window.GEMART): original hand-built SVG — gilded merchant portraits, nobles, faceted gems, card vignettes, crest logo, royal-market scene.
+   Style: refined storybook portraiture, slim proportions, jewel-tone velvet, thin gold filigree (deliberately unlike Crazy Camel Race's chunky cartoon). Used by js/game.js; needs BG.shade from shell.js. */
+(function () {
+  'use strict';
+  const sh = (c, a) => window.BG.shade(c, a);
+  const rg = (id, st, cx, cy, r) => `<radialGradient id="${id}" cx="${cx || .4}" cy="${cy || .3}" r="${r || .8}">${st.map((s, i) => `<stop offset="${i / (st.length - 1)}" stop-color="${s}"/>`).join('')}</radialGradient>`;
+  const lg = (id, st, x2, y2) => `<linearGradient id="${id}" x1="0" y1="0" x2="${x2 === undefined ? 0 : x2}" y2="${y2 === undefined ? 1 : y2}">${st.map((s, i) => `<stop offset="${i / (st.length - 1)}" stop-color="${s}"/>`).join('')}</linearGradient>`;
+  const inner = (svg) => svg.replace(/^<svg[^>]*>|<\/svg>$/g, '');
+  const GOLD = ['#fff6c8', '#f3c64a', '#b8801c', '#ffe9a0'];
+
+  /* ---------------- faceted gems (engine order: Ruby, Sapphire, Emerald, Diamond, Onyx, Gold) ---------------- */
+  const GEMC = [['#ff8a95', '#e63946', '#7a0a16'], ['#9cc4ff', '#3a86ff', '#0b2f7a'], ['#8ff0a8', '#2dc653', '#0b5a26'], ['#ffffff', '#e3f2fb', '#8fb3c9'], ['#8a90a0', '#3b3f4a', '#111318'], ['#fff3b0', '#f3c64a', '#9a6510']];
+  function gemSVG(g, n) {
+    const [l, m, d] = GEMC[g], id = 'gm' + g;
+    const defs = `<defs>${lg(id + 'a', [l, m, d], 1, 1)}${rg(id + 'b', ['#fff', '#fff0'], .3, .25, .5)}</defs>`;
+    const st = `stroke="${sh(d, -.3)}" stroke-width="1.6" stroke-linejoin="round"`;
+    let body;
+    if (g === 0) body = `<ellipse cx="32" cy="34" rx="24" ry="20" fill="url(#${id}a)" ${st}/><ellipse cx="32" cy="32" rx="13" ry="10" fill="${l}" opacity=".55"/><path d="M8 34 L19 32 M56 34 L45 32 M32 14 L32 22 M32 54 L32 42 M14 22 L22 27 M50 22 L42 27 M14 46 L22 40 M50 46 L42 40" stroke="#fff6" stroke-width="1.2"/>`;
+    else if (g === 1) body = `<circle cx="32" cy="33" r="23" fill="url(#${id}a)" ${st}/><path d="M32 10 L46 20 L50 36 L41 50 L23 50 L14 36 L18 20Z" fill="none" stroke="#fff7" stroke-width="1.3"/><path d="M32 22 L40 30 L37 41 L27 41 L24 30Z" fill="${l}" opacity=".6"/>`;
+    else if (g === 2) body = `<path d="M18 12 H46 L56 22 V44 L46 54 H18 L8 44 V22Z" fill="url(#${id}a)" ${st}/><path d="M22 20 H42 L48 26 V40 L42 46 H22 L16 40 V26Z" fill="none" stroke="#fff7" stroke-width="1.3"/><rect x="24" y="27" width="16" height="12" fill="${l}" opacity=".55"/>`;
+    else if (g === 3) body = `<path d="M10 24 L20 12 H44 L54 24 L32 56Z" fill="url(#${id}a)" ${st}/><path d="M10 24 H54 M20 12 L26 24 L32 12 L38 24 L44 12 M26 24 L32 56 L38 24" fill="none" stroke="#7fa3bb" stroke-width="1.2"/><path d="M20 12 L26 24 L32 12Z" fill="#fff"/>`;
+    else if (g === 4) body = `<ellipse cx="32" cy="34" rx="23" ry="19" fill="url(#${id}a)" ${st}/><ellipse cx="32" cy="34" rx="16" ry="12" fill="none" stroke="#6b7080" stroke-width="1.5"/><ellipse cx="25" cy="27" rx="8" ry="4" fill="#fff" opacity=".35" transform="rotate(-20 25 27)"/>`;
+    else body = `<circle cx="32" cy="33" r="23" fill="url(#${id}a)" ${st}/><circle cx="32" cy="33" r="17" fill="none" stroke="#9a6510" stroke-width="2"/><path d="M32 22 L35 30 L43 30 L37 35 L39 43 L32 38 L25 43 L27 35 L21 30 L29 30Z" fill="#fff3b0" stroke="#9a6510" stroke-width="1.2"/>`;
+    return `<svg viewBox="0 0 64 64" width="${n}" height="${n}" aria-hidden="true">${defs}<ellipse cx="32" cy="58" rx="18" ry="3.5" fill="#000" opacity=".25"/>${body}<ellipse cx="24" cy="22" rx="10" ry="6" fill="url(#${id}b)"/><path d="M45 14 l1.5 3.5 3.5 1.5 -3.5 1.5 -1.5 3.5 -1.5 -3.5 -3.5 -1.5 3.5 -1.5z" fill="#fff"/></svg>`;
+  }
+
+  /* ---------------- merchants ---------------- */
+  const MER = [
+    { id: 'ruby', name: 'Ruby', color: '#e63946', sym: '♦', skin: '#e8b48c', hair: '#7a1424', hairS: 'waves', eye: '#5a2a14', robe: '#b3122a', robe2: '#ff6b7a', trim: '#f3c64a', prop: 'ruby', lash: 1, earring: 1, bio: 'Confident ruby trader in red velvet. Never misses a good deal.' },
+    { id: 'azure', name: 'Azure', color: '#3a86ff', sym: '●', skin: '#c98d60', hair: '#cfd8e6', hairS: 'swept', eye: '#1d3f7a', robe: '#1f4fb8', robe2: '#7fb0ff', trim: '#dfe7f2', prop: 'loupe', goatee: 1, monocle: 1, bio: 'Royal jeweller to the palace. Checks every facet twice.' },
+    { id: 'jade', name: 'Jade', color: '#2dc653', sym: '▲', skin: '#a8714a', hair: '#2b1a10', hairS: 'short', eye: '#2e5d2a', robe: '#2f8f4e', robe2: '#9be3a8', trim: '#c89b5a', prop: 'pick', helmet: 1, freckles: 1, bio: 'Emerald mine explorer. Knows every tunnel in the mountains.' },
+    { id: 'crystal', name: 'Crystal', color: '#9fc9e8', sym: '✦', skin: '#f6dccb', hair: '#f4f1ff', hairS: 'braid', eye: '#4a7ab0', robe: '#eef4fb', robe2: '#b9d4ea', trim: '#c7d3e0', prop: 'diamond', lash: 1, tiara: 1, bio: 'Master craftswoman. Cuts diamonds as clear as morning light.' },
+    { id: 'onyx', name: 'Onyx', color: '#6a3fa0', sym: '■', skin: '#7a4a2e', hair: '#141018', hairS: 'hood', eye: '#9a6bff', robe: '#3b2160', robe2: '#8a5cd0', trim: '#b98cff', prop: 'amulet', bio: 'Mysterious travelling merchant. Sells rare stones from far lands.' },
+    { id: 'auric', name: 'Auric', color: '#f3a712', sym: '★', skin: '#f0c08e', hair: '#c4621a', hairS: 'curly', eye: '#5a3410', robe: '#d98a0c', robe2: '#ffd36b', trim: '#fff0b0', prop: 'coins', beard: 1, plump: 1, bio: 'Cheerful treasure collector. Laughs louder than his coins jingle.' }
+  ];
+  const GUIDE = { id: 'garnet', name: 'Master Garnet', color: '#9b2335', skin: '#d6a07a', hair: '#ece6dc', hairS: 'bald', eye: '#3a2414', robe: '#6b1d2c', robe2: '#c0485a', trim: '#f3c64a', prop: 'loupe', beard: 1, brows: '#e8e2d6', glasses: 1 };
+
+  function hairBack(P) {
+    const c = P.hair, d = sh(c, -.45);
+    if (P.hairS === 'waves') return `<path d="M36 46 C28 20 50 10 62 12 C80 12 94 26 86 50 C92 66 88 84 80 92 L42 92 C32 84 30 66 36 46Z" fill="${c}" stroke="${d}" stroke-width="1.4"/>`;
+    if (P.hairS === 'braid') return `<path d="M38 44 C34 22 50 13 60 13 C74 13 88 22 84 46 L82 60 L40 60Z" fill="${c}" stroke="${d}" stroke-width="1.4"/><g fill="${c}" stroke="${d}" stroke-width="1.2">${[0, 1, 2, 3, 4, 5].map(i => `<ellipse cx="${84 + (i % 2 ? 2 : -1)}" cy="${62 + i * 8}" rx="5" ry="5.4"/>`).join('')}</g>`;
+    if (P.hairS === 'hood') return `<path d="M24 60 C20 22 44 6 60 6 C78 6 100 22 96 60 L100 100 L20 100Z" fill="${P.robe}" stroke="${sh(P.robe, -.5)}" stroke-width="1.6"/><path d="M34 56 C32 28 48 18 60 18 C74 18 88 28 86 56Z" fill="#120a1e"/>`;
+    if (P.hairS === 'curly') return `<g fill="${c}" stroke="${d}" stroke-width="1.2">${[[40, 30], [50, 20], [62, 17], [74, 20], [82, 30], [36, 42], [86, 42]].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="9"/>`).join('')}</g>`;
+    return '';
+  }
+  function hairFront(P) {
+    const c = P.hair, d = sh(c, -.45), hl = sh(c, .35);
+    if (P.hairS === 'hood' || P.hairS === 'bald') return P.hairS === 'bald' ? `<path d="M38 44 C36 38 38 34 42 32 M82 44 C84 38 82 34 78 32" stroke="${c}" stroke-width="5" stroke-linecap="round" fill="none"/>` : '';
+    if (P.hairS === 'waves') return `<path d="M38 46 C36 26 50 18 62 18 C76 18 86 28 84 44 C78 32 70 28 62 30 C56 26 46 32 38 46Z" fill="${c}" stroke="${d}" stroke-width="1.3"/><path d="M48 24 C54 20 64 20 70 23" stroke="${hl}" stroke-width="2" fill="none" opacity=".7"/>`;
+    if (P.hairS === 'swept') return `<path d="M38 42 C36 24 52 16 64 17 C78 18 86 28 84 40 C76 30 64 26 52 30 C46 32 42 36 38 42Z" fill="${c}" stroke="${d}" stroke-width="1.3"/><path d="M50 22 C60 18 72 20 80 28" stroke="#fff" stroke-width="2" fill="none" opacity=".6"/>`;
+    if (P.hairS === 'braid') return `<path d="M38 44 C38 26 50 19 60 19 C72 19 84 26 82 42 C74 30 66 27 60 28 C52 28 44 32 38 44Z" fill="${c}" stroke="${d}" stroke-width="1.3"/>`;
+    if (P.hairS === 'curly') return `<g fill="${c}" stroke="${d}" stroke-width="1.1">${[[44, 30], [54, 25], [64, 24], [74, 28]].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="6.5"/>`).join('')}</g>`;
+    return `<path d="M38 42 C36 26 50 18 62 19 C76 20 85 28 83 42 C78 33 70 30 60 31 C50 32 43 36 38 42Z" fill="${c}" stroke="${d}" stroke-width="1.3"/>`;
+  }
+  function headwear(P) {
+    if (P.helmet) return `<path d="M36 40 C36 18 84 18 84 40Z" fill="#e0a92a" stroke="#7a5410" stroke-width="1.6"/><rect x="32" y="38" width="56" height="6" rx="3" fill="#c48a1a" stroke="#7a5410" stroke-width="1.3"/><circle cx="60" cy="29" r="6" fill="#fff6c0" stroke="#7a5410" stroke-width="1.4"/><circle cx="60" cy="29" r="3" fill="#fff"/>`;
+    if (P.tiara) return `<path d="M44 26 L48 18 L53 24 L60 13 L67 24 L72 18 L76 26 Q60 22 44 26Z" fill="#e9f2fb" stroke="#8fb3c9" stroke-width="1.2"/><circle cx="60" cy="17" r="2.6" fill="#bfe6ff" stroke="#fff"/>`;
+    if (P.hairS === 'hood') return `<path d="M60 20 l2 5 5 1 -4 3 1 5 -4 -3 -4 3 1 -5 -4 -3 5 -1z" fill="${P.trim}" opacity=".9"/>`;
+    return '';
+  }
+  function mFace(P, mood, u) {
+    const ln = sh(P.skin, -.55), skD = sh(P.skin, -.28);
+    const eye = (x) => mood === 'win' ? `<path d="M${x - 4.6} 52 Q${x} 47 ${x + 4.6} 52" fill="none" stroke="${ln}" stroke-width="2" stroke-linecap="round"/>`
+      : `<path d="M${x - 5.4} 51 Q${x} 45.5 ${x + 5.4} 51 Q${x} 55.5 ${x - 5.4} 51Z" fill="#fff" stroke="${ln}" stroke-width="1"/><circle cx="${x + .3}" cy="51" r="3.1" fill="url(#ie${u})"/><circle cx="${x + .4}" cy="51" r="1.5" fill="#0b0604"/><circle cx="${x + 1.5}" cy="49.6" r="1" fill="#fff"/>${P.lash ? `<path d="M${x - 5.4} 50.6 Q${x} 44.5 ${x + 5.8} 49.8" fill="none" stroke="#2a1410" stroke-width="1.8"/>` : ''}`;
+    const mouth = mood === 'win' ? `<path d="M53 63 Q60 72 67 63 Q60 65.5 53 63Z" fill="#7a1f2a" stroke="${ln}" stroke-width="1.1"/><path d="M54.6 63.6 h10.8" stroke="#fff" stroke-width="1.3"/>`
+      : mood === 'happy' ? `<path d="M53.5 63 Q60 69 66.5 63" fill="none" stroke="${ln}" stroke-width="1.8" stroke-linecap="round"/>`
+        : (P.hairS === 'hood' ? `<path d="M55 64 Q61 66 66 62.5" fill="none" stroke="${ln}" stroke-width="1.7" stroke-linecap="round"/>` : `<path d="M54.5 63.5 Q60 67.5 65.5 63.5" fill="none" stroke="${ln}" stroke-width="1.7" stroke-linecap="round"/><path d="M56 63.8 Q60 64.8 64 63.8" stroke="#c0485a" stroke-width="1" fill="none" opacity=".6"/>`);
+    const jaw = P.plump ? 'M36 50 C36 30 46 23 60 23 C74 23 84 30 84 50 C84 68 76 80 60 80 C44 80 36 68 36 50Z' : 'M38 49 C38 30 47 23 60 23 C73 23 82 30 82 49 C82 64 74 78 60 79 C46 78 38 64 38 49Z';
+    let x = '';
+    if (P.beard) x += `<path d="M40 56 C40 78 50 90 60 90 C70 90 80 78 80 56 C76 68 70 72 60 72 C50 72 44 68 40 56Z" fill="${P.hair}" stroke="${sh(P.hair, -.4)}" stroke-width="1.2"/><path d="M52 62 Q56 59 60 61 Q64 59 68 62 Q64 64.5 60 63.5 Q56 64.5 52 62Z" fill="${P.hair}" stroke="${sh(P.hair, -.4)}" stroke-width="1"/>`;
+    if (P.goatee) x += `<path d="M55 69 Q60 80 65 69 Q60 71 55 69Z" fill="${P.hair}" stroke="${sh(P.hair, -.4)}" stroke-width="1"/><path d="M52 61.5 Q56 59 60 60.5 Q64 59 68 61.5" fill="none" stroke="${P.hair}" stroke-width="2.4" stroke-linecap="round"/>`;
+    if (P.freckles) x += `<g fill="${skD}">${[[46, 58], [49, 60], [44, 61], [74, 58], [71, 60], [76, 61]].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r=".9"/>`).join('')}</g>`;
+    if (P.monocle) x += `<circle cx="69" cy="51" r="7.2" fill="#bfe6ff" fill-opacity=".25" stroke="#dfe7f2" stroke-width="1.8"/><path d="M76 53 Q80 66 74 80" stroke="#dfe7f2" stroke-width=".9" fill="none"/>`;
+    if (P.glasses) x += `<g fill="#fff3" stroke="#c8a04a" stroke-width="1.6"><circle cx="51" cy="51" r="6.4"/><circle cx="69" cy="51" r="6.4"/><path d="M57.4 51 h5.2" fill="none"/></g>`;
+    if (P.earring) x += `<circle cx="38.5" cy="60" r="2.6" fill="#e63946" stroke="#f3c64a" stroke-width="1"/><circle cx="81.5" cy="60" r="2.6" fill="#e63946" stroke="#f3c64a" stroke-width="1"/>`;
+    const brow = P.brows || sh(P.hair, -.15);
+    const browD = P.hairS === 'hood' ? 'M45 43.5 Q51 41 56 43.5 M64 42.5 Q69 41.5 75 44.5' : 'M45 43 Q51 40 56 42.5 M64 42.5 Q69 40 75 43';
+    return `<ellipse cx="${P.plump ? 36 : 38}" cy="54" rx="3.8" ry="5.4" fill="url(#mk${u})" stroke="${ln}" stroke-width="1"/><ellipse cx="${P.plump ? 84 : 82}" cy="54" rx="3.8" ry="5.4" fill="url(#mk${u})" stroke="${ln}" stroke-width="1"/>
+      <path d="${jaw}" fill="url(#mk${u})" stroke="${ln}" stroke-width="1.4"/>
+      <ellipse cx="46" cy="60" rx="4.5" ry="2.4" fill="#e0607a" opacity=".3"/><ellipse cx="74" cy="60" rx="4.5" ry="2.4" fill="#e0607a" opacity=".3"/>
+      ${eye(51)}${eye(69)}<path d="${browD}" fill="none" stroke="${brow}" stroke-width="2.1" stroke-linecap="round"/>
+      <path d="M59 54 Q58 59 61.5 58.5" fill="none" stroke="${skD}" stroke-width="1.4" stroke-linecap="round"/>${mouth}${x}`;
+  }
+  function prop(P) {
+    switch (P.prop) {
+      case 'ruby': return `<g transform="translate(46,108) scale(.42)">${inner(gemSVG(0, 64))}</g>`;
+      case 'diamond': return `<g transform="translate(48,106) scale(.4)">${inner(gemSVG(3, 64))}</g><path d="M74 104 L86 92 M76 106 L88 96" stroke="#9aa7b4" stroke-width="2" stroke-linecap="round"/>`;
+      case 'loupe': return `<g transform="translate(80,100) rotate(-25)"><rect x="-2.5" y="4" width="5" height="16" rx="2" fill="#4a3320"/><circle r="7" fill="#bfe6ff" fill-opacity=".5" stroke="#dfe7f2" stroke-width="2.6"/></g>`;
+      case 'pick': return `<g transform="translate(86,96) rotate(30)"><rect x="-2" y="-4" width="4" height="34" rx="2" fill="#7a4a1e"/><path d="M-16 -4 Q0 -12 16 -4 L14 -1 Q0 -7 -14 -1Z" fill="#9aa7b4" stroke="#4a5560" stroke-width="1.2"/></g><g transform="translate(40,108) scale(.3)">${inner(gemSVG(2, 64))}</g>`;
+      case 'amulet': return `<path d="M50 84 Q60 100 70 84" fill="none" stroke="${P.trim}" stroke-width="1.6"/><g transform="translate(60,100)"><circle r="7" fill="#7a3fd0" stroke="${P.trim}" stroke-width="1.8"/><circle r="3.4" fill="#e3c6ff"/></g><g fill="${P.trim}"><circle cx="40" cy="98" r="1.4"/><circle cx="84" cy="110" r="1.4"/><circle cx="30" cy="114" r="1"/></g>`;
+      case 'coins': return `<g>${[[40, 114], [48, 110], [56, 116], [72, 112]].map(p => `<ellipse cx="${p[0]}" cy="${p[1]}" rx="6" ry="4" fill="#f3c64a" stroke="#9a6510" stroke-width="1.2"/>`).join('')}<path d="M76 92 h18 v14 h-18z" fill="#8a4a1a" stroke="#4a2408" stroke-width="1.4"/><path d="M76 92 q9 -8 18 0" fill="#a65a22" stroke="#4a2408" stroke-width="1.4"/><rect x="83" y="96" width="4" height="5" fill="#f3c64a"/></g>`;
+    }
+    return '';
+  }
+  /* merchant(P, n, mood, crop) — crop 'portrait' = head and shoulders; 'body' = unframed half-body (scenes); default = framed half-body portrait */
+  function merchant(P, n, mood, crop) {
+    mood = mood || 'idle'; const u = P.id + mood[0] + (crop ? crop[0] : 'f');
+    const rl = sh(P.robe, -.5);
+    const defs = `<defs>${rg('mk' + u, [sh(P.skin, .25), P.skin, sh(P.skin, -.15)], .4, .3, .8)}${rg('ie' + u, [sh(P.eye, .5), P.eye], .35, .3, .8)}${lg('rb' + u, [sh(P.robe, .25), P.robe, sh(P.robe, -.3)], .4, 1)}${rg('bg' + u, [sh(P.color, .55), sh(P.color, -.1), sh(P.color, -.55)], .5, .3, .9)}${lg('gd' + u, GOLD, 1, 1)}</defs>`;
+    const shoulders = P.plump ? 'M22 140 C22 100 40 88 60 88 C80 88 98 100 98 140Z' : 'M26 140 C26 102 42 90 60 90 C78 90 94 102 94 140Z';
+    const body = `<rect x="53" y="72" width="14" height="16" rx="5" fill="${sh(P.skin, -.12)}"/>
+      <path d="${shoulders}" fill="url(#rb${u})" stroke="${rl}" stroke-width="1.6"/>
+      <path d="M48 90 L60 110 L72 90" fill="${P.robe2}" stroke="${rl}" stroke-width="1.2"/><path d="M42 92 Q60 104 78 92" fill="none" stroke="${P.trim}" stroke-width="3"/>
+      <path d="M34 106 Q36 124 34 140 M86 106 Q84 124 86 140" stroke="${P.trim}" stroke-width="1.6" fill="none" opacity=".8"/>
+      <g fill="${P.trim}" opacity=".9">${[0, 1, 2].map(i => `<circle cx="60" cy="${116 + i * 8}" r="1.8"/>`).join('')}</g>
+      ${P.hairS === 'hood' ? `<path d="M30 102 Q60 118 90 102" fill="none" stroke="${P.trim}" stroke-width="1.4" stroke-dasharray="2 3"/>` : ''}`;
+    const hands = `<ellipse cx="${mood === 'win' ? 30 : 44}" cy="${mood === 'win' ? 84 : 118}" rx="6" ry="5" fill="url(#mk${u})" stroke="${sh(P.skin, -.55)}" stroke-width="1"/><ellipse cx="${mood === 'win' ? 90 : 76}" cy="${mood === 'win' ? 84 : 118}" rx="6" ry="5" fill="url(#mk${u})" stroke="${sh(P.skin, -.55)}" stroke-width="1"/>`;
+    const content = `${body}${hands}${prop(P)}${hairBack(P)}${mFace(P, mood, u)}${hairFront(P)}${headwear(P)}`;
+    if (crop === 'portrait') return `<svg viewBox="22 10 76 76" width="${n}" height="${n}" role="img" aria-label="${P.name}">${defs}${content}</svg>`;
+    if (crop === 'body') return `<svg viewBox="0 0 120 140" width="${n}" height="${(n * 140 / 120).toFixed(0)}" role="img" aria-label="${P.name}">${defs}${content}</svg>`;
+    const arch = 'M8 146 V50 C8 20 30 4 60 4 C90 4 112 20 112 50 V146Z';
+    const frame = `<path d="${arch}" fill="url(#bg${u})"/><g opacity=".22" fill="#fff">${[[24, 40], [96, 34], [30, 80], [92, 74], [60, 14]].map(p => `<path d="M${p[0]} ${p[1] - 4} l1.2 2.8 2.8 1.2 -2.8 1.2 -1.2 2.8 -1.2 -2.8 -2.8 -1.2 2.8 -1.2z"/>`).join('')}</g>`;
+    const border = `<path d="${arch}" fill="none" stroke="url(#gd${u})" stroke-width="6"/><path d="M14 146 V51 C14 25 34 10 60 10 C86 10 106 25 106 51 V146" fill="none" stroke="#fff3" stroke-width="1.2"/>
+      <g transform="translate(60,6)"><path d="M-9 0 L0 -6 L9 0 L0 7Z" fill="${P.color}" stroke="url(#gd${u})" stroke-width="2"/></g><rect x="4" y="140" width="112" height="12" rx="3" fill="url(#gd${u})" stroke="#7a5410" stroke-width="1"/>`;
+    return `<svg viewBox="0 -4 120 158" width="${n}" height="${(n * 158 / 120).toFixed(0)}" role="img" aria-label="${P.name}">${defs}<clipPath id="cl${u}"><path d="${arch}"/></clipPath>${frame}<g clip-path="url(#cl${u})">${content}</g>${border}</svg>`;
+  }
+  const characters = MER.map(P => ({ id: P.id, name: P.name, sym: P.sym, color: P.color, bio: P.bio,
+    svg: (n, mood) => merchant(P, n, mood, 'portrait'), full: (n, mood) => merchant(P, n, mood) }));
+  const guideChar = (n, mood) => merchant(GUIDE, n, mood || 'happy', 'portrait');
+
+  /* ---------------- nobles (10, varied from id) ---------------- */
+  const NSK = ['#f1c9a5', '#c68a5c', '#8d5524', '#f6dccb', '#a8714a'], NHR = ['#2a1a10', '#e8e2d6', '#b5652a', '#141018', '#d9b26a'], NRB = ['#6a1b9a', '#1f4fb8', '#9b2335', '#2f6f4e', '#7a4a10'];
+  const NOBLE_NAMES = ['Queen Amara', 'King Bastian', 'Duchess Lila', 'Prince Oren', 'Lady Sefa', 'Duke Marlo', 'Princess Ione', 'Count Rafi', 'Baroness Tova', 'Lord Emrys'];
+  function noble(id, n) {
+    const P = { id: 'nb' + id, name: NOBLE_NAMES[id % 10], skin: NSK[id % 5], hair: NHR[(id * 3) % 5], hairS: id % 2 ? 'short' : 'waves', eye: '#3a2414', robe: NRB[(id * 2) % 5], lash: id % 2 ? 0 : 1, beard: id % 4 === 1 ? 1 : 0 };
+    const u = P.id, crown = id % 3 === 0 ? `<path d="M42 28 L46 12 L53 22 L60 8 L67 22 L74 12 L78 28Z" fill="url(#gd${u}n)" stroke="#7a5410" stroke-width="1.3"/><circle cx="60" cy="12" r="2.6" fill="#e63946"/>`
+      : id % 3 === 1 ? `<path d="M44 28 Q60 14 76 28 L74 20 L66 24 L60 14 L54 24 L46 20Z" fill="url(#gd${u}n)" stroke="#7a5410" stroke-width="1.3"/><circle cx="60" cy="17" r="2.4" fill="#3a86ff"/>`
+        : `<path d="M44 26 Q60 20 76 26 L76 30 Q60 24 44 30Z" fill="url(#gd${u}n)" stroke="#7a5410" stroke-width="1.2"/><circle cx="60" cy="24" r="2.6" fill="#2dc653" stroke="#fff"/>`;
+    return `<svg viewBox="22 4 76 82" width="${n}" height="${(n * 82 / 76).toFixed(0)}" role="img" aria-label="${P.name}"><defs>${rg('mk' + u + 'i', [sh(P.skin, .25), P.skin, sh(P.skin, -.15)], .4, .3, .8)}${rg('ie' + u + 'i', ['#7a5a3a', '#3a2414'])}${lg('rb' + u + 'i', [sh(P.robe, .25), P.robe, sh(P.robe, -.3)])}${lg('gd' + u + 'n', GOLD, 1, 1)}</defs>
+      <path d="M26 90 C26 76 42 72 60 72 C78 72 94 76 94 90Z" fill="url(#rb${u}i)"/><path d="M40 76 Q60 86 80 76" stroke="#fff3d6" stroke-width="4" fill="none"/><path d="M40 76 Q60 86 80 76" stroke="#f3c64a" stroke-width="1.4" fill="none"/>
+      ${hairBack(P)}${mFace(P, 'happy', u + 'i')}${hairFront(P)}${crown}</svg>`;
+  }
+
+  /* ---------------- card vignettes (level × bonus colour) ---------------- */
+  const cache = {};
+  function cardArt(lvl, g) {
+    const k = lvl + '_' + g; if (cache[k]) return cache[k];
+    const [l, m] = GEMC[g], id = 'ca' + k;
+    const sky = lvl === 1 ? ['#3a2a1a', '#6b4a2a'] : lvl === 2 ? ['#2a1d40', '#5a3f7a'] : ['#13254f', '#3b62b0'];
+    let scene;
+    if (lvl === 1) scene = `<path d="M0 60 L0 34 Q20 10 50 22 Q80 6 100 30 L100 60Z" fill="#5a3a20"/><path d="M30 60 L30 38 Q50 22 70 38 L70 60Z" fill="#1a0f08"/><path d="M33 38 h34 M36 38 v22 M64 38 v22" stroke="#8a5a2a" stroke-width="3"/>${[[18, 40], [80, 36], [50, 50]].map(p => `<path d="M${p[0]} ${p[1]} l5 -7 5 7 -5 6z" fill="${m}" stroke="${l}" stroke-width=".8"/>`).join('')}<rect x="44" y="50" width="14" height="8" rx="2" fill="#7a4a1e"/><circle cx="46" cy="59" r="2" fill="#333"/><circle cx="56" cy="59" r="2" fill="#333"/>`;
+    else if (lvl === 2) scene = `<rect x="0" y="40" width="100" height="20" fill="#3a2440"/><rect x="10" y="20" width="44" height="26" fill="#6b4a2a" stroke="#2a1a10" stroke-width="1.2"/><path d="M8 20 L32 6 L56 20Z" fill="#8a2a3a" stroke="#2a1a10" stroke-width="1.2"/><rect x="18" y="28" width="10" height="10" fill="#ffd36b"/><rect x="36" y="28" width="10" height="18" fill="#2a1a10"/><circle cx="76" cy="40" r="9" fill="#9aa7b4" stroke="#4a5560" stroke-width="1.4"/><path d="M76 31 v18 M67 40 h18" stroke="#4a5560" stroke-width="1.2"/><path d="M70 22 l6 -8 6 8 -6 7z" fill="${m}" stroke="${l}" stroke-width="1"/>`;
+    else scene = `<rect x="0" y="44" width="100" height="16" fill="#e8dcc0"/><path d="M14 44 V22 Q14 12 24 12 Q34 12 34 22 V44 M66 44 V22 Q66 12 76 12 Q86 12 86 22 V44" fill="#f6eedc" stroke="#b8a070" stroke-width="1.2"/><path d="M40 44 V16 Q50 2 60 16 V44Z" fill="#fff6e0" stroke="#b8a070" stroke-width="1.2"/><circle cx="50" cy="8" r="3" fill="#f3c64a"/><path d="M44 36 l6 -9 6 9 -6 8z" fill="${m}" stroke="#fff" stroke-width="1"/><g fill="#f3c64a">${[20, 80].map(x => `<path d="M${x} 6 l1.2 2.6 2.6 1.2 -2.6 1.2 -1.2 2.6 -1.2 -2.6 -2.6 -1.2 2.6 -1.2z"/>`).join('')}</g>`;
+    cache[k] = `<svg viewBox="0 0 100 60" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>${lg(id, sky)}${rg(id + 'g', [m + '99', m + '00'], .5, .6, .6)}</defs><rect width="100" height="60" fill="url(#${id})"/><rect width="100" height="60" fill="url(#${id}g)"/>${scene}</svg>`;
+    return cache[k];
+  }
+
+  /* ---------------- logo set ---------------- */
+  function crest(uid, s) {
+    return `<g transform="scale(${s || 1})"><path d="M0 -70 C30 -70 52 -60 60 -50 C60 0 40 40 0 62 C-40 40 -60 0 -60 -50 C-52 -60 -30 -70 0 -70Z" fill="url(#cr${uid})" stroke="url(#lgG${uid})" stroke-width="8"/>
+      <path d="M0 -58 C24 -58 42 -50 48 -42 C48 -2 32 28 0 48 C-32 28 -48 -2 -48 -42 C-42 -50 -24 -58 0 -58Z" fill="none" stroke="#fff4" stroke-width="2"/>
+      <g transform="translate(-26,-36) scale(.82)">${inner(gemSVG(1, 64))}</g><g transform="translate(-8,-4) scale(.95)">${inner(gemSVG(0, 64))}</g>
+      <path d="M-34 -78 L-24 -104 L-10 -86 L0 -112 L10 -86 L24 -104 L34 -78Z" fill="url(#lgG${uid})" stroke="#5a3a08" stroke-width="3"/><g fill="#e63946" stroke="#fff6"><circle cx="0" cy="-104" r="5"/><circle cx="-24" cy="-98" r="3.5" fill="#2dc653"/><circle cx="24" cy="-98" r="3.5" fill="#3a86ff"/></g></g>`;
+  }
+  function word(txt, x, y, fs, uid, ls) {
+    const t = (dx, dy, fill, extra) => `<text x="${x + dx}" y="${y + dy}" text-anchor="middle" font-size="${fs}" font-family="Georgia,'Palatino Linotype','Book Antiqua','Times New Roman',serif" font-weight="700" letter-spacing="${ls || 4}" fill="${fill}" ${extra || ''}>${txt}</text>`;
+    let g = ''; for (let k = 8; k > 0; k--) g += t(0, k * 1.2, k > 6 ? '#1a0f02' : '#6b4410', k === 8 ? 'stroke="#1a0f02" stroke-width="10" stroke-linejoin="round"' : '');
+    return g + t(0, 0, `url(#lgG${uid})`, 'stroke="#3a2404" stroke-width="5" stroke-linejoin="round" paint-order="stroke"') + t(0, 0, `url(#lgS${uid})`);
+  }
+  const lgDefs = (uid) => `${lg('lgG' + uid, ['#fffbe0', '#ffd95a', '#d99a1e', '#a8650c', '#ffe58a'])}<linearGradient id="lgS${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".8"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient>${rg('cr' + uid, ['#3a5ad0', '#1a2a7a', '#0a1240'], .5, .35, .8)}${rg('lgB' + uid, ['#2f3f8a', '#141c4a', '#070b22'], .5, .4, .8)}`;
+  function logo(variant) {
+    const uid = variant || 'full', plate = variant !== 'transparent';
+    const bg = plate ? `<rect x="14" y="14" width="972" height="492" rx="40" fill="url(#lgB${uid})" stroke="url(#lgG${uid})" stroke-width="10"/><rect x="30" y="30" width="940" height="460" rx="30" fill="none" stroke="#ffd95a55" stroke-width="2" stroke-dasharray="2 8"/>
+      <g fill="#ffe58a">${[[90, 90, 7], [910, 100, 9], [120, 420, 6], [880, 410, 8], [240, 70, 4], [760, 60, 5]].map(p => `<path d="M${p[0]} ${p[1] - p[2]} l${p[2] * .3} ${p[2] * .7} ${p[2] * .7} ${p[2] * .3} -${p[2] * .7} ${p[2] * .3} -${p[2] * .3} ${p[2] * .7} -${p[2] * .3} -${p[2] * .7} -${p[2] * .7} -${p[2] * .3} ${p[2] * .7} -${p[2] * .3}z"/>`).join('')}</g>` : '';
+    const ribbon = `<g transform="translate(500,462)"><path d="M-310 -26 L-262 -32 L-262 28 L-310 22 L-290 -2Z M310 -26 L262 -32 L262 28 L310 22 L290 -2Z" fill="#0b3a6a" stroke="#d99a1e" stroke-width="4" stroke-linejoin="round"/><path d="M-270 -38 Q0 -56 270 -38 L270 26 Q0 8 -270 26Z" fill="#1f6fb0" stroke="url(#lgG${uid})" stroke-width="5"/><text x="0" y="6" text-anchor="middle" font-size="30" font-family="Georgia,serif" font-weight="700" letter-spacing="8" fill="#fffbe0">· A MERCHANT'S DYNASTY ·</text></g>`;
+    const gemsRow = [0, 1, 2, 3, 4].map((g, i) => `<g transform="translate(${328 + i * 76},${282}) scale(.62)">${inner(gemSVG(g, 64))}</g>`).join('');
+    return `<svg viewBox="0 0 1000 520" role="img" aria-label="Gemstone Empire"><defs>${lgDefs(uid)}</defs>${bg}<g transform="translate(500,150) scale(.8)">${crest(uid, 1)}</g>${word('GEMSTONE', 500, 268, 128, uid, 8)}${gemsRow}${word('EMPIRE', 500, 410, 116, uid, 22)}${ribbon}</svg>`;
+  }
+  const icon = () => `<svg viewBox="-70 -120 140 190" xmlns="http://www.w3.org/2000/svg"><defs>${lgDefs('i')}</defs>${crest('i', 1)}</svg>`;
+  const compact = () => `<svg viewBox="0 0 400 400" role="img" aria-label="Gemstone Empire"><defs>${lgDefs('c')}</defs><circle cx="200" cy="200" r="190" fill="url(#lgBc)" stroke="url(#lgGc)" stroke-width="12"/><g transform="translate(200,190)">${crest('c', 1.25)}</g>${word('GEMSTONE', 200, 330, 52, 'c', 4)}${word('EMPIRE', 200, 372, 34, 'c', 10)}</svg>`;
+
+  /* ---------------- scenes ---------------- */
+  function market(w, hgt, o) {
+    o = o || {}; const id = o.id || 'm';
+    const arch = (x, wid, top) => `<path d="M${x} ${hgt} V${top + wid * .5} Q${x} ${top} ${x + wid / 2} ${top} Q${x + wid} ${top} ${x + wid} ${top + wid * .5} V${hgt}Z" fill="#1a1440" opacity=".55"/><path d="M${x} ${hgt} V${top + wid * .5} Q${x} ${top} ${x + wid / 2} ${top} Q${x + wid} ${top} ${x + wid} ${top + wid * .5} V${hgt}" fill="none" stroke="#d9b26a" stroke-width="${wid * .05}"/>`;
+    const lantern = (x, y, s, i) => `<g transform="translate(${x.toFixed(0)},${y.toFixed(0)}) scale(${s})"><path d="M0 -80 V-30" stroke="#8a6a2a" stroke-width="2"/><g class="bob" style="animation-delay:${i * .3}s"><circle cy="0" r="46" fill="url(#lan${id})"/><path d="M-14 -30 h28 l8 12 v34 l-8 12 h-28 l-8 -12 v-34z" fill="#ffcf6a" stroke="#8a5a10" stroke-width="3"/><path d="M-6 -30 v58 M6 -30 v58" stroke="#c48a1a" stroke-width="2"/></g></g>`;
+    const stall = (x, y, s, g1, g2, cloth) => `<g transform="translate(${x},${y}) scale(${s})"><path d="M-120 0 L-100 -60 L100 -60 L120 0Z" fill="${cloth}" stroke="${sh(cloth, -.5)}" stroke-width="3"/>${[0, 1, 2, 3, 4, 5].map(i => `<path d="M${-120 + i * 40} 0 q20 18 40 0" fill="${i % 2 ? '#fff3d6' : cloth}" stroke="${sh(cloth, -.5)}" stroke-width="2"/>`).join('')}<rect x="-110" y="60" width="220" height="70" rx="6" fill="#5a3418" stroke="#2a1608" stroke-width="3"/><rect x="-104" y="52" width="208" height="14" rx="4" fill="#7a4a22"/>${[-80, -40, 0, 40, 80].map((gx, i) => `<g transform="translate(${gx - 16},${22}) scale(.5)">${inner(gemSVG([g1, g2, 3, g1, g2][i], 64))}</g>`).join('')}<path d="M-100 0 V60 M100 0 V60" stroke="#5a3418" stroke-width="6"/></g>`;
+    const people = (o.people || ['ruby', 'auric', 'azure']).map((pid, i) => { const P = MER.find(m => m.id === pid); return `<g transform="translate(${(w * [.02, .44, .84][i] + (o.id === 'menu' ? 0 : w * [.1, 0, -.1][i])).toFixed(0)},${(hgt * .5).toFixed(0)}) scale(${(hgt / 440).toFixed(3)})"><g class="bob" style="animation-delay:${i * .4}s">${inner(merchant(P, 120, i === 1 ? 'happy' : 'idle', 'body'))}</g></g>`; }).join('');
+    return `<svg viewBox="0 0 ${w} ${hgt}" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><defs>${lg('nt' + id, ['#0a0f2e', '#1d1a55', '#4a2a6a'])}${rg('lan' + id, ['#ffd36bcc', '#ffb34700'], .5, .5, .5)}${lg('fl' + id, ['#3a2030', '#1a0f18'])}${rg('glow' + id, ['#ffcf6a40', '#ffcf6a00'], .5, .55, .6)}</defs>
+      <rect width="${w}" height="${hgt}" fill="url(#nt${id})"/>
+      <g>${Array.from({ length: 40 }, (_, i) => `<circle class="twinkle" style="animation-delay:${(i % 9) * .3}s" cx="${(i * 137) % w}" cy="${((i * 59) % (hgt * .4)).toFixed(0)}" r="${1 + (i % 3)}" fill="#fff"/>`).join('')}</g>
+      <circle cx="${w * .86}" cy="${hgt * .12}" r="${hgt * .06}" fill="#fff6d8"/>
+      ${[0, 1, 2, 3, 4, 5].map(i => arch(i * w / 6 + w * .01, w / 6 - w * .02, hgt * .2)).join('')}
+      <rect x="0" y="${hgt * .78}" width="${w}" height="${hgt * .22}" fill="url(#fl${id})"/><path d="M0 ${hgt * .78} H${w}" stroke="#d9b26a" stroke-width="4"/>
+      ${Array.from({ length: 12 }, (_, i) => `<path d="M${(i * w / 12).toFixed(0)} ${hgt} L${((i + .5) * w / 12).toFixed(0)} ${hgt * .78}" stroke="#d9b26a22" stroke-width="2"/>`).join('')}
+      <path d="M0 ${hgt * .1} Q${w / 2} ${hgt * .26} ${w} ${hgt * .1}" fill="none" stroke="#8a6a2a" stroke-width="3"/>
+      ${[0.12, 0.32, 0.5, 0.68, 0.88].map((t, i) => lantern(w * t, hgt * .1 + 4 * hgt * .16 * t * (1 - t) + hgt * .1, hgt / 900, i)).join('')}
+      ${stall(w * .2, hgt * .7, hgt / 900, 0, 1, '#9b2335')}${stall(w * .8, hgt * .7, hgt / 900, 2, 3, '#1f4fb8')}
+      ${people}
+      <g>${Array.from({ length: 18 }, (_, i) => `<path class="twinkle" style="animation-delay:${(i % 7) * .35}s" d="M${(i * 211) % w} ${(hgt * .35 + (i * 97) % (hgt * .5)).toFixed(0)} l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z" fill="${GEMC[i % 5][0]}"/>`).join('')}</g>
+      <rect width="${w}" height="${hgt}" fill="url(#glow${id})"/></svg>`;
+  }
+  const menuScene = () => market(1600, 900, { id: 'menu' });
+  const modeArt = (k) => {
+    if (k === 'classic') return market(400, 220, { id: 'mc', people: ['ruby', 'azure', 'jade'] });
+    const bgc = { quick: ['#4a1a6a', '#1d1a55'], custom: ['#0b3a5a', '#13254f'], tutorial: ['#5a1a2a', '#2a1020'] }[k];
+    const body = k === 'quick' ? `${[0, 1, 2, 4, 5].map((g, i) => `<g transform="translate(${30 + i * 64},${60 + (i % 2) * 40})">${inner(gemSVG(g, 64))}</g>`).join('')}<g transform="translate(350,44)"><circle r="26" fill="#fff6e0" stroke="#d99a1e" stroke-width="5"/><path d="M0 0 V-16 M0 0 L11 7" stroke="#9b2335" stroke-width="4" stroke-linecap="round"/></g>`
+      : k === 'custom' ? `<g transform="translate(20,40) scale(1.3)">${inner(merchant(MER[3], 120, 'happy', 'body'))}</g>${[50, 100, 150].map((y, i) => `<rect x="200" y="${y}" width="170" height="10" rx="5" fill="#fff4"/><g transform="translate(${206 + i * 52},${y - 14}) scale(.55)">${inner(gemSVG(i, 64))}</g>`).join('')}`
+        : `<g transform="translate(20,40) scale(1.3)">${inner(merchant(GUIDE, 120, 'happy', 'body'))}</g><g transform="translate(200,40)">${[0, 1, 2].map(i => `<rect x="${i * 54}" y="${i * 6}" width="54" height="74" rx="6" fill="#fff6e0" stroke="#d99a1e" stroke-width="3" transform="rotate(${-8 + i * 8} ${i * 54 + 27} 90)"/>`).join('')}<g transform="translate(60,96) scale(.8)">${inner(gemSVG(1, 64))}</g></g>`;
+    return `<svg viewBox="0 0 400 220"><defs>${lg('ma' + k, bgc)}</defs><rect width="400" height="220" fill="url(#ma${k})"/><g fill="#fff6">${[[30, 30], [370, 190], [200, 20], [380, 60]].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="2"/>`).join('')}</g>${body}</svg>`;
+  };
+  const thumb = () => `<svg viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Gemstone Empire">${inner(market(1600, 900, { id: 'th' }))}<g transform="translate(300,80)">${inner(logo('transparent'))}</g></svg>`;
+
+  window.GEMART = { GEMC, MER, GUIDE, gemSVG, merchant, characters, guideChar, noble, NOBLE_NAMES, cardArt, logo, icon, compact, menuScene, modeArt, thumb, inner };
+})();
+
+</script>
+<script>
+/* Gemstone Empire rules engine: pure, deterministic. Reference: Splendor (2014 base game) structure: 40/30/20 development cards, 10 nobles, 15 prestige target.
+   All card costs are ORIGINAL, generated once from a fixed seed (not copied from any edition). State is JSON. apply(state, action) mutates and returns events. */
+(function (root) {
+  'use strict';
+  const E = {};
+  E.GEMS = [{ id: 0, name: 'Ruby', color: '#e63946', sym: '◆' }, { id: 1, name: 'Sapphire', color: '#3a86ff', sym: '●' }, { id: 2, name: 'Emerald', color: '#2dc653', sym: '▲' }, { id: 3, name: 'Diamond', color: '#e9f1f7', sym: '✦' }, { id: 4, name: 'Onyx', color: '#3b3f4a', sym: '■' }, { id: 5, name: 'Gold', color: '#ffc300', sym: '★' }];
+  E.VERSION = 1;
+  function mk(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  // ---- fixed original card set ----
+  E.CARDS = []; E.NOBLES = [];
+  (function gen() {
+    const r = mk(20261223), spec = { 1: { n: 8, tot: [3, 3, 4, 4, 5], k: [2, 3], max: 4 }, 2: { n: 6, tot: [5, 6, 6, 7, 8], k: [2, 3], max: 5 }, 3: { n: 4, tot: [7, 8, 8, 9, 10], k: [3, 4], max: 6 } };
+    for (let lvl = 1; lvl <= 3; lvl++) for (let b = 0; b < 5; b++) for (let i = 0; i < spec[lvl].n; i++) {
+      const sp = spec[lvl]; let t = sp.tot[Math.floor(r() * sp.tot.length)], k = sp.k[Math.floor(r() * sp.k.length)];
+      if (lvl === 1 && i === 0) { t = 4; k = 1; } if (lvl === 2 && i === 0) { t = 6; k = 1; } if (lvl === 3 && i === 0) { t = 7; k = 1; }
+      const cols = [0, 1, 2, 3, 4].filter(c => c !== b).sort(() => r() - 0.5).slice(0, k), cost = [0, 0, 0, 0, 0];
+      cols.forEach(c => { cost[c] = 1; }); for (let q = k; q < t; q++) { let c = cols[Math.floor(r() * k)], g = 0; while (cost[c] >= sp.max && g++ < 9) c = cols[Math.floor(r() * k)]; cost[c]++; }
+      const tot = cost.reduce((x, y) => x + y, 0), pts = lvl === 1 ? (tot >= 5 || (k === 1 && i === 0) ? 1 : 0) : lvl === 2 ? (tot <= 5 ? 1 : tot <= 7 ? 2 : 3) : (tot <= 7 ? 3 : tot <= 9 ? 4 : 5);
+      E.CARDS.push({ id: E.CARDS.length, lvl, bonus: b, pts, cost });
+    }
+    for (let a = 0; a < 5; a++) E.NOBLES.push({ id: a, pts: 3, req: [0, 1, 2, 3, 4].map(c => (c === a || c === (a + 1) % 5) ? 4 : 0) });
+    for (let a = 0; a < 5; a++) E.NOBLES.push({ id: 5 + a, pts: 3, req: [0, 1, 2, 3, 4].map(c => (c === a || c === (a + 2) % 5 || c === (a + 3) % 5) ? 3 : 0) });
+  })();
+  function rnd(s) { s.rs = (s.rs + 0x6D2B79F5) >>> 0; let t = s.rs; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
+  E.clone = (s) => JSON.parse(JSON.stringify(s));
+  const sum = (a) => a.reduce((x, y) => x + y, 0);
+  /* cfg {players:2-4, target:15, nobles:null|n} */
+  E.newGame = function (cfg, seed) {
+    const c = Object.assign({ players: 3, target: 15 }, cfg), n = c.players, per = n === 2 ? 4 : n === 3 ? 5 : 7;
+    const s = { v: E.VERSION, rs: seed >>> 0, cfg: c, bank: [per, per, per, per, per, 5], decks: [[], [], []], market: [[], [], []], nobles: [], players: [], turn: 0, pending: null, endAt: -1, over: false, result: null, log: [], turns: 0 };
+    for (let l = 1; l <= 3; l++) { const ids = E.CARDS.filter(x => x.lvl === l).map(x => x.id); for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(rnd(s) * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; } s.decks[l - 1] = ids; for (let k = 0; k < 4; k++) s.market[l - 1].push(ids.pop()); }
+    const nb = E.NOBLES.map(x => x.id); for (let i = nb.length - 1; i > 0; i--) { const j = Math.floor(rnd(s) * (i + 1)); [nb[i], nb[j]] = [nb[j], nb[i]]; }
+    s.nobles = nb.slice(0, c.nobles != null ? c.nobles : n + 1);
+    for (let i = 0; i < n; i++) s.players.push({ tok: [0, 0, 0, 0, 0, 0], cards: [], res: [], nobles: [], pts: 0 });
+    return s;
+  };
+  E.bonuses = (p) => { const b = [0, 0, 0, 0, 0]; p.cards.forEach(id => b[E.CARDS[id].bonus]++); return b; };
+  E.points = (p) => sum(p.cards.map(id => E.CARDS[id].pts)) + sum(p.nobles.map(id => E.NOBLES[id].pts));
+  /* payment plan for a card: returns tokens array to pay or null */
+  E.payment = function (p, card) {
+    const b = E.bonuses(p), pay = [0, 0, 0, 0, 0, 0]; let gold = p.tok[5];
+    for (let c = 0; c < 5; c++) { const need = Math.max(0, card.cost[c] - b[c]), use = Math.min(need, p.tok[c]); pay[c] = use; const rest = need - use; if (rest > gold) return null; gold -= rest; pay[5] += rest; }
+    return pay;
+  };
+  E.missing = (p, card) => { const b = E.bonuses(p); let m = 0; for (let c = 0; c < 5; c++) m += Math.max(0, card.cost[c] - b[c] - p.tok[c]); return Math.max(0, m - p.tok[5]); };
+  const combos = (arr, k) => { const out = []; (function rec(st, cur) { if (cur.length === k) { out.push(cur.slice()); return; } for (let i = st; i < arr.length; i++) { cur.push(arr[i]); rec(i + 1, cur); cur.pop(); } })(0, []); return out; };
+  E.legalActions = function (s) {
+    if (s.over) return [];
+    const p = s.players[s.turn], acts = [];
+    if (s.pending) {
+      if (s.pending.type === 'discard') p.tok.forEach((n, g) => { if (n > 0) acts.push({ t: 'discard', gem: g }); });
+      else s.pending.options.forEach(id => acts.push({ t: 'noble', id }));
+      return acts;
+    }
+    const av = [0, 1, 2, 3, 4].filter(g => s.bank[g] > 0), k = Math.min(3, av.length);
+    if (k > 0) combos(av, k).forEach(c => acts.push({ t: 'take3', gems: c }));
+    for (let g = 0; g < 5; g++) if (s.bank[g] >= 4) acts.push({ t: 'take2', gem: g });
+    if (p.res.length < 3) { for (let l = 0; l < 3; l++) { s.market[l].forEach((id, i) => acts.push({ t: 'reserve', level: l, idx: i })); if (s.decks[l].length) acts.push({ t: 'reserve', level: l, deck: true }); } }
+    for (let l = 0; l < 3; l++) s.market[l].forEach((id, i) => { if (E.payment(p, E.CARDS[id])) acts.push({ t: 'buy', src: 'market', level: l, idx: i }); });
+    p.res.forEach(id => { if (E.payment(p, E.CARDS[id])) acts.push({ t: 'buy', src: 'res', id }); });
+    if (!acts.length) acts.push({ t: 'pass' });
+    return acts;
+  };
+  const same = (a, b) => a.t === b.t && a.gem === b.gem && a.level === b.level && a.idx === b.idx && a.id === b.id && a.src === b.src && !!a.deck === !!b.deck && (a.gems || []).join() === (b.gems || []).join();
+  E.isLegal = (s, a) => E.legalActions(s).some(x => same(x, a));
+  function refill(s, l, idx) { s.market[l].splice(idx, 1); if (s.decks[l].length) s.market[l].splice(idx, 0, s.decks[l].pop()); }
+  E.apply = function (s, a) {
+    if (a.gems) a = Object.assign({}, a, { gems: a.gems.slice().sort((x, y) => x - y) });
+    if (!E.isLegal(s, a)) throw new Error('illegal action ' + JSON.stringify(a));
+    const ev = [], pi = s.turn, p = s.players[pi]; let endTurn = true;
+    if (a.t === 'take3') { a.gems.forEach(g => { s.bank[g]--; p.tok[g]++; }); ev.push({ e: 'take', player: pi, gems: a.gems.slice() }); }
+    else if (a.t === 'take2') { s.bank[a.gem] -= 2; p.tok[a.gem] += 2; ev.push({ e: 'take', player: pi, gems: [a.gem, a.gem] }); }
+    else if (a.t === 'reserve') {
+      let id; if (a.deck) id = s.decks[a.level].pop(); else { id = s.market[a.level][a.idx]; refill(s, a.level, a.idx); }
+      p.res.push(id); if (s.bank[5] > 0) { s.bank[5]--; p.tok[5]++; } ev.push({ e: 'reserve', player: pi, card: id, hidden: !!a.deck });
+    } else if (a.t === 'buy') {
+      let id; if (a.src === 'res') { id = a.id; p.res.splice(p.res.indexOf(id), 1); } else id = s.market[a.level][a.idx];
+      const pay = E.payment(p, E.CARDS[id]); pay.forEach((n, g) => { p.tok[g] -= n; s.bank[g] += n; });
+      if (a.src !== 'res') refill(s, a.level, a.idx); p.cards.push(id); ev.push({ e: 'buy', player: pi, card: id });
+    } else if (a.t === 'discard') { p.tok[a.gem]--; s.bank[a.gem]++; s.pending.n--; ev.push({ e: 'discard', player: pi, gem: a.gem }); if (s.pending.n > 0) endTurn = false; else s.pending = null; }
+    else if (a.t === 'noble') { visit(s, a.id, ev); s.pending = null; }
+    else if (a.t === 'pass') ev.push({ e: 'pass', player: pi });
+    if (a.t !== 'discard' && a.t !== 'noble' && sum(p.tok) > 10) { s.pending = { type: 'discard', n: sum(p.tok) - 10 }; endTurn = false; }
+    if (endTurn && !s.pending) {
+      const b = E.bonuses(p), el = s.nobles.filter(id => E.NOBLES[id].req.every((r, c) => b[c] >= r));
+      if (el.length === 1) visit(s, el[0], ev); else if (el.length > 1) { s.pending = { type: 'noble', options: el }; endTurn = false; }
+    }
+    if (endTurn && !s.pending) finishTurn(s, ev);
+    s.log = ev; return ev;
+  };
+  function visit(s, id, ev) { s.nobles.splice(s.nobles.indexOf(id), 1); s.players[s.turn].nobles.push(id); ev.push({ e: 'noble', player: s.turn, noble: id }); }
+  function finishTurn(s, ev) {
+    const p = s.players[s.turn]; p.pts = E.points(p); s.turns++;
+    if (s.endAt < 0 && p.pts >= s.cfg.target) { s.endAt = s.players.length - 1; ev.push({ e: 'lastround', player: s.turn }); }
+    if (s.endAt >= 0 && s.turn === s.endAt) { endGame(s, ev); return; }
+    s.turn = (s.turn + 1) % s.players.length;
+    if (s.turns > 600) endGame(s, ev); // safety: absurdly long stalled games end
+  }
+  function endGame(s, ev) {
+    s.players.forEach(q => { q.pts = E.points(q); });
+    const best = Math.max(...s.players.map(q => q.pts)), tied = s.players.map((q, i) => [i, q]).filter(x => x[1].pts === best), fewest = Math.min(...tied.map(x => x[1].cards.length));
+    s.over = true; s.result = { pts: s.players.map(q => q.pts), winners: tied.filter(x => x[1].cards.length === fewest).map(x => x[0]) };
+    ev.push({ e: 'end', result: s.result });
+  }
+  root.GEM = E; if (typeof module !== 'undefined') module.exports = E;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* Gemstone Empire AI: heuristic planner (target card, noble progress, blocking). Levels add noise/foresight; styles bias strategy. Pure. */
+(function (root) {
+  'use strict';
+  const E = root.GEM || require('./engine.js'), A = {};
+  function rng(seed) { let a = seed >>> 0; return () => { a = (a * 1664525 + 1013904223) >>> 0; return a / 4294967296; }; }
+  A.cardValue = function (s, p, id, style) {
+    const c = E.CARDS[id], b = E.bonuses(p); let v = c.pts * 2.4 + 1;
+    s.nobles.forEach(n => { const r = E.NOBLES[n].req; if (r[c.bonus] > b[c.bonus]) v += 1.3; });
+    const need = [0, 1, 2, 3, 4].reduce((x, g) => x + (b[g] < 4 && c.cost[g] > 0 ? 0 : 0), 0); v += need;
+    if (c.lvl === 1) v += style === 'cautious' ? 1.4 : 0.6; if (c.lvl === 3) v += style === 'risky' ? 2 : 0;
+    if (p.cards.length < 6 && style !== 'risky') v += 0.8; return v;
+  };
+  A.choose = function (s, level, style, seed) {
+    const r = rng(seed || s.rs), acts = E.legalActions(s), p = s.players[s.turn], b = E.bonuses(p);
+    if (s.pending) {
+      if (s.pending.type === 'noble') return { action: acts[0], why: 'choose a noble' };
+      const target = bestTarget(); const keep = target ? target.cost.map((c, g) => Math.max(0, c - b[g])) : [0, 0, 0, 0, 0];
+      let best = null; acts.forEach(a => { const g = a.gem, sc = (g === 5 ? 100 : 0) + (g < 5 ? keep[g] * 5 + (p.tok[g] <= keep[g] ? 5 : 0) : 0) - p.tok[g] * 0.1 + r() * 0.01; if (!best || sc < best.sc) best = { a, sc }; });
+      return { action: best.a, why: 'discard the least useful gem' };
+    }
+    if (level === 'easy' && r() < 0.3) { const sens = acts.filter(a => a.t === 'buy' || a.t === 'take3'); const pick = sens.length ? sens[Math.floor(r() * sens.length)] : acts[Math.floor(r() * acts.length)]; return { action: pick, why: 'a quick guess' }; }
+    function cardOf(a) { return a.src === 'res' ? E.CARDS[a.id] : a.t === 'buy' ? E.CARDS[s.market[a.level][a.idx]] : a.deck ? null : E.CARDS[s.market[a.level][a.idx]]; }
+    function bestTarget() {
+      let best = null; const pool = s.market.flat().concat(p.res);
+      pool.forEach(id => { const m = E.missing(p, E.CARDS[id]), v = A.cardValue(s, p, id, style) / (m + 1.5); if (!best || v > best.v) best = { v, c: E.CARDS[id] }; }); return best && best.c;
+    }
+    const target = bestTarget(); let best = null;
+    const opp = s.players.filter((q, i) => i !== s.turn);
+    acts.forEach(a => {
+      let sc = 0;
+      if (a.t === 'buy') { const c = cardOf(a); sc = 6 + A.cardValue(s, p, c.id, style) * 1.2 - (a.src === 'res' ? 0 : 0); }
+      else if (a.t === 'take3' || a.t === 'take2') {
+        const gems = a.t === 'take2' ? [a.gem, a.gem] : a.gems, tmp = Object.assign({}, p, { tok: p.tok.slice() }); gems.forEach(g => { tmp.tok[g]++; });
+        sc = target ? (E.missing(p, target) - E.missing(tmp, target)) * 1.6 : 0;
+        const pool = s.market.flat().concat(p.res).map(id => E.CARDS[id]); sc += pool.reduce((x, c) => x + Math.max(0, E.missing(p, c) - E.missing(tmp, c)) * 0.12, 0);
+        if (a.t === 'take2') sc -= 0.2; if (sum(p.tok) + gems.length > 10) sc -= 1.3;
+      } else if (a.t === 'reserve') {
+        const c = a.deck ? null : E.CARDS[s.market[a.level][a.idx]]; sc = 0.4 + (s.bank[5] > 0 ? 1.2 : 0);
+        if (c) { sc += (target && c.id === target.id) ? 1.2 : 0; if (opp.some(q => E.payment(q, c))) sc += c.pts >= 3 ? 2.4 : 0.5; sc += c.pts * 0.2; } else sc -= 0.8;
+        if (style === 'risky') sc += 0.7; if (p.res.length >= 2) sc -= 1.2;
+      } else sc = -5;
+      sc += (r() - 0.5) * (level === 'easy' ? 3 : level === 'hard' ? 0.1 : 0.7);
+      if (!best || sc > best.sc) best = { a, sc };
+    });
+    const why = best.a.t === 'buy' ? 'buy a card' : best.a.t === 'reserve' ? 'reserve a card' : 'collect gems for ' + (target ? 'a target card' : 'later');
+    return { action: best.a, why };
+  };
+  const sum = (a) => a.reduce((x, y) => x + y, 0);
+  root.GEMAI = A; if (typeof module !== 'undefined') module.exports = A;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* Gemstone Empire UI + config. Uses GEM (engine), GEMAI (ai), BG (shell). Original art: SVG merchants, CSS cards. */
+(function () {
+  'use strict';
+  const E = window.GEM, AI = window.GEMAI, BG = window.BG, esc = BG.esc;
+  const GC = E.GEMS.map(g => g.color), GS = E.GEMS.map(g => g.sym), GN = E.GEMS.map(g => g.name);
+  const gem = (g, n, cls) => `<span class="gm ${cls || ''}" style="--g:${GC[g]}" title="${GN[g]}">${window.GEMART.gemSVG(g, 30)}<b class="sy">${GS[g]}</b>${n !== undefined ? `<i>${n}</i>` : ''}</span>`;
+
+  /* ---------- art (js/art.js) ---------- */
+  const ART = window.GEMART, characters = ART.characters, LOGO = ART.logo('full');
+  const gi = (g, n) => `<i class="gi">${ART.gemSVG(g, n)}</i>`;
+
+  function mount(stage, setup, saved, opt) {
+    const tut = opt.tutorial, n = setup.players.length;
+    const cfg = { players: n, target: setup.opts.target || 15, nobles: setup.opts.nobles != null && setup.opts.nobles !== 'auto' ? +setup.opts.nobles : null };
+    if (setup.mode === 'classic') { cfg.target = 15; cfg.nobles = null; } if (setup.mode === 'quick') { cfg.target = 10; cfg.nobles = Math.max(1, n - 1); }
+    let s = saved || E.newGame(cfg, setup.seed);
+    const net = opt.net, mine = (i) => net ? i === net.seat : !setup.players[i].ai; // online: only this device's seat is played here
+    if (tut && !saved) { const c = E.CARDS[s.market[0][0]]; for (let g = 0; g < 5; g++) { s.players[0].tok[g] += c.cost[g]; s.bank[g] -= c.cost[g]; } }
+    const humans = setup.players.filter(p => !p.ai).length;
+    const me = { sel: [], text: 'Welcome, merchant!', busy: false, timer: null, popup: null, noble: false, waitTimer: null, waitLong: false };
+    const nameOf = (i) => setup.players[i].name;
+    const wrap = BG.h('div', { class: 'gem-game' }); stage.append(wrap);
+    const viewer = () => { if (net) return net.seat; const c = s.turn; return !setup.players[c].ai ? c : setup.players.findIndex(p => !p.ai); };
+    const describe = (ev) => ev.map(x => ({ take: () => `${nameOf(x.player)} took ${x.gems.map(g => GN[g]).join(', ')}`, reserve: () => `${nameOf(x.player)} reserved a card${x.hidden ? ' from a deck' : ''}`, buy: () => `${nameOf(x.player)} bought a ${GN[E.CARDS[x.card].bonus]} card (${E.CARDS[x.card].pts} pts)`, noble: () => `👑 a noble visits ${nameOf(x.player)}!`, discard: () => '', pass: () => `${nameOf(x.player)} passed`, lastround: () => `🔔 ${nameOf(x.player)} reached the target — final round!` }[x.e] || (() => ''))()).filter(Boolean).join(' · ');
+
+    function cardHTML(id, o) {
+      const c = E.CARDS[id], cost = c.cost.map((v, g) => v ? `<span class="cc" style="--g:${GC[g]}" title="${GN[g]}"><b>${GS[g]}</b>${v}</span>` : '').join('');
+      return `<button class="gcard l${c.lvl} ${o.cls || ''}" style="--g:${GC[c.bonus]}" ${o.data || ''} aria-label="Level ${c.lvl} card, ${c.pts} points, gives ${GN[c.bonus]}, costs ${c.cost.map((v, g) => v ? v + ' ' + GN[g] : '').filter(Boolean).join(', ')}"><span class="art">${ART.cardArt(c.lvl, c.bonus)}</span><span class="top"><em>${c.pts || ''}</em>${gem(c.bonus, undefined, 'bonus')}</span><span class="cost">${cost}</span></button>`;
+    }
+    const nobleHTML = (id, cls, data) => { const nb = E.NOBLES[id]; return `<button class="noble ${cls || ''}" ${data || ''} aria-label="${ART.NOBLE_NAMES[id % 10]}, noble, 3 points" title="${ART.NOBLE_NAMES[id % 10]}"><span class="np">${ART.noble(id, 46)}</span><em>3★</em><span class="nr">${nb.req.map((r, g) => r ? `<span class="cc" style="--g:${GC[g]}"><b>${GS[g]}</b>${r}</span>` : '').join('')}</span></button>`; };
+    function render() {
+      const v = viewer(), cur = s.turn, isHuman = !setup.players[cur].ai && !s.over && mine(cur), P = s.players[cur];
+      const pend = s.pending && isHuman ? s.pending : null;
+      const rows = [2, 1, 0].map(l => `<div class="mrow"><div class="deck l${l + 1}" title="Level ${l + 1} deck"><b>${s.decks[l].length}</b><small>L${l + 1}</small>${isHuman && !pend && P.res.length < 3 && s.decks[l].length ? `<button class="btn small" data-rdeck="${l}">Reserve top</button>` : ''}</div>${s.market[l].map((id, i) => cardHTML(id, { data: `data-m="${l},${i}"`, cls: E.payment(s.players[v], E.CARDS[id]) ? 'afford' : '' })).join('')}</div>`).join('');
+      const bank = [0, 1, 2, 3, 4, 5].map(g => `<button class="tk ${me.sel.includes(g) ? 'sel' : ''}" data-tk="${g}" style="--g:${GC[g]}" ${g === 5 || !isHuman || pend ? 'disabled' : ''} aria-label="${GN[g]} ${s.bank[g]} left">${ART.gemSVG(g, 44)}<b class="sy">${GS[g]}</b><i>${s.bank[g]}</i>${me.sel.filter(x => x === g).length ? `<u>+${me.sel.filter(x => x === g).length}</u>` : ''}</button>`).join('');
+      const pl = s.players.map((q, i) => { const bn = E.bonuses(q), show = i === v;
+        return `<div class="gp ${i === cur && !s.over ? 'cur' : ''}"><div class="gh"><span>${characters.find(c => c.id === setup.players[i].char).svg(48)}</span><b>${esc(nameOf(i))}${setup.players[i].ai ? ' 🤖' : ''}</b><span class="pt">★ ${E.points(q)}</span></div>
+          <div class="gt">${[0, 1, 2, 3, 4, 5].map(g => `<button class="mini ${pend && pend.type === 'discard' && i === cur && q.tok[g] ? 'disc' : ''}" ${pend && pend.type === 'discard' && i === cur && q.tok[g] ? `data-disc="${g}"` : 'tabindex="-1"'} style="--g:${GC[g]}">${ART.gemSVG(g, 20)}<b class="sy">${GS[g]}</b>${q.tok[g]}${g < 5 ? `<sub>+${bn[g]}</sub>` : ''}</button>`).join('')}</div>
+          <div class="gr">${q.res.map(id => show ? cardHTML(id, { data: `data-r="${id}"`, cls: 'small ' + (E.payment(q, E.CARDS[id]) ? 'afford' : '') }) : '<span class="back" title="Reserved card (hidden)"></span>').join('')}${q.nobles.map(id => `<span class="nb" title="${ART.NOBLE_NAMES[id % 10]}">${ART.noble(id, 30)}</span>`).join('')}<small>${q.cards.length} cards</small></div></div>`; }).join('');
+      const ctl = isHuman ? (pend ? (pend.type === 'discard' ? `<p class="hint">You hold more than 10 gems: tap your gems to discard ${pend.n} more.</p>` : `<p class="hint">Several nobles are visiting! Tap the noble you want.</p>`) :
+        `<div class="actions"><button class="btn primary act-take" data-take ${takeAction() ? '' : 'disabled'}>Take ${me.sel.length ? me.sel.map(g => GN[g]).join(' + ') : 'gems'}</button><button class="btn small" data-clear>Clear</button><span class="hint">${me.sel.length ? '' : 'Tap gems in the bank (3 different or 2 same), or tap a card to buy/reserve it.'}</span></div>`) : `<p class="hint">${s.over ? 'Game over!' : net && !setup.players[cur].ai ? esc(nameOf(cur)) + '\'s turn. Waiting for them…' : esc(nameOf(cur)) + ' is planning…'}</p>${net && net.host && me.waitLong && !setup.players[cur].ai && !s.over ? `<button class="btn takeover" data-takeover>🤖 Let the computer play for ${esc(nameOf(cur))}</button>` : ''}`;
+      wrap.innerHTML = `<div class="top"><b>${s.endAt >= 0 ? '🔔 Final round!' : 'First to ' + s.cfg.target + ' ★'}</b><span class="log" aria-live="polite">${esc(me.text)}</span></div>
+        <div class="gb"><div class="gl"><div class="nobles">${s.nobles.map(id => nobleHTML(id, pend && pend.type === 'noble' ? 'pick' : '', pend && pend.type === 'noble' && pend.options.includes(id) ? `data-n="${id}"` : '')).join('')}</div>${rows}</div><div class="gr2"><div class="bank">${bank}</div>${ctl}</div></div><div class="gps">${pl}</div>`;
+    }
+    function takeAction() {
+      const g = me.sel; if (!g.length) return null;
+      const a = g.length === 2 && g[0] === g[1] ? { t: 'take2', gem: g[0] } : { t: 'take3', gems: g.slice() };
+      return E.isLegal(s, a) ? a : null;
+    }
+    function act(a) {
+      if (s.over) return;
+      if (net && !net.host) { if (s.turn !== net.seat || me.busy) return; me.busy = true; me.text = 'Sending your move…'; net.send(a); render(); return; }
+      clearTimeout(me.waitTimer); me.waitLong = false;
+      const who = s.turn, hum = !setup.players[who].ai && mine(who);
+      const ev = E.apply(s, a); BG.save(s); me.sel = []; me.text = describe(ev) || me.text; BG.sfx(a.t === 'buy' ? 'good' : 'gem');
+      if (hum) { BG.emit(a.t === 'take2' ? 'take' : a.t === 'take3' ? 'take' : a.t); if (a.t === 'reserve') BG.unlock('gold'); if (a.t === 'buy' && E.CARDS[ev.find(x => x.e === 'buy').card].lvl === 3) BG.unlock('big'); if (s.players[who].cards.length >= 10) BG.unlock('engine'); }
+      if (ev.some(x => x.e === 'noble' && mine(x.player))) BG.unlock('noble');
+      if (net) net.publish(s, me.text, []);
+      render(); setTimeout(() => { if (s.over) return finish(); next(); }, BG.settings.motion ? 500 : 80);
+    }
+    function finish() {
+      const r = s.result, humanWon = r.winners.some(i => mine(i)); if (humanWon) BG.unlock('first_win'); BG.finish({ humanWon }); render();
+      BG.endScreen(r.winners.length > 1 ? 'Shared victory!' : esc(nameOf(r.winners[0])) + ' wins the empire!', `<ol>${r.pts.map((p, i) => [i, p]).sort((a, b) => b[1] - a[1]).map(x => `<li>${esc(nameOf(x[0]))}: <b>${x[1]} ★</b> (${s.players[x[0]].cards.length} cards, ${s.players[x[0]].nobles.length} nobles)${r.winners.includes(x[0]) ? ' 🏆' : ''}</li>`).join('')}</ol><p>Ties are broken by fewest purchased cards.</p>`, null, setup.players[r.winners[0]].char);
+    }
+    function next() {
+      if (s.over) return; const p = setup.players[s.turn]; clearTimeout(me.timer); render();
+      if (net && !net.host) return;
+      if (net && !p.ai && !mine(s.turn)) { clearTimeout(me.waitTimer); me.waitTimer = setTimeout(() => { me.waitLong = true; render(); }, 20000); }
+      else if (p.ai) me.timer = setTimeout(() => { if (!BG.current || BG.current.game !== api) return; const d = AI.choose(s, p.level, p.style, (s.rs + s.turns * 31 + s.turn) >>> 0); act(d.action); }, BG.settings.motion ? 800 : 120);
+      else if (!net && humans > 1 && !tut && !s.pending) BG.privacy(p.name, p.char, () => render());
+    }
+    function popup(l, i, rid) {
+      const id = rid != null ? rid : s.market[l][i], P = s.players[s.turn], c = E.CARDS[id], canBuy = !!E.payment(P, c), canRes = rid == null && P.res.length < 3;
+      const o = BG.overlay('Card', [BG.h('div', { html: cardHTML(id, { cls: 'big' }) }), BG.h('p', null, [canBuy ? 'You can afford this card!' : 'You cannot afford this yet (missing ' + E.missing(P, c) + ').']),
+        BG.h('button', { class: 'btn primary', ...(canBuy ? {} : { disabled: '' }), onclick: () => { o.remove(); act(rid != null ? { t: 'buy', src: 'res', id } : { t: 'buy', src: 'market', level: l, idx: i }); } }, ['Buy']),
+        BG.h('button', { class: 'btn', ...(canRes ? {} : { disabled: '' }), onclick: () => { o.remove(); act({ t: 'reserve', level: l, idx: i }); } }, ['Reserve (+1 gold)']), BG.h('button', { class: 'btn ghost', onclick: () => o.remove() }, ['Cancel'])]);
+    }
+    wrap.addEventListener('click', (e) => {
+      if (e.target.closest('[data-takeover]') && net && net.host && !s.over) { const p = setup.players[s.turn]; p.ai = true; p.level = 'normal'; me.waitLong = false; me.text = 'The computer now plays for ' + p.name + '.'; net.publish(s, me.text, []); return next(); }
+      if (me.busy || s.over || setup.players[s.turn].ai || !mine(s.turn)) return; const t = e.target;
+      const tk = t.closest('[data-tk]'), m = t.closest('[data-m]'), r = t.closest('[data-r]'), rd = t.closest('[data-rdeck]'), dc = t.closest('[data-disc]'), nb = t.closest('[data-n]');
+      if (tk) { const g = +tk.dataset.tk, sel = me.sel; if (sel.length === 2 && sel[0] === sel[1]) { me.sel = sel[0] === g ? [] : [g]; } else if (sel.length === 1 && sel[0] === g) me.sel = s.bank[g] >= 4 ? [g, g] : []; else if (sel.includes(g)) me.sel = sel.filter(x => x !== g); else if (sel.length < 3) me.sel = sel.concat(g); else me.sel = [g]; BG.sfx('click'); render(); }
+      else if (t.closest('[data-clear]')) { me.sel = []; render(); }
+      else if (t.closest('[data-take]')) { const a = takeAction(); if (a) act(a); }
+      else if (rd) act({ t: 'reserve', level: +rd.dataset.rdeck, deck: true });
+      else if (m) { const [l, i] = m.dataset.m.split(',').map(Number); if (!s.pending) popup(l, i); }
+      else if (r) { if (!s.pending) popup(null, null, +r.dataset.r); }
+      else if (dc) act({ t: 'discard', gem: +dc.dataset.disc });
+      else if (nb) act({ t: 'noble', id: +nb.dataset.n });
+    });
+    const api = { getState: () => s, destroy: () => { clearTimeout(me.timer); clearTimeout(me.waitTimer); } };
+    if (net && net.host) net.onAction((seat, a) => { if (!s.over && seat === s.turn && !setup.players[seat].ai && E.isLegal(s, a)) act(a); });
+    if (net && !net.host) net.onView((ns, text) => { if (!BG.current || BG.current.game !== api) return; s = ns; me.busy = false; me.sel = []; me.text = text || me.text; BG.sfx('gem'); render(); if (s.over) finish(); });
+    setTimeout(() => { BG.current && (BG.current.game = BG.current.game || api); if (net && net.host) net.publish(s, me.text, []); if (s.over && net) return finish(); next(); }, 0);
+    return api;
+  }
+
+  const rb = (t, h) => ({ title: t, html: h });
+  const sample = (id) => `<span class="ex">${gem(id, 2)}</span>`;
+  const CFG = {
+    id: 'gemstoneempire', title: 'Gemstone Empire', tagline: 'Collect gems, hire artisans, impress the nobles!', hubUrl: '../index.html', logo: LOGO, saveVersion: 1,
+    theme: 'theme-gem', icon: ART.icon(), iconSmall: `<span class="ticon">${ART.icon()}</span>`, menuScene: ART.menuScene, guideChar: ART.guideChar, guideName: 'Master Garnet · Gem Merchant', tutorialArt: ART.modeArt('tutorial'),
+    minP: 2, maxP: 4, characters, mount,
+    // online: each player gets a copy with the deck order, the random seed and other players' reserved cards hidden (lengths kept)
+    online: true, netView: (s, seat) => { if (s.over) return s; const v = JSON.parse(JSON.stringify(s)); v.rs = 0; v.decks = v.decks.map(d => d.map(() => -1)); v.players.forEach((q, i) => { if (i !== seat) q.res = q.res.map(() => -1); }); return v; },
+    modes: [{ id: 'classic', name: 'Classic Mode', desc: 'The full empire: first to 15 ★ wins. Follows the Splendor (2014) base-game rules with an original card set.', minP: 2, maxP: 4, time: '30 min', level: 2, art: ART.modeArt('classic') },
+      { id: 'quick', name: 'Quick Play', desc: 'First to 10 ★ with fewer nobles — about 10 minutes.', minP: 2, maxP: 4, time: '12 min', level: 1, art: ART.modeArt('quick') },
+      { id: 'custom', name: 'Custom Game', desc: 'Choose the target score and nobles.', minP: 2, maxP: 4, time: '15–40 min', level: 2, art: ART.modeArt('custom') }],
+    customOptions: [{ key: 'target', label: 'Target score', def: 15, options: [[10, '10 ★'], [12, '12 ★'], [15, '15 ★'], [18, '18 ★']] }, { key: 'nobles', label: 'Nobles', def: 'auto', options: [['auto', 'Players + 1'], [0, 'None'], [2, '2'], [4, '4']] }],
+    achievements: [{ id: 'first_win', name: 'Emperor', desc: 'Win a game as a human player.' }, { id: 'tutorial', name: 'Apprentice Jeweller', desc: 'Complete the tutorial.' }, { id: 'noble', name: 'Royal Favour', desc: 'Attract a noble.' }, { id: 'gold', name: 'Golden Touch', desc: 'Reserve a card and receive gold.' }, { id: 'engine', name: 'Gem Engine', desc: 'Own 10 development cards.' }, { id: 'big', name: 'Grand Purchase', desc: 'Buy a level 3 card.' }],
+    guide: ['<b>Goal:</b> be first to reach the target prestige ★ (15 in Classic). The round finishes so everyone has equal turns.', '<b>On your turn do ONE:</b> take 3 different gems · take 2 of the same (only if 4+ are left) · reserve a card (+1 gold) · buy a card.', 'Cards you own give a permanent <b>gem bonus</b> — a discount on future cards. Gold ★ is wild.', 'You can hold at most <b>10 gems</b> and <b>3 reserved cards</b>.', '<b>Nobles</b> visit when you own enough bonuses (shown on the noble): +3 ★, no action needed.', 'Tie? The player with <b>fewer purchased cards</b> wins.'],
+    rulebook: [rb('Your Goal', `<p>You are a gem merchant. Buy mines, workshops and shops (cards) to earn prestige ★ and attract nobles. First to the target score triggers the final round.</p>`),
+      rb('Gem Tokens', `<p>${[0, 1, 2, 3, 4, 5].map(g => sample(g)).join(' ')}</p><p>Five gem colours plus wild gold. Every gem also has its own <b>shape symbol</b>, so you never need colour alone.</p>`),
+      rb('Your Turn', `<ol><li><b>Take 3 different gems</b> (if fewer than 3 colours are left you may take fewer).</li><li><b>Take 2 gems of one colour</b> — only if at least 4 are in the bank.</li><li><b>Reserve</b> a face-up card or the top of a deck, and take 1 gold. Max 3 reserved.</li><li><b>Buy</b> a face-up or reserved card by paying its cost.</li></ol>`),
+      rb('Bonuses & Gold', `<p>Each card you own gives a bonus of its gem colour, reducing the cost of every future card by 1 gem of that colour. A card with a bonus ${sample(2)} makes emerald costs cheaper forever. Gold can replace any gem.</p>`),
+      rb('Nobles', `<p>At the end of your turn, if your bonuses meet a noble's requirements, they visit you for +3 ★. If several qualify, you choose one.</p>`),
+      rb('Gem Limit', `<p>If you end your turn with more than 10 gems (gold included), put the extra back.</p>`),
+      rb('Ending the Game', `<p>When a player reaches the target score, the round is completed so every player has the same number of turns. Highest score wins; ties go to the player with the fewest purchased cards.</p>`),
+      rb('Reference & Differences', `<p><b>Classic Mode follows the Splendor (2014) base-game structure</b>: 40/30/20 development cards, 10 nobles, 15 ★, gem counts 4/5/7 for 2/3/4 players, 5 gold. All 90 card costs, names and art are <b>original</b> (generated from a fixed seed), so they differ from any printed edition.</p>`)],
+    tutorialSetup: () => ({ mode: 'quick', opts: {}, seed: 777, players: [{ name: 'You', char: 'ruby', ai: false, style: 'balanced', level: 'easy' }, { name: 'Robo Rex', char: 'azure', ai: true, style: 'cautious', level: 'easy' }] }),
+    tutorialSteps: [
+      { text: 'Welcome, merchant! Buy cards with gems. Cards give <b>★ points</b> and a permanent <b>gem discount</b>.', until: 'next' },
+      { text: 'We gave you some gems for the tutorial. <b>Tap the lowest-left card</b> in the bottom row and press <b>Buy</b>.', until: 'buy', hint: 'tap a card with a green outline, then Buy', highlight: '.afford' },
+      { text: 'Now collect gems: tap <b>3 different</b> gems in the bank, then press <b>Take</b>.', until: 'take', hint: 'pick 3 different gems and press Take', highlight: '.bank' },
+      { text: 'Try <b>reserving</b> a card: tap any card and press <b>Reserve</b>. You get 1 gold (a wild gem).', until: 'reserve', hint: 'tap a card → Reserve', highlight: '.mrow' },
+      { text: 'The 👑 <b>nobles</b> at the top visit you automatically when your bonuses match. Reach the target ★ to start the final round. Enjoy!', until: 'next' }],
+    credits: '<p><b>Gemstone Empire</b> — an ASC Game Hub original, inspired by the gem-trading engine-building genre. All names, card data, art (SVG/CSS) and text are original. Sounds are synthesised with the Web Audio API. No third-party assets.</p>'
+  };
+  window.addEventListener('DOMContentLoaded', () => BG.start(CFG));
+})();
+
+</script>
+</body>
+</html>

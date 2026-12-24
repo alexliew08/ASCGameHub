@@ -98,9 +98,9 @@ body:not(.net) #roomBtn{display:none}
     <div class="prow"><input id="lbName" placeholder="Your name" autocomplete="off" aria-label="Your name"></div>
     <button class="btn primary" id="lbCreate" style="width:100%">🏠 Create a room</button>
     <div class="lbor">or join a friend's room</div>
-    <div class="prow"><input id="lbCode" maxlength="5" placeholder="CODE" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Room code" style="text-align:center;letter-spacing:6px;font-size:22px"><button class="btn sec" id="lbJoin" style="min-width:110px">Join</button></div>
+    <div class="prow"><input id="lbCode" maxlength="4" inputmode="numeric" pattern="[0-9]*" placeholder="1234" autocomplete="off" spellcheck="false" aria-label="Room code" style="text-align:center;letter-spacing:6px;font-size:22px"><button class="btn sec" id="lbJoin" style="min-width:110px">Join</button></div>
     <div class="lbor">dropped out? get back into your game</div>
-    <div class="prow"><input id="lbRcCode" maxlength="5" placeholder="CODE" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Room code to reconnect" style="text-align:center;letter-spacing:6px;font-size:22px"><button class="btn sec" id="lbReconn" style="min-width:110px">🔄 Reconnect</button></div>
+    <div class="prow"><input id="lbRcCode" maxlength="4" inputmode="numeric" pattern="[0-9]*" placeholder="1234" autocomplete="off" spellcheck="false" aria-label="Room code to reconnect" style="text-align:center;letter-spacing:6px;font-size:22px"><button class="btn sec" id="lbReconn" style="min-width:110px">🔄 Reconnect</button></div>
     <p class="hintsmall" id="lbMsg" role="status"></p>
   </div>
   <div class="card-setup" id="lbRoom" hidden></div>
@@ -5301,8 +5301,8 @@ const store=(w)=>({get(k){try{return w.getItem('m5net.'+k)}catch(e){return null}
 const safe=n=>{try{return window[n]||{getItem(){return null},setItem(){}}}catch(e){return{getItem(){return null},setItem(){}}}};
 const ss=store(safe('sessionStorage')),ls=store(safe('localStorage'));
 let CID=ss.get('cid')||(()=>{const c=Math.random().toString(36).slice(2,10)+Date.now().toString(36);ss.set('cid',c);return c;})();
-const ALPHA='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-const genCode=()=>Array.from({length:5},()=>ALPHA[rnd(ALPHA.length)]).join('');
+const genCode=()=>String(Math.floor(Math.random()*1e4)).padStart(4,'0'); // 4 digits, a string so leading zeros (0042) stay
+const digits4=s=>String(s||'').replace(/[^0-9]/g,'').slice(0,4);
 const NAMEBAD=/[^\p{L}\p{M} ]/gu;
 const clean=(s,d)=>String(s==null?'':s).replace(NAMEBAD,'').replace(/ +/g,' ').trim().slice(0,200)||d;
 /* names: any length, letters and spaces only (any language) - filter while typing */
@@ -5568,7 +5568,7 @@ async function hostCreate(){
  setup.names[0]=name;
  let ok=false,err=null;
  let tries=0;
- for(let t=0;t<8&&!ok;t++){const code=genCode();try{await openPeer(CFG.prefix+code);NET.code=code;ok=true;}catch(e){err=e;const ty=e&&e.type;
+ for(let t=0;t<20&&!ok;t++){const code=genCode();try{await openPeer(CFG.prefix+code);NET.code=code;ok=true;}catch(e){err=e;const ty=e&&e.type;
   if(ty==='unavailable-id')continue;
   if(ty==='timeout'||ty==='network'||ty==='server-error'||ty==='socket-error'||ty==='socket-closed'){if(++tries>=3)break;setMsg('Still trying to reach the matchmaking service… ('+(tries+1)+'/3)');await new Promise(r=>setTimeout(r,1200));continue;}
   break;}}
@@ -5701,9 +5701,9 @@ function hostStart(){$('#lobby').style.display='none';startGame();}
 
 /* ============ GUEST ============ */
 async function guestJoin(auto){
- const code=($('#lbCode').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+ const code=digits4($('#lbCode').value);
  const name=clean($('#lbName').value,'');ls.set('name',name);
- if(code.length!==5){setMsg('Type the 5-letter room code.',true);return;}
+ if(code.length!==4){setMsg('Room codes have 4 numbers.',true);return;}
  setMsg('Connecting…');$('#lbCreate').disabled=true;$('#lbJoin').disabled=true;
  NET.role='guest';NET.code=code;NET.name=name;NET.retry=0;NET.leaving=false;
  let err=null;
@@ -5920,11 +5920,11 @@ $('#newBtn').onclick=()=>{
 $('#onlineBtn').onclick=()=>showLobbyHome('');
 $('#lbCreate').onclick=hostCreate;$('#lbJoin').onclick=()=>guestJoin();$('#lbBack').onclick=backFromLobby;
 const lastRoom=()=>{try{return JSON.parse(ls.get('last')||'null')||null;}catch(e){return null;}};
-{const rc=$('#lbRcCode');const L0=lastRoom();if(L0&&L0.code&&rc)rc.value=L0.code;
- rc.addEventListener('input',()=>{rc.value=rc.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5);});
+{const rc=$('#lbRcCode');const L0=lastRoom();if(L0&&/^[0-9]{4}$/.test(L0.code)&&rc)rc.value=L0.code;
+ rc.addEventListener('input',()=>{rc.value=digits4(rc.value);});
  $('#lbReconn').onclick=()=>{
-  const code=(rc.value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
-  if(code.length!==5){setMsg('Type your 5-letter room code to reconnect.',true);return;}
+  const code=digits4(rc.value);
+  if(code.length!==4){setMsg('Room codes have 4 numbers.',true);return;}
   const L=lastRoom();
   if(L&&L.code===code){
    if(L.role==='host'){const sv=loadHostSave(code);if(sv){if(!$('#lbName').value&&L.name)$('#lbName').value=L.name;hostResume(sv);return;}setMsg('This room was closed (the host left it), so it cannot be resumed.',true);return;}
@@ -5935,12 +5935,12 @@ const lastRoom=()=>{try{return JSON.parse(ls.get('last')||'null')||null;}catch(e
  };
  setInterval(()=>{try{if(NET.role!=='off'&&NET.code&&(NET.role==='host'||NET.seat>=0))ls.set('last',JSON.stringify({code:NET.code,cid:CID,role:NET.role,name:NET.name||''}));}catch(e){}},1500);
 }
-$('#lbCode').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'');});
+$('#lbCode').addEventListener('input',e=>{e.target.value=digits4(e.target.value);});
 $('#lbCode').addEventListener('keydown',e=>{if(e.key==='Enter')guestJoin();});
 $('#lbName').addEventListener('keydown',e=>{if(e.key==='Enter')($('#lbCode').value?guestJoin:hostCreate)();});
 try{new MutationObserver(()=>{if(NET.role!=='off')NET.paint(NET.theirTurn());}).observe($('#overlay'),{subtree:true,childList:true,attributes:true,attributeFilter:['class']});}catch(e){}
 window.addEventListener('pagehide',()=>{if(NET.role==='guest'&&NET.conn)send(NET.conn,{t:'ping'});});
-{const q=(new URLSearchParams(location.search).get('room')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5);if(q)showLobbyHome(q);else{const r=ss.get('room');if(r){showLobbyHome(r);guestJoin(true);}}}
+{const q=digits4(new URLSearchParams(location.search).get('room'));if(q)showLobbyHome(q);else{const r=ss.get('room');if(r){showLobbyHome(r);guestJoin(true);}}}
 window.__m5net=NET;NET.h={clean,send,bcast};
 }
 

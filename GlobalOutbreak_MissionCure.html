@@ -279,7 +279,8 @@ body.rm .herofx{display:none}
 .plrow .portrait{width:44px;height:44px;flex:none}.portrait.ph{display:grid;place-items:center;border:2px dashed var(--line);border-radius:50%;color:var(--mute)}
 .orolegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}.orole{flex-direction:row;align-items:center;gap:10px;border-color:var(--rc,#3a4c78);min-height:56px}
 .orole[aria-pressed=true]{border-color:var(--teal);box-shadow:0 0 0 2px var(--teal)}.orole:disabled{opacity:.5}
-.ochat{position:fixed;z-index:45;width:min(320px,92vw);max-height:min(420px,70vh);display:flex;flex-direction:column;background:linear-gradient(180deg,#14234a,#0c162f);border:2px solid var(--teal);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.55)}
+/* the team chat stays above game dialogs (z 50) so online players can still talk, move or minimise it while a dialog (e.g. a discard) is open */
+.ochat{position:fixed;z-index:55;width:min(320px,92vw);max-height:min(420px,70vh);display:flex;flex-direction:column;background:linear-gradient(180deg,#14234a,#0c162f);border:2px solid var(--teal);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.55)}
 .ochat.drag{opacity:.92;box-shadow:0 14px 38px rgba(0,0,0,.7)}.och-h{display:flex;align-items:center;gap:8px;padding:8px 10px;cursor:grab;touch-action:none;user-select:none;border-radius:12px 12px 0 0;background:#0b2a3a}
 .och-h:active{cursor:grabbing}.och-h .sp{flex:1}.grip{letter-spacing:-3px;color:var(--teal);font-weight:900}.badge{background:#ff5d6c;color:#fff;border-radius:99px;padding:0 7px;font-size:.75rem;font-weight:800}
 .och-b{display:flex;flex-direction:column;min-height:0;padding:8px;gap:6px}.ochat.min .och-b{display:none}.ochat.min{width:auto;min-width:190px}
@@ -370,6 +371,79 @@ body.rm .btn.alertdot{animation:none}
 .lg-ic.lg-ex{background:#ff2d46;color:#fff;border-radius:50%;width:1.4em;height:1.4em;line-height:1.4em;min-width:0;font-size:.8em;opacity:1}
 #log .o.epi .lg-ic.lg-ex{background:#ff8a1f}
 #log .g .lg-ic{color:var(--ok)}#log .ev .lg-ic{color:var(--gold)}#log .tr .lg-ic{color:var(--teal)}
+
+/* ---------- UI upgrade 2026-12-24: command-centre look ---------- */
+/* menu */
+#scr-menu .bgmap{position:absolute;inset:0;z-index:0;opacity:.16;pointer-events:none;
+  background-image:linear-gradient(#3ee6c422 1px,transparent 1px),linear-gradient(90deg,#3ee6c422 1px,transparent 1px);background-size:44px 44px;
+  -webkit-mask-image:radial-gradient(ellipse at center,#000 30%,transparent 75%);mask-image:radial-gradient(ellipse at center,#000 30%,transparent 75%)}
+.logo svg{width:min(170px,38vw)}
+.lg-orbit{transform-origin:80px 80px;animation:lgspin 18s linear infinite}
+.lg-sweep{transform-origin:80px 80px;animation:lgspin 4s linear infinite}
+.lg-ping circle{transform-box:fill-box;transform-origin:center;animation:lgping 2.4s ease-in-out infinite}
+.lg-ping circle:nth-child(2){animation-delay:.8s}.lg-ping circle:nth-child(3){animation-delay:1.6s}
+@keyframes lgspin{to{transform:rotate(360deg)}}
+@keyframes lgping{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}
+.hq-status{margin:-4px 0 4px;font-size:.78em;letter-spacing:1.5px;text-transform:uppercase;color:var(--teal);display:flex;align-items:center;gap:8px}
+.hq-status i{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 #5ee08a88;animation:hqblink 2s ease-out infinite}
+@keyframes hqblink{0%{box-shadow:0 0 0 0 #5ee08a88}100%{box-shadow:0 0 0 10px #5ee08a00}}
+#scr-menu .menu{width:min(560px,100%);display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#scr-menu .menu>.btn.pri,#scr-menu .menu>.savepv,#scr-menu .menu>[data-act=reconnect]{grid-column:1/-1}
+#scr-menu .menu .btn{display:flex;align-items:center;gap:10px;text-align:left;background:linear-gradient(180deg,#183058,#12254a);border-color:#2c4a7c}
+#scr-menu .menu .btn.pri{justify-content:center;font-size:1.15em;min-height:56px;background:linear-gradient(180deg,#27e0bd,#12a893)}
+#scr-menu .menu .btn:hover:not(:disabled){border-color:var(--teal)}
+.mi{flex:none;color:var(--ink);width:30px;height:30px;display:grid;place-items:center;border-radius:9px;background:#0b1730;border:1px solid #2c4a7c;font-size:1.05em}
+.btn.pri .mi{background:#0b5c50;border-color:#9ff5e3;color:#fff}
+@media (max-width:420px){#scr-menu .menu{grid-template-columns:1fr;gap:8px}#scr-menu .menu .btn{min-height:44px;padding:8px 12px}.logo svg{width:min(132px,36vw)}}
+
+/* HUD outbreak meter */
+.obar{display:flex;gap:2px;margin-top:3px}.obar i{width:6px;height:5px;border-radius:2px;background:#27406b}.obar i.on{background:var(--bad)}
+.stat:not(.warn) .obar i.on{background:#ff9f5d}
+
+/* dock header: active specialist + mission strip */
+.dockhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px}
+.chip.abil{border-color:var(--rc);color:var(--rc);display:inline-flex;align-items:center;gap:4px;vertical-align:middle}
+#mission{display:flex;gap:6px;flex-wrap:wrap}
+.ms{display:flex;align-items:center;gap:6px;padding:4px 9px;border-radius:11px;background:#0b1730;border:1px solid var(--line);font-size:.8em;line-height:1.1}
+.ms small{color:var(--mute);font-size:.82em;text-transform:uppercase;letter-spacing:.6px}
+.ms b{font-size:1.05em}
+.ms.goal>span:first-of-type{display:none}
+.vials{display:flex;gap:3px}
+.vial{position:relative;width:12px;height:20px;border-radius:3px 3px 6px 6px;border:2px solid var(--dc);background:#06101f;overflow:hidden}
+.vial i{position:absolute;left:0;right:0;bottom:0;height:18%;background:var(--dc);opacity:.45;transition:height .6s ease}
+.vial.done i,.vial.erad i{height:100%;opacity:1}
+.vial.erad{box-shadow:0 0 0 2px var(--gold)}
+.vial.pop{animation:vialpop .9s ease 2}
+@keyframes vialpop{0%,100%{transform:scale(1)}40%{transform:scale(1.5) rotate(-8deg)}}
+.pips{display:flex;gap:3px}.pips i{width:10px;height:10px;border-radius:50%;background:#27406b;border:1px solid #3a5a8f}.pips i.on{background:var(--teal);border-color:#9ff5e3}
+.gauge{position:relative;width:30px;height:15px;overflow:hidden}
+.gauge::before{content:"";position:absolute;inset:0 0 -15px;border-radius:50%;background:conic-gradient(from 270deg,var(--ok) 0 60deg,var(--gold) 60deg 120deg,var(--bad) 120deg 180deg,transparent 180deg)}
+.gauge i{position:absolute;left:14px;bottom:0;width:2px;height:13px;background:#fff;transform-origin:50% 100%;transform:rotate(-60deg);transition:transform .5s ease}
+.risk.mid .gauge i{transform:rotate(0)}.risk.high .gauge i{transform:rotate(60deg)}
+.risk.mid{border-color:var(--gold)}.risk.high{border-color:var(--bad);background:#2a1220}
+.risk.high b{color:#ff8f9b}
+@media (max-width:820px),(max-height:520px){.ms{padding:3px 7px;font-size:.74em}#mission{gap:4px}}
+
+/* lobby: room code as digit tiles */
+.bigcode{display:flex;justify-content:center;gap:10px;letter-spacing:0;padding-left:0}
+.bigcode span{display:grid;place-items:center;width:1.25em;height:1.45em;border-radius:12px;background:#0b1730;border:2px solid var(--teal);box-shadow:inset 0 -4px 0 #0f6f60}
+
+/* calmer epidemic alert: clear, not scary */
+.epi-warn{border-color:var(--gold);background:linear-gradient(180deg,#3d2a0c,#1a1408)}
+.epi-warn h3{color:var(--gold)}
+
+/* end screen badge */
+.endfx{position:relative;width:104px;height:104px;margin:-4px auto 0}
+.endfx svg{width:100%;height:100%;animation:badgein .7s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes badgein{from{transform:scale(.2) rotate(-25deg);opacity:0}}
+.endfx.win i{position:absolute;left:50%;top:45%;width:8px;height:12px;border-radius:2px;background:hsl(calc(var(--k)*47),85%,62%);opacity:0;
+  animation:confetti 1.6s ease-out calc(var(--k)*.05s) 2;transform:rotate(calc(var(--k)*26deg)) translateY(0)}
+@keyframes confetti{0%{opacity:1;transform:rotate(calc(var(--k)*26deg)) translateY(0)}100%{opacity:0;transform:rotate(calc(var(--k)*26deg)) translateY(-95px)}}
+body.rm .lg-orbit,body.rm .lg-sweep,body.rm .lg-ping circle,body.rm .hq-status i,body.rm .vial.pop,body.rm .endfx.win i{animation:none}
+@media (prefers-reduced-motion:reduce){.lg-orbit,.lg-sweep,.lg-ping circle,.hq-status i,.vial.pop,.endfx.win i{animation:none}}
+@media (max-width:560px){.ms.goal small,.ms.acts small{display:none}.ms.risk small{font-size:.78em}.dockhead{gap:6px}}
+@media (max-width:420px){.hq-status{font-size:.66em;letter-spacing:1px;justify-content:center;text-align:center}}
+@media (max-width:560px){.ms.risk small{display:none}.ms.risk b::before{content:"Risk: "}#mission{flex-wrap:nowrap}}
 
 </style>
 </head>
@@ -1847,20 +1921,25 @@ body.rm .btn.alertdot{animation:none}
   // ------------------------------------------------------------ screens
   function show(id) { $$('.screen').forEach((s) => s.classList.toggle('on', s.id === id)); closeModal(); if (id !== 'scr-game') { const t = $('#tut'); if (t) t.classList.remove('on'); } const sc = $('#' + id); if (sc) sc.scrollTop = 0; }
   U.show = show;
-  const logoSVG = '<svg viewBox="0 0 120 120" aria-hidden="true"><defs><radialGradient id="lg" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#2d6fc4"/><stop offset="1" stop-color="#0a1d3c"/></radialGradient></defs><circle cx="60" cy="60" r="54" fill="url(#lg)" stroke="#3ee6c4" stroke-width="4"/><g fill="#1c8f7f" opacity=".85"><path d="M30 42q8-12 20-10l6 8-8 8-10 2zM64 30q12-6 22 4l-4 10-12 2zM70 62q12-4 18 6l-8 14-14-4zM34 66q8-2 12 6l-6 12-8-6z"/></g><path d="M60 26v68M26 60h68" stroke="#fff" stroke-width="16" stroke-linecap="round"/><path d="M60 26v68M26 60h68" stroke="#e11d48" stroke-width="9" stroke-linecap="round"/><circle cx="92" cy="28" r="7" fill="#ff4d5e" stroke="#fff" stroke-width="2"/><circle cx="26" cy="94" r="5.500" fill="#b277ff" stroke="#fff" stroke-width="2"/><circle cx="98" cy="86" r="4.500" fill="#ffc830" stroke="#fff" stroke-width="2"/></svg>';
+  // command-centre emblem: globe with grid, radar sweep, orbiting scout and pulsing (fictional) outbreak beacons; motion is CSS only and stops with reduced motion
+  const logoSVG = '<svg viewBox="0 0 160 160" aria-hidden="true"><defs><radialGradient id="lg" cx=".38" cy=".32" r=".85"><stop offset="0" stop-color="#3b82d6"/><stop offset=".6" stop-color="#123a72"/><stop offset="1" stop-color="#081a36"/></radialGradient><linearGradient id="lsw" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3ee6c4" stop-opacity="0"/><stop offset="1" stop-color="#3ee6c4" stop-opacity=".55"/></linearGradient><clipPath id="lcp"><circle cx="80" cy="80" r="50"/></clipPath></defs>' +
+    '<g class="lg-orbit"><circle cx="80" cy="80" r="70" fill="none" stroke="#3ee6c4" stroke-width="1.5" stroke-dasharray="3 7" opacity=".7"/><g transform="translate(150 80)"><rect x="-7" y="-4" width="14" height="8" rx="2" fill="#dff7ff"/><rect x="-16" y="-3" width="8" height="6" fill="#3aa0ff"/><rect x="8" y="-3" width="8" height="6" fill="#3aa0ff"/></g></g>' +
+    '<circle cx="80" cy="80" r="50" fill="url(#lg)" stroke="#3ee6c4" stroke-width="3"/><g clip-path="url(#lcp)"><g fill="#21b392" opacity=".9"><path d="M42 58q10-16 26-12l7 10-10 10-14 3zM88 42q16-8 28 5l-5 13-16 2zM94 84q15-5 22 7l-10 18-17-5zM48 88q10-3 15 7l-7 15-10-7z"/></g><g fill="none" stroke="#9be9ff" stroke-width=".8" opacity=".35"><ellipse cx="80" cy="80" rx="50" ry="17"/><ellipse cx="80" cy="80" rx="50" ry="36"/><ellipse cx="80" cy="80" rx="18" ry="50"/><ellipse cx="80" cy="80" rx="36" ry="50"/></g><path class="lg-sweep" d="M80 80L130 80A50 50 0 0 0 115 45z" fill="url(#lsw)"/></g>' +
+    '<g class="lg-ping"><circle cx="112" cy="58" r="5" fill="#ff4d5e" stroke="#fff" stroke-width="1.5"/><circle cx="56" cy="102" r="4" fill="#b277ff" stroke="#fff" stroke-width="1.5"/><circle cx="104" cy="104" r="3.5" fill="#ffc830" stroke="#fff" stroke-width="1.5"/></g>' +
+    '<g transform="translate(80 80)"><rect x="-15" y="-15" width="30" height="30" rx="8" fill="#fff" opacity=".95"/><path d="M0-10v20M-10 0h20" stroke="#e11d48" stroke-width="7" stroke-linecap="round"/></g></svg>';
   function renderMenu() {
     const sv = loadSave(), hasSave = !!sv;
-    $('#scr-menu').innerHTML = '<div class="bgfx"></div><div class="center"><div class="logo">' + logoSVG + '<h1>Global Outbreak</h1><h2>Mission Cure</h2></div><p class="tag">Together, we can save the world.</p>' +
+    $('#scr-menu').innerHTML = '<div class="bgfx"></div><div class="bgmap" aria-hidden="true"></div><div class="center"><div class="logo">' + logoSVG + '<h1>Global Outbreak</h1><h2>Mission Cure</h2></div><p class="tag">Together, we can save the world.</p><p class="hq-status" aria-hidden="true"><i></i>Response centre online &middot; ' + Object.keys(D.ROLES).length + ' specialists standing by</p>' +
       '<nav class="menu" aria-label="Main menu">' +
-      '<button class="btn pri" data-act="new">New Game</button>' +
-      '<button class="btn" data-act="continue"' + (hasSave ? '' : ' disabled') + '>Continue Game</button>' + (sv ? '<div class="savepv" aria-label="Saved team">' + sv.players.map((p) => portrait(p.role, 'portrait', p.look)).join('') + '<small>Turn ' + sv.turn + ' &middot; ' + D.DIFF[sv.cfg.diff].name + '</small></div>' : '') +
-      (GO.net && GO.net.saved() ? '<button class="btn pri" data-act="reconnect">Reconnect to room ' + GO.net.saved().code + '</button>' : '') + '<button class="btn" data-act="online">Play online</button>' +
-      '<button class="btn" data-act="tutorial">Tutorial</button>' +
-      '<button class="btn" data-act="howvideo">&#9654; How to Play (video)</button>' +
-      '<button class="btn" data-act="howto">How to Play (text)</button>' +
-      '<button class="btn" data-act="chars">Character Guide</button>' +
-      '<button class="btn" data-act="settings">Settings</button>' +
-      '<button class="btn" data-act="hub">Return to ASC Game Hub</button></nav>' +
+      '<button class="btn pri" data-act="new"><span class="mi" aria-hidden="true">&#128640;</span>New Game</button>' +
+      '<button class="btn" data-act="continue"' + (hasSave ? '' : ' disabled') + '><span class="mi" aria-hidden="true">&#9193;</span>Continue Game</button>' + (sv ? '<div class="savepv" aria-label="Saved team">' + sv.players.map((p) => portrait(p.role, 'portrait', p.look)).join('') + '<small>Turn ' + sv.turn + ' &middot; ' + D.DIFF[sv.cfg.diff].name + '</small></div>' : '') +
+      (GO.net && GO.net.saved() ? '<button class="btn pri" data-act="reconnect">Reconnect to room ' + GO.net.saved().code + '</button>' : '') + '<button class="btn" data-act="online"><span class="mi" aria-hidden="true">&#127760;</span>Play online</button>' +
+      '<button class="btn" data-act="tutorial"><span class="mi" aria-hidden="true">&#127891;</span>Tutorial</button>' +
+      '<button class="btn" data-act="howvideo"><span class="mi" aria-hidden="true">&#127916;</span>How to Play (video)</button>' +
+      '<button class="btn" data-act="howto"><span class="mi" aria-hidden="true">&#128214;</span>How to Play (text)</button>' +
+      '<button class="btn" data-act="chars"><span class="mi" aria-hidden="true">&#129489;&#8205;&#128300;</span>Character Guide</button>' +
+      '<button class="btn" data-act="settings"><span class="mi" aria-hidden="true">&#9881;&#65039;</span>Settings</button>' +
+      '<button class="btn" data-act="hub"><span class="mi" aria-hidden="true">&#127968;</span>Return to ASC Game Hub</button></nav>' +
       '<p class="foot">A cooperative game for 1 to 4 players. Fictional diseases for fun and learning only.</p></div>';
   }
 
@@ -1969,7 +2048,7 @@ body.rm .btn.alertdot{animation:none}
   U.afterSettle = () => afterSettle();
   function renderHUD() {
     const S = G.S, V = G.V, pr = D.DIFF[S.cfg.diff], rate = D.RATE[V.rateIdx];
-    let h = '<div class="stat ' + (V.outbreaks >= pr.out - 2 ? 'warn' : '') + '" id="stOut"><small>Outbreaks</small><b>' + V.outbreaks + ' / ' + pr.out + '</b></div>' +
+    let h = '<div class="stat ' + (V.outbreaks >= pr.out - 2 ? 'warn' : '') + '" id="stOut"><small>Outbreaks</small><b>' + V.outbreaks + ' / ' + pr.out + '</b><i class="obar" aria-hidden="true">' + Array.from({ length: pr.out }, (_, k) => '<i' + (k < V.outbreaks ? ' class="on"' : '') + '></i>').join('') + '</i></div>' +
       '<div class="stat" id="stRate"><small>Infection rate</small><b>' + rate + '</b></div>' +
       '<div class="stat ' + (V.deck <= 6 ? 'warn' : '') + '"><small>Research deck</small><b>' + V.deck + '</b></div>' +
       '<div class="stat"><small>Turn</small><b>' + S.turn + '</b></div>';
@@ -1979,6 +2058,27 @@ body.rm .btn.alertdot{animation:none}
     }
     const btns = '<button class="btn sm" data-act="pause" aria-label="Pause menu">&#9776; Menu</button><button class="btn sm" data-act="hintToggle" aria-pressed="' + G.hints + '">' + (G.hints ? 'Hints: on' : 'Hints: off') + '</button>' + (G.alerts && G.alerts.size ? '<button class="btn sm alertbtn" data-act="nextalert" aria-label="Show infected cities on the map. ' + G.alerts.size + ' infected">&#9888; Infected (' + G.alerts.size + ')</button>' : '') + '<button class="btn sm compact' + (G.alertNew ? ' alertdot' : '') + '" data-act="tab-team">Team &amp; log' + (G.alertNew ? ' !' : '') + '</button>' + (G.online && GO.net && GO.net.room && GO.net.room.code ? '<span class="roomchip" role="status" aria-label="Room code ' + GO.net.room.code.split('').join(' ') + '">Room <b>' + GO.net.room.code + '</b><button class="btn sm" data-act="copycode" aria-label="Copy the room code">Copy</button></span>' : '');
     $('#hud').innerHTML = btns + h;
+    renderMission();
+  }
+  // always-visible mission strip: goal + cure progress, actions left, infection risk
+  function renderMission() {
+    const m = $('#mission'); if (!m || !G) return;
+    const S = G.S, V = G.V || S, pr = D.DIFF[S.cfg.diff], pl = S.players[S.cur];
+    let cu = 0, vials = '';
+    for (let d = 0; d < pr.dis; d++) {
+      const st = V.cured[d]; if (st) cu++;
+      const fresh = st && !(G.seenCure && G.seenCure[d]);
+      vials += '<span class="vial' + (st === 2 ? ' erad' : st ? ' done' : '') + (fresh ? ' pop' : '') + '" style="--dc:' + D.DISEASES[d].color + '" title="' + D.DISEASES[d].name + (st === 2 ? ': eradicated' : st ? ': cured' : ': not cured yet') + '"><i></i></span>';
+    }
+    G.seenCure = V.cured.slice();
+    let hot = 0; V.cubes.forEach((c) => { if (c.some((n) => n >= 3)) hot++; });
+    const left = pr.out - V.outbreaks, lvl = hot >= 3 || left <= 2 ? 'high' : hot || left <= 3 ? 'mid' : 'low';
+    const lvlTxt = { low: 'Low', mid: 'Watch out', high: 'High' }[lvl];
+    const riskWhy = hot ? hot + ' cit' + (hot === 1 ? 'y has' : 'ies have') + ' 3 cubes: one more infection there causes an outbreak.' : 'No city is about to have an outbreak.';
+    const mx = Math.max(pr.actions + (pl.role === 'coordinator' ? 1 : 0), S.actionsLeft), act = S.over ? 0 : S.actionsLeft;
+    m.innerHTML = '<div class="ms goal"><small>Mission</small><span>Find ' + pr.dis + ' cures</span><span class="vials" aria-label="' + cu + ' of ' + pr.dis + ' cures found">' + vials + '</span><b>' + cu + '/' + pr.dis + '</b></div>' +
+      '<div class="ms acts"><small>Actions</small><span class="pips" aria-label="' + act + ' actions left">' + Array.from({ length: mx }, (_, k) => '<i' + (k < act ? ' class="on"' : '') + '></i>').join('') + '</span><b>' + act + '</b></div>' +
+      '<div class="ms risk ' + lvl + '" title="' + riskWhy + '"><small>Infection risk</small><span class="gauge" aria-hidden="true"><i></i></span><b>' + lvlTxt + '</b><span class="sr">' + riskWhy + '</span></div>';
   }
   const cardCol = (c) => D.DISEASES[E.cardColor(G.S, c)].color;
   function cardHTML(c, opt) {
@@ -1998,7 +2098,7 @@ body.rm .btn.alertdot{animation:none}
     const phaseTxt = S.over ? 'Mission over' : S.phase === 'discard' ? 'Too many cards! Discard down to 7.' : G.busy ? 'Working...' : pl.human && G.online && S.cur !== G.online.me ? esc(G.online.nameOf(S.cur)) + ' is playing (' + S.actionsLeft + ' action' + (S.actionsLeft === 1 ? '' : 's') + ' left)' : pl.human ? 'Your turn: ' + S.actionsLeft + ' action' + (S.actionsLeft === 1 ? '' : 's') + ' left' : 'AI teammate is thinking...';
     const act = (k, ic, label, extra) => '<button class="btn" data-act="' + k + '"' + (can && S.phase === 'actions' ? '' : ' disabled') + (extra || '') + '><span class="ic">' + ic + '</span>' + label + '</button>';
     const why = (k) => (can ? E.whyNot(S, k) : null);
-    let html = '<div id="whoNow">' + portrait(pl.role, 'portrait', pl.look) + '<div><b style="color:' + R.color + '">' + R.name + '</b> <span class="chip">' + esc(cn(pl.city)) + '</span><br><span id="phaseTxt">' + phaseTxt + '</span></div></div>';
+    let html = '<div class="dockhead"><div id="whoNow">' + portrait(pl.role, 'portrait', pl.look) + '<div><b style="color:' + R.color + '">' + R.name + '</b> <span class="chip">' + esc(cn(pl.city)) + '</span> <span class="chip abil" style="--rc:' + R.color + '" title="' + esc(R.desc) + '">' + abilityIcon(pl.role, 14) + ' ' + esc(R.tag) + '</span><br><span id="phaseTxt">' + phaseTxt + '</span></div></div><div id="mission" aria-label="Mission status"></div></div>';
     html += '<div class="act-grid">' +
       '<button class="btn" data-act="showmv"' + (can ? '' : ' disabled') + ' aria-pressed="' + !!G.showMv + '"><span class="ic">&#9992;</span>Travel</button>' +
       '<button class="btn' + (why('treat') ? ' dis-look' : '') + '" data-act="treat"' + (can ? '' : ' disabled') + ' title="' + esc(why('treat') || 'Remove disease cubes here') + '"><span class="ic">&#128137;</span>Treat</button>' +
@@ -2010,7 +2110,7 @@ body.rm .btn.alertdot{animation:none}
       '<button class="btn warn" data-act="end"' + (can ? '' : ' disabled') + '><span class="ic">&#9197;</span>End Turn</button></div>';
     html += '<div class="hand" aria-label="' + R.name + ' hand: ' + pl.hand.length + ' cards">' + (pl.hand.length ? pl.hand.map((c) => cardHTML(c, { tag: 'button', attrs: 'data-card="' + c + '"' })).join('') : '<span class="chip">No cards in hand</span>') + '</div>';
     html += '<div id="hint" ' + (G.hints && !S.over ? '' : 'hidden') + '>' + hintHTML() + '</div>';
-    dock.innerHTML = html; { const ci = $('#cityInfo'); if (ci) ci.innerHTML = cityInfoHTML(); } // the city panel floats over the map so it never pushes the cards out of the dock
+    dock.innerHTML = html; renderMission(); { const ci = $('#cityInfo'); if (ci) ci.innerHTML = cityInfoHTML(); } // the city panel floats over the map so it never pushes the cards out of the dock
     if (G.tutorial && GO.tutorial) GO.tutorial.onRender();
     $('#maplegend').innerHTML = 'Tap a city for details and travel. Drag to pan, pinch or use + / - to zoom.' + ' <span style="color:var(--teal)">&#9679; walk</span> <span style="color:#6bb3ff">&#9679; direct flight</span> <span style="color:#c59bff">&#9679; charter</span> <span style="color:var(--gold)">&#9679; lab transfer</span>';
     renderTabs();
@@ -2274,7 +2374,10 @@ body.rm .btn.alertdot{animation:none}
     const er = S.cured.filter((x) => x === 2).length, cu = S.cured.filter((x) => x >= 1).length;
     const adv = { outbreaks: 'Treat the cities with 3 cubes first, and try to keep several characters near the busiest regions. Build laboratories where you can reach them quickly.', supply: 'A disease ran out of cubes. Treat the disease that is spread across the most cities, and cure diseases early so one Treat clears a whole city.', deck: 'The research deck ran out. Collect matching cards and share them so cures are discovered sooner. Avoid discarding cards you do not need to.' };
     const contrib = S.players.map((p, i) => '<div><small>' + rn(i) + '</small><b>' + st.byPlayer[i].treats + '</b> treated, ' + st.byPlayer[i].moves + ' moves' + (st.byPlayer[i].cures ? ', ' + st.byPlayer[i].cures + ' cure' : '') + (st.byPlayer[i].shares ? ', ' + st.byPlayer[i].shares + ' shares' : '') + '</div>').join('');
-    const html = '<h3>' + (o.win ? '&#127881; MISSION SUCCESS!' : 'MISSION FAILED') + '</h3><p style="font-size:1.1em">' + esc(o.reason) + '</p>' +
+    const badge = o.win
+      ? '<div class="endfx win" aria-hidden="true">' + Array.from({ length: 14 }, (_, k) => '<i style="--k:' + k + '"></i>').join('') + '<svg viewBox="0 0 120 120"><path d="M38 70 26 112l20-8 10 14 8-40zM82 70l12 42-20-8-10 14-8-40z" fill="#3ee6c4"/><circle cx="60" cy="52" r="40" fill="#ffd166" stroke="#fff3c4" stroke-width="4"/><circle cx="60" cy="52" r="29" fill="#2d6fc4"/><path d="M40 46q8-10 18-6l4 7-7 7-10 1zM66 38q10-4 16 4l-3 8-10 1zM62 60q10-3 14 5l-7 10-9-3z" fill="#21b392"/><path d="m47 54 9 9 18-20" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>'
+      : '<div class="endfx lose" aria-hidden="true"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="44" fill="#16294a" stroke="#ffd166" stroke-width="4"/><path d="M36 54q8-10 18-6l4 7-7 7-10 1zM66 44q10-4 16 4l-3 8-10 1zM62 68q10-3 14 5l-7 10-9-3z" fill="#21b392" opacity=".8"/><path d="M60 30v22M60 66v2" stroke="#ffd166" stroke-width="7" stroke-linecap="round"/></svg></div>';
+    const html = badge + '<h3>' + (o.win ? '&#127881; MISSION SUCCESS!' : 'MISSION FAILED') + '</h3><p style="font-size:1.1em">' + esc(o.reason) + '</p>' +
       '<div class="stats s6"><div><small>Turns</small><b>' + S.turn + '</b></div><div><small>Diseases cured</small><b>' + cu + ' / ' + pr.dis + '</b></div><div><small>Eradicated</small><b>' + er + '</b></div><div><small>Cubes treated</small><b>' + st.cubesRemoved + '</b></div><div><small>Outbreaks</small><b>' + S.outbreaks + ' / ' + pr.out + '</b></div><div><small>Labs built</small><b>' + st.labs + '</b></div></div>' +
       '<div class="team-end">' + S.players.map((p) => '<span class="te">' + portrait(p.role, 'portrait', p.look) + '<small>' + D.ROLES[p.role].name + '</small></span>').join('') + '</div><div class="stats">' + contrib + '</div>' + (o.win ? '<p>Great teamwork! Together, you saved the world.</p>' : '<p><b>Tip:</b> ' + esc(adv[o.code] || '') + '</p>') +
       '<div class="row">' + (G.online ? '' : '<button class="btn pri" data-act="again">Play Again</button>') + '<button class="btn' + (G.online ? ' pri' : '') + '" data-act="menu">' + (G.online ? 'Leave room' : 'Main Menu') + '</button><button class="btn" data-act="hub">Return to ASC Game Hub</button></div>';
@@ -2615,7 +2718,7 @@ body.rm .btn.alertdot{animation:none}
       svg: () => C.map((c, i) => '<g class="hv-pop" style="animation-delay:' + (.5 + i * .7) + 's"><rect x="' + (62 + i * 56) + '" y="70" width="26" height="38" rx="7" fill="' + c + '" stroke="#fff"/><path d="M' + (68 + i * 56) + ' 90 l6 6 l10 -12" fill="none" stroke="#fff" stroke-width="3"/></g>').join('') + txt(160, 40, 'YOU WIN!', 20, '#ffd166', 'hv-pop', 3.6) +
         [30, 70, 110, 150, 190, 230, 270].map((x, i) => '<circle class="hv-fall" style="animation-delay:' + (3.6 + i * .15) + 's" cx="' + x + '" cy="0" r="3" fill="' + C[i % 4] + '"/>').join('') },
     { t: 'Play online with friends', c: 'Share your room code so your team can join from their own devices. Use the chat box to plan together. The code always stays on screen.',
-      svg: () => '<g class="hv-pop"><rect x="95" y="25" width="130" height="40" rx="8" fill="#14284a" stroke="#3ee6c4"/>' + txt(160, 41, 'ROOM CODE', 8, '#9db3d6') + txt(160, 58, '4 8 2 7 1', 17, '#3ee6c4') + '</g>' +
+      svg: () => '<g class="hv-pop"><rect x="95" y="25" width="130" height="40" rx="8" fill="#14284a" stroke="#3ee6c4"/>' + txt(160, 41, 'ROOM CODE', 8, '#9db3d6') + txt(160, 58, '4 8 2 7', 17, '#3ee6c4') + '</g>' +
         pawn(70, 130, '#3ee6c4', 'hv-pop', .8) + pawn(250, 130, '#ffd166', 'hv-pop', 1.2) +
         '<g class="hv-pop" style="animation-delay:1.8s"><rect x="40" y="82" width="104" height="22" rx="8" fill="#16294a" stroke="#27406b"/>' + txt(92, 97, 'Go to the lab!', 9) + '</g>' +
         '<g class="hv-pop" style="animation-delay:2.8s"><rect x="176" y="82" width="104" height="22" rx="8" fill="#16294a" stroke="#27406b"/>' + txt(228, 97, 'I need a blue card', 9) + '</g>' }
@@ -2797,7 +2900,7 @@ body.rm .btn.alertdot{animation:none}
   }
 
   const SAVED = 'go.room';
-  NET.saved = function () { try { const v = JSON.parse(sessionStorage.getItem(SAVED)); return v && /^\d{4,5}$/.test(v.code) ? v : null; } catch (e) { return null; } };
+  NET.saved = function () { try { const v = JSON.parse(sessionStorage.getItem(SAVED)); return v && /^\d{4}$/.test(v.code) ? v : null; } catch (e) { return null; } };
   NET.forget = function () { try { sessionStorage.removeItem(SAVED); } catch (e) { /* ignore */ } };
   function begin(code) {
     try { sessionStorage.setItem(SAVED, JSON.stringify({ code: code, name: R.name })); } catch (e) { /* private mode */ }
@@ -2810,8 +2913,8 @@ body.rm .btn.alertdot{animation:none}
   NET.createRoom = async function (name, diff) {
     R.name = NET.cleanName(name); R.host = true; R.seq = 0;
     let code = null;
-    for (let i = 0; i < 8 && !code; i++) {
-      const c = String(10000 + Math.floor(Math.random() * 90000)), meta = await store.get(c, 'meta');
+    for (let i = 0; i < 20 && !code; i++) { // 4 digits kept as a string, so leading zeros (0042) survive
+      const c = String(Math.floor(Math.random() * 1e4)).padStart(4, '0'), meta = await store.get(c, 'meta');
       if (!meta || Date.now() - (meta.created || 0) > MAX_AGE || meta.closed) code = c;
     }
     if (!code) throw new Error('Could not find a free room code. Try again.');
@@ -2822,7 +2925,7 @@ body.rm .btn.alertdot{animation:none}
 
   NET.joinRoom = async function (code, name) {
     code = String(code || '').trim();
-    if (!/^\d{4,5}$/.test(code)) throw new Error('Enter the 4 or 5 digit room code.');
+    if (!/^\d{4}$/.test(code)) throw new Error('Room codes have 4 numbers.');
     const meta = await store.get(code, 'meta');
     if (!meta || meta.closed || Date.now() - (meta.created || 0) > MAX_AGE) throw new Error('No room found with that code. Check the digits and try again.');
     const players = (await store.get(code, 'players')) || {}, mine = players[cid()];
@@ -2903,13 +3006,14 @@ body.rm .btn.alertdot{animation:none}
     if (st.wired) return; st.wired = true;
     document.addEventListener('click', onClick);
     document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target && e.target.id === 'onCode') { e.preventDefault(); go('join'); } });
+    document.addEventListener('input', (e) => { const t = e.target; if (t && t.id === 'onCode') { const v = t.value.replace(/\D/g, '').slice(0, 4); if (v !== t.value) t.value = v; } }); // digits only
   }
   function renderChoose() {
     const diffs = D.DIFF_ORDER.map((k) => '<option value="' + k + '"' + (k === st.diff ? ' selected' : '') + '>' + esc(D.DIFF[k].name) + '</option>').join('');
     root().innerHTML = '<div class="bgfx"></div><div class="page"><div class="top"><button class="btn sm" data-act="menu">&larr; Back</button><h2>Play online</h2></div>' +
       '<div class="card"><h3>Your name</h3><input id="onName" class="field" maxlength="14" autocomplete="off" placeholder="First name" aria-label="Your first name" value="' + esc(st.name) + '"><p class="foot" style="text-align:left">Use your first name only. Never share your last name, school, address, phone number or email.</p></div><br>' +
       '<div class="grid g2"><div class="card"><h3>Create a room</h3><label for="onDiff">Difficulty</label><select id="onDiff" class="field">' + diffs + '</select><p class="foot" style="text-align:left">You become the host. Share the code with your team (2 to 4 players).</p><button class="btn pri" data-oact="create"' + (st.busy ? ' disabled' : '') + '>Create room</button></div>' +
-      '<div class="card"><h3>Join a room</h3><label for="onCode">Room code (4 or 5 digits)</label><input id="onCode" class="field big" inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="off" placeholder="12345" aria-label="Room code"><p class="foot" style="text-align:left">Ask your host for the code.</p><button class="btn pri" data-oact="join"' + (st.busy ? ' disabled' : '') + '>Join room</button></div></div>' +
+      '<div class="card"><h3>Join a room</h3><label for="onCode">Room code (4 numbers)</label><input id="onCode" class="field big" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="1234" aria-label="Room code"><p class="foot" style="text-align:left">Ask your host for the code.</p><button class="btn pri" data-oact="join"' + (st.busy ? ' disabled' : '') + '>Join room</button></div></div>' +
       '<p id="onErr" class="onerr" role="alert">' + esc(st.err) + '</p>' +
       (NET.isLocal ? '<p class="foot">Test mode: rooms only work between tabs on this device.</p>' : '<p class="foot"><button class="btn sm" data-oact="check">Check connection</button> <span id="onChk" role="status"></span></p>') + '</div>';
   }
@@ -2925,7 +3029,7 @@ body.rm .btn.alertdot{animation:none}
     const ready = ids.length >= 2 && ids.length <= 4 && ids.every((c) => doc.players[c].role);
     const diffs = D.DIFF_ORDER.map((k) => '<option value="' + k + '"' + (k === meta.diff ? ' selected' : '') + '>' + esc(D.DIFF[k].name) + '</option>').join('');
     root().innerHTML = '<div class="bgfx"></div><div class="page"><div class="top"><button class="btn sm" data-oact="leave">&larr; Leave room</button><h2>Waiting room</h2><span class="sp"></span><button class="btn sm" data-act="howvideo">&#9654; How to play</button>' + (isHost ? '<button class="btn pri" data-oact="start"' + (ready ? '' : ' disabled') + '>Start mission &rarr;</button>' : '<span class="chip">Waiting for the host to start...</span>') + '</div>' +
-      '<div class="card codebox"><small>Room code</small><div class="bigcode" id="roomCode" aria-label="Room code ' + meta.code.split('').join(' ') + '">' + esc(meta.code) + '</div><button class="btn sm" data-oact="copy">Copy code</button><p class="foot">Tell your classmates to choose Play online, then Join room, and type this code.</p></div><br>' +
+      '<div class="card codebox"><small>Room code</small><div class="bigcode" id="roomCode" aria-label="Room code ' + meta.code.split('').join(' ') + '">' + meta.code.split('').map((d) => '<span>' + esc(d) + '</span>').join('') + '</div><button class="btn sm" data-oact="copy">Copy code</button><p class="foot">Tell your classmates to choose Play online, then Join room, and type this code.</p></div><br>' +
       '<div class="grid g2"><div class="card"><h3>Team <span class="chip">' + ids.length + ' / 4</span></h3><ul class="pllist">' + rows + '</ul>' +
       (isHost ? '<label for="lobDiff">Difficulty</label><select id="lobDiff" class="field">' + diffs + '</select>' : '<p><b>Difficulty:</b> ' + esc(D.DIFF[meta.diff].name) + '</p>') + '</div>' +
       '<div class="card"><h3>Choose your character</h3><div class="orolegrid">' + picks + '</div></div></div><br>' +
@@ -2986,7 +3090,7 @@ body.rm .btn.alertdot{animation:none}
       leave: () => { NET.leave(); chat.hide(); }
     };
     st.view = 'game'; U.startGame(S, { online: online });
-    chat.show(); chat.refreshTeam();
+    chat.show(); chat.place(); chat.refreshTeam();
   }
   const G = () => U.game();
 
@@ -3059,8 +3163,10 @@ body.rm .btn.alertdot{animation:none}
       head.addEventListener('keydown', (e) => { const k = { ArrowLeft: [-24, 0], ArrowRight: [24, 0], ArrowUp: [0, -24], ArrowDown: [0, 24] }[e.key]; if (k) { e.preventDefault(); this.move(el.offsetLeft + k[0], el.offsetTop + k[1]); this.save(); } });
       el.querySelector('#ochForm').addEventListener('submit', (e) => { e.preventDefault(); const i = el.querySelector('#ochIn'); if (!i.value.trim()) return; if (NET.chat(i.value)) i.value = ''; else if (i.value.trim()) { i.setAttribute('aria-invalid', 'true'); setTimeout(() => i.removeAttribute('aria-invalid'), 900); } });
       addEventListener('resize', () => this.move(el.offsetLeft, el.offsetTop));
-      this.syncOn(); if (narrow && !saved) this.toggle(); // phones: start as a small pill so the board stays visible
+      this.syncOn(); if (narrow && !saved) { this.toggle(); this.place(); } // phones: start as a small pill so the board stays visible
     },
+    // phones, before the player has moved it: the pill sits at the bottom in the lobby (clear of the room code) and over the map in the game
+    place() { let saved = null; try { saved = sessionStorage.getItem('go.chatpos'); } catch (e) { /* ignore */ } if (this.el && !saved && innerWidth < 620) this.move(innerWidth, st.view === 'game' ? 150 : innerHeight); },
     hide() { if (this.el) { this.el.remove(); this.el = null; this.unread = 0; this.min = false; this.team = false; } },
     move(x, y) { const el = this.el; if (!el) return; const w = el.offsetWidth, h = el.offsetHeight; el.style.left = Math.max(4, Math.min(innerWidth - w - 4, x)) + 'px'; el.style.top = Math.max(4, Math.min(innerHeight - h - 4, y)) + 'px'; },
     save() { try { sessionStorage.setItem('go.chatpos', JSON.stringify({ x: this.el.offsetLeft, y: this.el.offsetTop })); } catch (e) { /* ignore */ } },

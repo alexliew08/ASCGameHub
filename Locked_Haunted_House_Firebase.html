@@ -25762,12 +25762,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
   }
   var RDOC = () => NET.db.doc("rooms/" + NET.code);
   var SDOC = (i) => NET.db.doc("rooms/" + NET.code + "/seats/s" + i);
-  var CODE_CH = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-  var genCode = () => {
-    let s = "";
-    for (let i = 0; i < 4; i++) s += CODE_CH[Math.floor(Math.random() * CODE_CH.length)];
-    return s;
-  };
+  var genCode = () => String(Math.floor(Math.random() * 1e4)).padStart(4, "0");
   var ROOM_KEEP_MS = 12 * 3600 * 1e3;
   var savedRoom = () => {
     const c = KV.get("lhh_room"), t = +KV.get("lhh_room_ts") || 0;
@@ -25806,7 +25801,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
     }
     try {
       let code = null;
-      for (let t = 0; t < 8 && !code; t++) {
+      for (let t = 0; t < 20 && !code; t++) {
         const c = genCode();
         const s = await db.doc("rooms/" + c).get();
         if (!s.exists || Date.now() - ((s.data() || {}).ts || 0) > 6 * 36e5) code = c;
@@ -25839,9 +25834,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
       if (!music.started) startMusic();
     } catch (e) {
     }
-    code = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    code = String(code || "").replace(/[^0-9]/g, "");
     if (code.length !== 4) {
-      setNetErr("Type the 4-letter room code.");
+      setNetErr("Room codes have 4 numbers.");
       return;
     }
     setNetErr("Looking for the room\u2026");
@@ -26119,7 +26114,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
     const errBox = () => h("div", { class: "err", id: "netErr" }, NET.err || "");
     if (NET.ui === "menu") {
       P.append(
-        h("p", { class: "note" }, "Play with friends on other phones or computers. One person creates a room and shares the 4-letter code. Everyone else joins with it."),
+        h("p", { class: "note" }, "Play with friends on other phones or computers. One person creates a room and shares the 4-number code. Everyone else joins with it."),
         h("div", { class: "seg" }, h("button", { class: "btn big", onclick: () => {
           NET.ui = "create";
           NET.err = "";
@@ -26149,16 +26144,16 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
         errBox()
       );
     } else if (NET.ui === "reconnect") {
-      const inp = h("input", { class: "ci", id: "joinCode", maxlength: "4", placeholder: "CODE", autocomplete: "off", autocapitalize: "characters", spellcheck: "false", "aria-label": "Room code" });
-      inp.value = (savedRoom() || "").toUpperCase();
+      const inp = h("input", { class: "ci", id: "joinCode", maxlength: "4", inputmode: "numeric", pattern: "[0-9]*", placeholder: "1234", autocomplete: "off", spellcheck: "false", "aria-label": "Room code" });
+      inp.value = (savedRoom() || "").replace(/[^0-9]/g, "");
       inp.oninput = () => {
-        inp.value = inp.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+        inp.value = inp.value.replace(/[^0-9]/g, "").slice(0, 4);
       };
       inp.onkeydown = (e) => {
         if (e.key === "Enter") joinRoom(inp.value, true);
       };
       P.append(
-        h("p", { class: "note" }, "Lost your game? Type the 4-letter room code, then tap \u{1F504} That is me next to your name to jump back in."),
+        h("p", { class: "note" }, "Lost your game? Type the 4-number room code, then tap \u{1F504} That is me next to your name to jump back in."),
         inp,
         h("div", { class: "seg" }, h("button", { class: "btn big go", onclick: () => joinRoom(inp.value, true) }, "\u{1F504} Reconnect"), h("button", { class: "btn", onclick: () => {
           NET.ui = "menu";
@@ -26168,15 +26163,15 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
         errBox()
       );
     } else if (NET.ui === "join") {
-      const inp = h("input", { class: "ci", id: "joinCode", maxlength: "4", placeholder: "CODE", autocomplete: "off", autocapitalize: "characters", spellcheck: "false", "aria-label": "Room code" });
+      const inp = h("input", { class: "ci", id: "joinCode", maxlength: "4", inputmode: "numeric", pattern: "[0-9]*", placeholder: "1234", autocomplete: "off", spellcheck: "false", "aria-label": "Room code" });
       inp.oninput = () => {
-        inp.value = inp.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+        inp.value = inp.value.replace(/[^0-9]/g, "").slice(0, 4);
       };
       inp.onkeydown = (e) => {
         if (e.key === "Enter") joinRoom(inp.value);
       };
       P.append(
-        h("p", { class: "note" }, "Type the 4-letter code from your friend."),
+        h("p", { class: "note" }, "Type the 4-number code from your friend."),
         inp,
         h("div", { class: "seg" }, h("button", { class: "btn big go", onclick: () => joinRoom(inp.value) }, "Join"), h("button", { class: "btn", onclick: () => {
           NET.ui = "menu";
@@ -26369,7 +26364,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
   window.addEventListener("load", () => {
     let q = "";
     try {
-      q = (new URLSearchParams(location.search).get("room") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4);
+      q = (new URLSearchParams(location.search).get("room") || "").replace(/[^0-9]/g, "").slice(0, 4);
     } catch (e) {
     }
     const sv = savedRoom() || (q.length === 4 ? q : "");

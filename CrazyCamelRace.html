@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crazy Camel Race</title>
+<style>
+/* Shared shell styling (copied per game). Callers: index.html of each board game. Each game's style.css sets the theme variables. */
+:root{--bg:#14233a;--bg2:#1d3557;--ink:#f6f3ea;--mut:#c4cfdd;--acc:#ffcc4d;--acc2:#ff8a00;--acc-ink:#2a1d00;--bad:#ff6b6b;--good:#5bd68b;--card:#ffffff14;--panel:#0f1b2ccc;--line:#ffffff30;--r:16px;--disp:"Trebuchet MS","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:radial-gradient(1200px 700px at 50% -10%,var(--bg2),var(--bg));background-attachment:fixed;color:var(--ink);font:16px/1.45 system-ui,"Segoe UI",Roboto,sans-serif}
+body.big-text{font-size:19px}
+button,select,input{font:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.screen{max-width:960px;margin:0 auto;padding:18px 16px 40px}
+.screen.wide{max-width:1240px}
+.screen>h1{margin:.2em 0 .3em;font:800 clamp(1.7rem,4vw,2.6rem)/1.1 var(--disp);letter-spacing:.5px;text-shadow:0 3px 0 #0006;display:flex;align-items:center;gap:12px}
+.hart svg{width:72px;height:auto;border-radius:12px;display:block}
+.btn{display:inline-block;text-decoration:none;text-align:center;background:linear-gradient(#ffffff26,#ffffff10);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:11px 18px;cursor:pointer;min-height:44px;font-weight:600;transition:transform .12s,box-shadow .12s,background .12s;box-shadow:0 3px 0 #0005}
+.btn:hover{background:linear-gradient(#ffffff38,#ffffff1c);transform:translateY(-1px)}.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #0005}
+.btn:focus-visible,select:focus-visible,input:focus-visible,.card:focus-visible,.tile:focus-visible,.segb:focus-visible,.ccard:focus-visible,.seat-por:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px var(--acc)}
+.btn.primary{background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 70%,#fff),var(--acc) 45%,var(--acc2));color:var(--acc-ink);border-color:#fff8;font-weight:800;box-shadow:0 4px 0 color-mix(in srgb,var(--acc2) 60%,#000),0 8px 18px #0006;text-shadow:0 1px 0 #fff6}
+.btn.ghost{background:transparent;box-shadow:none}.btn.small{padding:6px 12px;min-height:38px}.btn[disabled]{opacity:.4;cursor:not-allowed}
+.btn.big{font-size:1.25rem;padding:14px 24px;min-height:60px;border-radius:18px;width:100%}
+.btn.big.play,.btn.big.continue{font:900 1.6rem/1 var(--disp);letter-spacing:1px;min-height:72px;animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.03)}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:12px 0}
+.card{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--panel);border:2px solid var(--line);border-radius:var(--r);padding:14px;color:var(--ink);box-shadow:0 8px 24px #0005}
+button.card{cursor:pointer;transition:transform .15s,border-color .15s}button.card:hover{transform:translateY(-4px);border-color:var(--acc)}
+.card.got{border-color:var(--acc)}.card.lock{opacity:.6}.card span{color:var(--mut);font-size:.92em}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+select,input[type=text]{background:#0008;color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:8px 10px;min-height:40px;width:100%}
+.row select{width:auto}
+.sub{color:var(--mut)}.guide li,.book p,.book li{margin:.5em 0}.book svg{max-width:100%;height:auto}
+.book,.guide{background:var(--panel);padding:14px 18px 14px 34px;border-radius:var(--r);margin:10px 0;border:2px solid var(--line)}.book{padding-left:18px}
+.stats{width:100%;border-collapse:collapse;margin:10px 0;background:var(--panel);border-radius:var(--r)}.stats th{text-align:left;padding:8px;border-bottom:1px solid var(--line)}.stats td{text-align:right;padding:8px}
+.tog{display:block;margin:12px 0;font-size:1.1em}.tog input{width:22px;height:22px;vertical-align:middle}
+/* splash */
+.splash{min-height:100vh;display:grid;place-content:center;justify-items:center;gap:18px;padding:20px}
+.splash .logo svg{width:min(88vw,620px);height:auto;animation:logoin .9s cubic-bezier(.2,1.4,.4,1) both}
+.load{width:200px;height:8px;border-radius:8px;background:#0006;overflow:hidden}.load i{display:block;height:100%;width:100%;background:var(--acc);animation:load 1s ease-out both;transform-origin:left}
+@keyframes logoin{from{opacity:0;transform:scale(.6) translateY(20px)}}@keyframes load{from{transform:scaleX(0)}}
+/* main menu */
+.menu{position:relative;max-width:none;min-height:100vh;padding:0;overflow:hidden}
+.menu .scene{position:absolute;inset:0;z-index:0}.menu .scene>svg{width:100%;height:100%;display:block}
+.mwrap{position:relative;z-index:1;display:grid;grid-template-columns:minmax(300px,600px) minmax(260px,400px);gap:20px 48px;align-items:center;justify-content:center;padding:28px 24px;min-height:100vh}
+.hero{text-align:center;display:grid;gap:12px;justify-items:center}
+.hero .logo{width:100%}.hero .logo svg{width:100%;max-width:600px;height:auto;filter:drop-shadow(0 10px 18px #0008);animation:logoin .8s cubic-bezier(.2,1.4,.4,1) both}
+.tag{margin:0;font-weight:700;font-size:1.1rem;color:#fff;background:#0007;padding:6px 16px;border-radius:30px;backdrop-filter:blur(3px)}
+.menu-main{display:grid;gap:10px;width:min(100%,420px)}
+.menu-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:var(--panel);padding:14px;border-radius:22px;border:2px solid var(--line);backdrop-filter:blur(6px);box-shadow:0 14px 40px #0008}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:84px;padding:10px 6px;background:linear-gradient(#ffffff22,#ffffff08);border:2px solid var(--line);border-radius:16px;color:var(--ink);text-decoration:none;font-weight:700;font-size:.92rem;text-align:center;cursor:pointer;transition:transform .12s,background .12s}
+.tile:hover{transform:translateY(-2px);background:linear-gradient(#ffffff36,#ffffff12)}.tile .ti{color:var(--acc);line-height:0}.tile.hub{grid-column:1/-1;flex-direction:row;min-height:56px}
+/* modes */
+.modes{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.card.mode{padding:0;overflow:hidden}.card.mode>*:not(.mart){margin:0 14px}.card.mode b{font:800 1.3rem var(--disp);margin-top:4px}
+.mart{line-height:0;border-bottom:2px solid var(--line)}.mart svg{width:100%;height:auto;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips i{font-style:normal;font-size:.82rem;background:#0006;border:1px solid var(--line);border-radius:20px;padding:2px 9px;color:#fff}
+.choose{align-self:flex-end;margin:4px 14px 14px!important;background:var(--acc);color:var(--acc-ink)!important;font-weight:800;border-radius:12px;padding:6px 14px}
+/* lobby */
+.lobby{display:grid;gap:14px}.steps2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.step{background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:12px 14px;backdrop-filter:blur(4px)}
+.step h2{margin:0 0 10px;font:800 1.15rem var(--disp);display:flex;align-items:center;gap:10px}
+.num{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--acc);color:var(--acc-ink);font-weight:900}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;background:#0007;padding:4px;border-radius:14px}
+.segb{border:0;background:transparent;color:var(--ink);padding:8px 14px;border-radius:10px;cursor:pointer;min-height:40px;font-weight:700}
+.segb.on{background:var(--acc);color:var(--acc-ink);box-shadow:0 2px 0 #0006}.segb:not(.on):hover{background:#ffffff1f}
+.opt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}.opt>span{min-width:150px;font-weight:700}
+.seats{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:10px}
+.seat{display:grid;grid-template-columns:96px 1fr;gap:6px 12px;align-items:start;background:linear-gradient(135deg,color-mix(in srgb,var(--pc) 30%,transparent),#0005);border:3px solid color-mix(in srgb,var(--pc) 60%,#fff0);border-radius:18px;padding:10px;cursor:pointer;transition:transform .15s}
+.seat.active{border-color:#fff;box-shadow:0 0 0 4px var(--acc),0 8px 20px #0007;transform:translateY(-2px)}
+.seat-por{grid-row:span 2;width:96px;height:96px;padding:0;border-radius:50%;border:3px solid #fff;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--pc) 40%,#fff),var(--pc));overflow:hidden;cursor:pointer;line-height:0}
+.seat-por svg{width:100%;height:100%}
+.seat-info{display:grid;gap:5px}.seat-info small{color:var(--mut);font-weight:700}.cname{color:#fff}
+.ai-set{grid-column:1/-1;display:grid;gap:4px}.ai-set small{color:var(--mut)}
+.adv summary{cursor:pointer;color:var(--mut);font-size:.9rem;padding:4px 0}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:8px}
+.ccard{position:relative;display:grid;justify-items:center;gap:2px;padding:8px 8px 10px;border-radius:18px;border:3px solid transparent;background:linear-gradient(180deg,color-mix(in srgb,var(--pc) 45%,#fff0) ,#0006 70%);color:var(--ink);cursor:pointer;transition:transform .15s,border-color .15s}
+.ccard:hover{transform:translateY(-4px)}.ccard.sel{border-color:#fff;box-shadow:0 0 0 4px var(--acc);animation:selpop .4s}.ccard.taken{opacity:.62}
+@keyframes selpop{40%{transform:scale(1.06)}}
+.cart{line-height:0}.cart svg{width:140px;height:140px;max-width:100%}
+.ccard b{font:800 1.05rem var(--disp)}.bio{font-size:.8rem;color:var(--mut);text-align:center;line-height:1.25}
+.own{font-style:normal;font-size:.75rem;font-weight:800;background:#000a;border-radius:10px;padding:1px 8px;margin-top:3px}.ccard.sel .own{background:var(--acc);color:var(--acc-ink)}
+.review{display:flex;flex-wrap:wrap;gap:8px}.rv{display:flex;align-items:center;gap:6px;background:#0006;border:2px solid var(--pc);border-radius:30px;padding:2px 12px 2px 2px}.rv span{line-height:0}.rv span svg{border-radius:50%;background:var(--pc)}.rv small{color:var(--mut)}
+.btn.start{width:auto;min-width:240px}
+/* game chrome */
+.gamewrap{display:flex;flex-direction:column;min-height:100vh}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;background:linear-gradient(#000a,#0006);position:sticky;top:0;z-index:20;border-bottom:2px solid var(--line);backdrop-filter:blur(4px)}
+.ttl{font:800 1.05rem var(--disp);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:8px}.ttl svg{height:30px;width:auto;flex:none}
+.stage{flex:1;padding:8px;max-width:1500px;width:100%;margin:0 auto}
+.overlay{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;z-index:50;padding:12px;overflow:auto;animation:fadein .25s}
+@keyframes fadein{from{opacity:0}}
+.overlay.privacy{background:radial-gradient(circle,var(--bg2),#05080f);z-index:80}
+.dlg{background:linear-gradient(180deg,var(--bg2),var(--bg));border:3px solid var(--line);border-radius:22px;padding:20px;max-width:580px;width:100%;display:flex;flex-direction:column;gap:10px;text-align:center;max-height:94vh;overflow:auto;box-shadow:0 20px 60px #000c;animation:dlgin .3s cubic-bezier(.2,1.3,.4,1)}
+@keyframes dlgin{from{transform:scale(.85);opacity:0}}
+.dlg h2{margin:.2em 0;font:900 1.7rem var(--disp)}.results{text-align:left}
+.pv-art svg,.winart svg{max-width:100%;height:auto}.winart{line-height:0;animation:winbob 1.6s ease-in-out infinite}
+@keyframes winbob{50%{transform:translateY(-8px)}}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--acc);color:var(--acc-ink);padding:10px 16px;border-radius:20px;z-index:90;font-weight:800;box-shadow:0 4px 16px #0007}
+/* tutorial coach */
+.coach{position:fixed;left:8px;right:8px;bottom:8px;max-width:640px;margin:0 auto;background:linear-gradient(#fffef8,#f3ead6);color:#1b2430;border:4px solid var(--acc);border-radius:20px;padding:10px 14px 10px 10px;z-index:60;display:grid;grid-template-columns:auto 1fr;gap:10px;box-shadow:0 10px 30px #000b;animation:dlgin .3s}
+.coach-por{line-height:0;align-self:end}.coach-por svg{width:84px;height:auto}
+.coach-body{display:grid;gap:4px}.coach-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.dots{display:flex;gap:4px}.dots i{width:10px;height:10px;border-radius:50%;background:#cfd6e0}.dots i.done{background:#5bd68b}.dots i.cur{background:var(--acc2);transform:scale(1.25)}
+.coach p{margin:0}.coach em{color:#8a4b00;font-weight:600}.coach small{color:#667}
+.coach-btns{display:flex;flex-wrap:wrap;gap:6px}.coach .btn{background:#e9eef6;color:#1b2430;padding:6px 12px;min-height:38px}.coach .btn.primary{background:var(--acc);color:var(--acc-ink)}
+.coach-ptr{position:fixed;z-index:61;font-size:32px;pointer-events:none;transform:translateX(-50%);animation:ptr .8s ease-in-out infinite alternate;display:none;filter:drop-shadow(0 2px 2px #000a)}
+@keyframes ptr{to{margin-top:10px}}
+.hl{outline:4px solid var(--acc)!important;outline-offset:3px;animation:hl 1s infinite alternate}
+@keyframes hl{to{outline-color:#ff8a00}}
+body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after{animation:none!important;transition:none!important}
+@media(max-width:860px){.mwrap{grid-template-columns:1fr;padding:16px 12px;align-content:start;gap:14px}.menu-btns{grid-template-columns:1fr 1fr 1fr}.tile{min-height:72px;font-size:.8rem}}
+@media(max-width:700px){.screen{padding:12px 10px 30px}.seat{grid-template-columns:72px 1fr}.seat-por{width:72px;height:72px}.gallery{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.cart svg{width:112px;height:112px}.coach{grid-template-columns:1fr}.coach-por{display:none}.menu-btns{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ambient scene animation hooks used by each game's art.js (killed by reduced-motion rule above) */
+.scene .bob{animation:bob 1.3s ease-in-out infinite alternate;transform-box:fill-box}
+.scene .wave{animation:wave 1.7s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 0}
+.scene .spin{animation:spin 80s linear infinite}
+.scene .twinkle{animation:twk 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.scene .drift{animation:drift 9s ease-in-out infinite alternate}
+.scene .swim{animation:swim 14s ease-in-out infinite alternate}
+.scene .swell{animation:swell 4s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-6px)}}@keyframes wave{to{transform:skewX(-8deg) scaleY(.92)}}@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes twk{0%,100%{opacity:.15;transform:scale(.6)}50%{opacity:1;transform:scale(1)}}@keyframes drift{to{transform:translateX(40px)}}@keyframes swim{to{transform:translateX(-120px)}}@keyframes swell{to{transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){.scene *{animation:none!important}}
+.reduce-motion *{animation:none!important;transition:none!important}
+.dlg>*{flex:none}.winart{max-height:32vh}.winart svg{max-height:32vh;width:auto}.dlg .wincamel svg{max-height:16vh;width:auto}
+/* online play (net.js) */
+.roomcode{font:900 clamp(2.4rem,9vw,4rem)/1 ui-monospace,Consolas,monospace;letter-spacing:.35em;text-align:center;padding:.3em .2em .3em .55em;background:#fff;color:#1a1a1a;border-radius:16px;border:4px dashed var(--acc);user-select:all;margin:.3em 0}
+.online .codein{font:800 1.8rem ui-monospace,Consolas,monospace;letter-spacing:.3em;text-transform:uppercase;max-width:12ch;text-align:center}
+.online input[type=text]{display:block;width:100%;max-width:340px;margin:.3em 0 .8em;padding:.55em .8em;border-radius:12px;border:2px solid var(--line);font-size:1.1rem}
+.online .menu-main{max-width:420px;margin:1rem auto}
+.online .warn{color:#ffd28a;font-weight:700}
+.btn.takeover{margin-top:.4rem}
+/* online v2: 4-digit code boxes, status strip, guide, seats */
+.online .digits{display:flex;gap:.5rem;margin:.4em 0 1em}
+.online input.digit{display:block;flex:none;margin:0;padding:0;max-width:none;width:3.6rem;height:4.2rem;text-align:center;font:900 2.2rem/1 ui-monospace,Consolas,monospace;border-radius:14px;border:3px solid var(--line);background:#fff;color:#1a1a1a;caret-color:var(--acc)}
+.online input.digit:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 35%,transparent);transform:translateY(-2px)}
+.online .copied{align-self:center;font-weight:800;color:var(--acc)}
+.online .netsvc{opacity:.85;font-size:.95rem}
+.netstrip{position:fixed;left:50%;top:.5rem;transform:translateX(-50%);z-index:9999;background:#2b2b2b;color:#fff;padding:.5em 1em;border-radius:999px;font-weight:700;box-shadow:0 6px 20px #0006;max-width:92vw;text-align:center}
+.netstrip[hidden]{display:none}
+.netguide{list-style:none;padding:0;display:grid;gap:.6rem;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));counter-reset:g}
+.netguide li{display:flex;align-items:flex-start;gap:.6rem;padding:.7rem;border-radius:14px;background:color-mix(in srgb,var(--acc) 12%,transparent);border:2px solid color-mix(in srgb,var(--acc) 30%,transparent)}
+.netguide .gi{flex:none;width:2.2rem;font-size:1.8rem;line-height:1}.netguide li div{display:flex;flex-direction:column;gap:.15rem}
+.review .rv.empty{opacity:.55;border-style:dashed}
+.review .rv.empty .seat{display:grid;place-items:center;flex:none;width:40px;height:40px;line-height:1;border-radius:50%;border:2px dashed currentColor;font-size:1.3rem;box-sizing:border-box}
+.review .rv.ready small{color:var(--acc);font-weight:800}
+@media (max-width:420px){.online input.digit{width:3.4rem;height:4rem;font-size:2rem}}
+.netbadge{font-weight:800;font-size:.85rem;padding:.25em .7em;border-radius:999px;background:#0005;border:2px solid var(--acc);white-space:nowrap}
+.netturn{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:9998;font:900 clamp(1.8rem,7vw,3rem)/1.1 system-ui,sans-serif;color:#fff;background:var(--acc);padding:.5em 1em;border-radius:24px;box-shadow:0 12px 40px #0008;pointer-events:none;animation:netturn 1.7s ease forwards}
+@keyframes netturn{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%)}}
+@media (max-width:480px){.netbadge{font-size:.7rem;padding:.2em .45em;border-width:1px}}
+
+</style>
+<style>
+/* Crazy Camel Race game styling — desert racing festival (v2 visual redesign). Theme vars feed css/shell.css. */
+:root{--bg:#3a1a0a;--bg2:#a8541c;--ink:#fff8ea;--mut:#ffe2b8;--acc:#ffc93c;--acc2:#e8590c;--acc-ink:#3a1405;--panel:#4a210fcc;--line:#ffd89a55;--r:18px;--disp:"Arial Black","Segoe UI Black",Impact,system-ui,sans-serif;
+}
+html,body{background:radial-gradient(1400px 800px at 50% -20%,#ffb257,#c0601e 45%,#4a1f0b 100%) fixed}
+.theme-camel .btn.primary{border-color:#fff3d6;text-shadow:none}
+.theme-camel .card,.theme-camel .menu .tile,.theme-camel .seat,.theme-camel .ccard{border-color:#ffd89a66}
+.ticon svg{width:30px;height:30px;vertical-align:middle;margin-right:6px}
+.diag{display:flex;gap:4px;flex-wrap:wrap;align-items:flex-end;justify-content:center;margin:8px 0}
+.wincamel{text-align:center;margin:-6px 0 4px}.wincamel svg{filter:drop-shadow(0 8px 10px #0006)}
+
+.ccr{display:grid;gap:10px}
+.top{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center;background:linear-gradient(#5a2a10e6,#3a1a0ae6);border:2px solid #ffd89a55;border-radius:14px;padding:8px 12px;box-shadow:0 6px 16px #0005}
+.dice{display:inline-flex;gap:5px;vertical-align:middle}
+.die{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;color:#fff;font-weight:900;border:2px solid #fffc;box-shadow:inset 0 -4px 0 #0004,inset 0 3px 0 #fff5,0 2px 4px #0006;text-shadow:0 1px 0 #0006}
+.log{color:#ffe9b0;min-height:1.4em;font-weight:600}
+
+/* racing arena */
+.board{position:relative;display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:6px;padding:12px 10px 10px;border-radius:20px;
+  background:linear-gradient(#0000 0 0) padding-box,repeating-linear-gradient(90deg,#c1121f 0 18px,#fff 18px 36px) border-box;border:6px solid transparent;
+  background-color:#e7b765;box-shadow:inset 0 0 0 3px #7a3e12,0 12px 30px #0007}
+.board::before{content:"";position:absolute;inset:0;border-radius:14px;background:radial-gradient(circle at 20% 30%,#fff3 0 2px,#0000 3px) 0 0/28px 22px,radial-gradient(circle at 70% 60%,#a5672b33 0 1.5px,#0000 2.5px) 0 0/19px 17px;pointer-events:none}
+.sp{position:relative;min-height:156px;background:linear-gradient(#ffe7b0,#f1c574 60%,#dea24e);border-radius:12px;border:2px solid #b97a2c;color:#5a3a08;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;box-shadow:inset 0 -6px 0 #b9782e55,inset 0 2px 0 #fff8}
+.sp::after{content:"";position:absolute;left:8%;right:8%;bottom:6px;height:10px;border-radius:50%;background:#7a3e1233;pointer-events:none}
+.sp.fin{background:repeating-conic-gradient(#fff 0 25%,#222 0 50%) 0 0/18px 18px;border-color:#222}
+.sp i{position:absolute;top:4px;left:5px;font-style:normal;font-size:.8rem;font-weight:900;background:#5a2a10;color:#ffe2a0;border-radius:8px;padding:1px 7px;box-shadow:0 2px 0 #0004;z-index:20}
+.sp.pick{outline:4px solid #fff;animation:hl 1s infinite alternate;cursor:pointer}
+.stack{position:relative;z-index:2;display:flex;flex-direction:column-reverse;align-items:center;padding-bottom:4px}
+.cz{display:block;margin-top:-34px;line-height:0;filter:drop-shadow(0 3px 2px #0004)}.cz:first-child{margin-top:0}
+.stile{position:absolute;top:4px;right:4px;font-size:.75rem;font-weight:800;padding:3px 6px;border-radius:8px;color:#fff;z-index:20;box-shadow:0 2px 0 #0005}.stile.up{background:linear-gradient(#2fbf6a,#1d8a4a)}.stile.dn{background:linear-gradient(#e2473b,#b3261e)}
+.bounce{animation:bn .55s}@keyframes bn{30%{transform:translateY(-18px) rotate(-4deg)}60%{transform:translateY(0) rotate(2deg)}}
+
+.mid{display:flex;flex-wrap:wrap;gap:10px}
+.legtiles,.rk{background:linear-gradient(#5a2a10d9,#3a1a0ad9);border:2px solid #ffd89a44;border-radius:14px;padding:8px 12px;box-shadow:0 6px 16px #0004}
+.legtiles{flex:1 1 380px}.legtiles>b,.rk>b{font-family:var(--disp);letter-spacing:.5px;color:#ffd166}
+.lts{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.lt{position:relative;display:grid;place-items:center;background:linear-gradient(#fffdf3,#f6e3bb);color:#3a1a05;border:3px solid var(--c);border-radius:14px;padding:4px 8px 4px;min-width:76px;cursor:pointer;box-shadow:0 4px 0 color-mix(in srgb,var(--c) 60%,#000),0 6px 12px #0005;transition:transform .12s}
+.lt:not([disabled]):hover{transform:translateY(-3px) rotate(-2deg)}
+.lt b{font:900 1.5rem/1 var(--disp);color:var(--c);text-shadow:0 1px 0 #fff,0 -1px 0 #0003}.lt[disabled]{opacity:.45;cursor:default}.lt small{font-size:.72rem;font-weight:700}
+.rank{margin:4px 0 0;padding-left:1.2em;display:flex;gap:10px;flex-wrap:wrap}.rank li{display:flex;align-items:center;gap:3px;font-weight:700}
+.actions{display:flex;flex-wrap:wrap;gap:8px}.actions .btn{border-radius:16px}.hint{margin:0;color:#ffe9b0;font-weight:600}
+.pls{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}
+.pl{display:grid;grid-template-columns:52px 1fr auto;gap:2px 8px;align-items:center;background:linear-gradient(#5a2a10cc,#3a1a0acc);border:2px solid #ffd89a33;border-radius:14px;padding:6px 10px}
+.pl>span:first-child svg{border-radius:50%;background:radial-gradient(#fff3d6,#ffc97a);border:2px solid #fff8;display:block}
+.pl.cur{border-color:var(--acc);background:linear-gradient(#a8541ccc,#5a2a10cc);box-shadow:0 0 0 3px #ffc93c55,0 6px 16px #0005}
+.pl small{grid-column:1/4}.pl em{font-style:normal;border-radius:5px;padding:0 5px;margin-right:3px;font-weight:800}
+.coins{font-weight:900;color:#ffd166}
+.pickrow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+@media(max-width:700px){.sp{min-height:124px}.cz{margin-top:-22px}.actions .btn{flex:1 1 45%}}
+
+</style>
+</head>
+<body>
+<div id="app" aria-live="polite"></div>
+<noscript>Crazy Camel Race needs JavaScript.</noscript>
+<script>
+/* ASC board-game shell (copied into each game's js/ folder by _shared_boardgame/sync.js; each game stays independent).
+   Callers: each game's index.html loads it (then art.js, engine, ai) before game.js, then game.js calls BG.start(config).
+   Data: localStorage keys <id>.settings {sound,motion,symbols,big}, <id>.save {v,setup,state,ts}, <id>.stats {games,wins,mode_x,ach:{id:ts}}.
+   Optional config art hooks (v2 visual redesign): theme, icon, menuScene(), guideChar(n), guideName, characters[].full(n,mood)/bio, modes[].art/time/level. */
+(function () {
+  'use strict';
+  const BG = (window.BG = {});
+  let C, $app, settings, stats;
+  const LS = {
+    get(k, d) { try { const v = localStorage.getItem(C.id + '.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(C.id + '.' + k, JSON.stringify(v)); } catch (e) { /* private mode */ } },
+    del(k) { try { localStorage.removeItem(C.id + '.' + k); } catch (e) { /* ignore */ } }
+  };
+  BG.LS = LS;
+  const h = (t, a, kids) => { const e = document.createElement(t); if (a) for (const k in a) { if (k === 'class') e.className = a[k]; else if (k === 'html') e.innerHTML = a[k]; else if (k.startsWith('on')) e.addEventListener(k.slice(2), a[k]); else e.setAttribute(k, a[k]); } (kids || []).forEach(c => e.append(c)); return e; };
+  BG.h = h;
+  const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  BG.esc = esc;
+
+  /* ---------- colour helpers for the games' SVG art ---------- */
+  const hx = (c) => { c = c.replace('#', ''); if (c.length === 3) c = c.split('').map(x => x + x).join(''); return [0, 2, 4].map(i => parseInt(c.substr(i, 2), 16)); };
+  const toHex = (a) => '#' + a.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+  BG.mix = (a, b, t) => { const x = hx(a), y = hx(b); return toHex(x.map((v, i) => v + (y[i] - v) * t)); };
+  BG.shade = (c, amt) => amt < 0 ? BG.mix(c, '#000000', -amt) : BG.mix(c, '#ffffff', amt);
+
+  /* ---------- UI icons (line style, currentColor) ---------- */
+  const IC = {
+    play: '<path d="M8 5l12 7-12 7z" fill="currentColor"/>',
+    cap: '<path d="M2 9l10-5 10 5-10 5z" fill="currentColor"/><path d="M6 11v5c3 3 9 3 12 0v-5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M21 9v6" stroke="currentColor" stroke-width="2"/>',
+    guide: '<path d="M6 3h9l4 4v14H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 11h7M9 15h7M9 7h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+    book: '<path d="M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 6v14" stroke="currentColor" stroke-width="2"/>',
+    trophy: '<path d="M7 4h10v5a5 5 0 01-10 0z" fill="currentColor"/><path d="M7 6H4c0 3 1 5 4 5M17 6h3c0 3-1 5-4 5M12 14v4M8 20h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+    chart: '<path d="M4 20V10M10 20V4M16 20v-7M21 20H3" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
+    gear: '<circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+    star: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z" fill="currentColor"/>',
+    home: '<path d="M3 11l9-7 9 7M6 9v11h12V9" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 20v-6h4v6" fill="none" stroke="currentColor" stroke-width="2"/>'
+  };
+  const icon = (n) => `<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">${IC[n]}</svg>`;
+  BG.icon = icon;
+
+  /* ---------- audio ---------- */
+  let ac = null;
+  function tone(f, d, type, vol, when) {
+    if (!settings.sound) return;
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      const t = ac.currentTime + (when || 0), o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'sine'; o.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.15, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d + 0.02);
+    } catch (e) { /* audio unavailable */ }
+  }
+  const SFX = {
+    click: () => tone(520, .06, 'square', .06), good: () => { tone(523, .1, 'triangle'); tone(784, .16, 'triangle', .15, .09); },
+    bad: () => { tone(220, .18, 'sawtooth', .1); tone(165, .22, 'sawtooth', .1, .12); }, roll: () => { for (let i = 0; i < 5; i++) tone(300 + Math.random() * 300, .05, 'square', .05, i * .06); },
+    coin: () => { tone(880, .07, 'square', .08); tone(1320, .12, 'square', .08, .07); }, win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .22, 'triangle', .15, i * .14)),
+    splash: () => { for (let i = 0; i < 4; i++) tone(200 - i * 20, .1, 'sine', .1, i * .05); }, thud: () => tone(110, .15, 'sine', .2), gem: () => { tone(1000, .08, 'sine', .1); tone(1500, .1, 'sine', .08, .06); }
+  };
+  BG.sfx = (n) => { if (SFX[n]) SFX[n](); };
+
+  /* ---------- settings / stats ---------- */
+  BG.settings = null;
+  function applySettings() {
+    document.body.classList.toggle('reduce-motion', !settings.motion);
+    document.body.classList.toggle('big-text', !!settings.big);
+    document.body.classList.toggle('symbols', !!settings.symbols);
+  }
+  BG.unlock = (id) => {
+    if (stats.ach[id]) return; const a = C.achievements.find(x => x.id === id); if (!a) return;
+    stats.ach[id] = Date.now(); LS.set('stats', stats); BG.toast('🏆 ' + a.name); BG.sfx('win');
+  };
+  BG.toast = (t) => { const e = h('div', { class: 'toast', role: 'status' }, [t]); document.body.append(e); setTimeout(() => e.remove(), 2600); };
+  BG.stat = (k, n) => { stats[k] = (stats[k] || 0) + (n === undefined ? 1 : n); LS.set('stats', stats); };
+  BG.emit = (type) => { if (BG.coachState && BG.coachState.until === type) BG.coachNext(); };
+
+  /* ---------- screens ---------- */
+  function show(node) { $app.innerHTML = ''; $app.append(node); window.scrollTo(0, 0); const f = node.querySelector('button,a'); if (f) f.focus({ preventScroll: true }); }
+  BG.show = show;
+  function back(label, fn) { return h('button', { class: 'btn ghost', onclick: () => { BG.sfx('click'); fn(); } }, ['← ' + (label || 'Back')]); }
+  const panel = (title, kids, cls) => h('main', { class: 'screen ' + (cls || '') }, [h('h1', { html: title }), ...kids]);
+  const charOf = (id) => C.characters.find(c => c.id === id) || C.characters[0];
+  const portrait = (c, n, mood) => (c.full || c.svg)(n, mood);
+
+  function mainMenu() {
+    BG.coachStop(); if (BG.current && BG.current.net) BG.current.net.leave(); BG.current = null;
+    const sv = loadSave();
+    const big = (t, f, c) => h('button', { class: 'btn big ' + (c || ''), onclick: () => { BG.sfx('click'); f(); } }, [t]);
+    const tile = (ic, t, f) => h('button', { class: 'tile', onclick: () => { BG.sfx('click'); f(); } }, [h('span', { class: 'ti', html: icon(ic) }), h('span', null, [t])]);
+    const main = h('div', { class: 'menu-main' });
+    if (sv) main.append(big('▶ Continue', () => resume(sv), 'primary continue'));
+    main.append(big(sv ? 'New Game' : '▶ Play', () => modeSelect(), sv ? 'second' : 'primary play'));
+    if (C.online && BG.net) main.append(big('🌐 Play online', () => BG.net.open(C), 'second online'));
+    const tiles = h('nav', { class: 'menu-btns', 'aria-label': 'More' }, [
+      tile('cap', 'Interactive Tutorial', startTutorial), tile('guide', 'How to Play', guide), tile('book', 'Illustrated Rulebook', () => rulebook(0)),
+      tile('trophy', 'Achievements', achievements), tile('chart', 'Statistics', statsScreen), tile('gear', 'Settings', settingsScreen), tile('star', 'Credits', credits),
+      h('a', { class: 'tile hub', href: /\/(CrazyCamelRace|GemstoneEmpire|EscapeLostIsland)\/[^/]*$/.test(location.pathname) ? C.hubUrl : 'index.html' }, [h('span', { class: 'ti', html: icon('home') }), h('span', null, ['Return to ASC Game Hub'])])]);
+    show(h('main', { class: 'screen menu' }, [
+      h('div', { class: 'scene', 'aria-hidden': 'true', html: C.menuScene ? C.menuScene() : '' }),
+      h('div', { class: 'mwrap' }, [
+        h('div', { class: 'hero' }, [h('h1', { class: 'sr' }, [C.title]), h('div', { class: 'logo', html: C.logo }), h('p', { class: 'tag' }, [C.tagline]), main]),
+        tiles])]));
+  }
+  BG.mainMenu = mainMenu;
+
+  function modeSelect(onPick, online) {
+    const stars = (n) => '★'.repeat(n || 1) + '☆'.repeat(3 - (n || 1));
+    const card = (m, f) => h('button', { class: 'card mode', onclick: () => { BG.sfx('click'); f(); } }, [
+      h('div', { class: 'mart', html: m.art || '' }), h('b', null, [m.name]), h('span', null, [m.desc]),
+      h('div', { class: 'chips' }, [h('i', null, ['👥 ' + (m.minP || C.minP) + '–' + (m.maxP || C.maxP)]), h('i', null, ['⏱ ' + (m.time || '20 min')]), h('i', { title: 'Complexity' }, [stars(m.level)])]),
+      h('span', { class: 'choose' }, [m.cta || 'Choose ▶'])]);
+    const cards = C.modes.filter(m => !online || m.id !== 'custom').map(m => card(m, () => (onPick || setupScreen)(m)));
+    if (!online) cards.push(card({ name: 'Tutorial', desc: 'Guided practice game with a friendly coach. Learn by playing.', minP: 2, maxP: 2, time: '5 min', level: 1, art: C.tutorialArt || '', cta: 'Start tutorial ▶' }, startTutorial));
+    show(panel('Choose a game mode', [h('div', { class: 'grid modes' }, cards), back('Menu', mainMenu)], 'wide'));
+  }
+  BG.modeSelect = modeSelect;
+
+  /* setup lobby: play style, player count, options, seats with character gallery (no duplicates), review + start */
+  function setupScreen(mode) {
+    const saved = LS.get('lastSetup', null);
+    const st = { mode: mode.id, opts: {}, players: [] };
+    (C.customOptions || []).forEach(o => { st.opts[o.key] = (saved && saved.mode === mode.id && saved.opts && saved.opts[o.key] !== undefined) ? saved.opts[o.key] : o.def; });
+    const minP = mode.minP || C.minP, maxP = mode.maxP || C.maxP;
+    let kind = 'ai', n = Math.min(maxP, Math.max(minP, 3)), active = 0;
+    const seats = [];
+    const freeChar = () => (C.characters.find(c => !seats.some(s => s.char === c.id)) || C.characters[0]).id;
+    const seatName = (i) => seats[i].name || 'Player ' + (i + 1);
+    function fit() {
+      n = Math.max(minP, Math.min(maxP, n));
+      while (seats.length < n) { const i = seats.length, s = { char: null, ai: kind === 'ai' ? i > 0 : false, style: 'balanced', level: 'normal', name: '', edited: false, adv: false }; seats.push(s); s.char = freeChar(); }
+      seats.length = n;
+      seats.forEach((s, i) => { if (!s.edited) s.name = s.ai ? charOf(s.char).name : (i === 0 ? 'You' : 'Player ' + (i + 1)); });
+      if (active >= n) active = 0;
+    }
+    const seg = (items, cur, on, attr, label) => h('div', { class: 'seg', role: 'radiogroup', 'aria-label': label || attr }, items.map(([v, t]) => h('button', { type: 'button', class: 'segb' + (v === cur ? ' on' : ''), role: 'radio', 'aria-checked': v === cur ? 'true' : 'false', ['data-' + attr]: String(v), onclick: (e) => { e.stopPropagation(); BG.sfx('click'); on(v); draw(); } }, [t])));
+    const step = (num, title, kids) => h('section', { class: 'step' }, [h('h2', null, [h('span', { class: 'num' }, [String(num)]), title]), ...kids]);
+    const root = h('div', { class: 'lobby' });
+    function draw() {
+      fit(); root.innerHTML = '';
+      const counts = []; for (let i = minP; i <= maxP; i++) counts.push([i, String(i)]);
+      root.append(h('div', { class: 'steps2' }, [
+        step(1, 'How do you want to play?', [seg([['ai', '🤖 Against the computer'], ['local', '👪 Pass & play']], kind, v => { kind = v; seats.forEach((s, i) => { s.ai = kind === 'ai' ? i > 0 : false; }); }, 'kind', 'Play style')]),
+        step(2, 'How many players?', [seg(counts, n, v => { n = v; }, 'n', 'Players')])]));
+      const opts = (C.customOptions || []).filter(o => mode.id === 'custom' || o.always);
+      if (opts.length) root.append(step('★', 'Game options', opts.map(o => h('div', { class: 'opt' }, [h('span', null, [o.label]), seg(o.options, st.opts[o.key], v => { st.opts[o.key] = v; }, 'opt-' + o.key, o.label)]))));
+      const seatEls = seats.map((s, i) => {
+        const c = charOf(s.char);
+        const nameIn = h('input', { type: 'text', maxlength: 14, value: s.name, 'aria-label': 'Player ' + (i + 1) + ' name', oninput: (e) => { s.name = e.target.value; s.edited = true; } });
+        const kids = [h('button', { type: 'button', class: 'seat-por', 'aria-label': 'Choose character for player ' + (i + 1), html: c.svg(88), onclick: () => { active = i; draw(); const g = root.querySelector('.gallery'); if (g && g.scrollIntoView) g.scrollIntoView({ block: 'nearest' }); } }),
+          h('div', { class: 'seat-info' }, [h('small', null, ['Player ' + (i + 1) + (i === active ? ' · choosing' : '')]), nameIn, h('b', { class: 'cname' }, [c.name + ' ' + c.sym]),
+            seg([['human', '🙂 Human'], ['ai', '🤖 Computer']], s.ai ? 'ai' : 'human', v => { s.ai = v === 'ai'; }, 'type', 'Player type')])];
+        if (s.ai) kids.push(h('div', { class: 'ai-set' }, [h('small', null, ['Difficulty']), seg([['easy', 'Easy'], ['normal', 'Normal'], ['hard', 'Hard']], s.level, v => { s.level = v; }, 'level', 'Difficulty'),
+          h('details', Object.assign({ class: 'adv', ontoggle: (e) => { s.adv = e.target.open; } }, s.adv ? { open: '' } : {}), [h('summary', null, ['Advanced: personality']), seg([['cautious', 'Careful'], ['balanced', 'Balanced'], ['risky', 'Bold']], s.style, v => { s.style = v; }, 'style', 'Personality')])]));
+        return h('div', { class: 'seat' + (i === active ? ' active' : '') + (s.ai ? ' is-ai' : ''), 'data-seat': String(i), style: '--pc:' + c.color, onclick: (e) => { if (e.target.closest('input,button,summary,details')) return; active = i; draw(); } }, kids);
+      });
+      const gal = h('div', { class: 'gallery', 'aria-label': 'Characters' }, C.characters.map(c => {
+        const owner = seats.findIndex(s => s.char === c.id);
+        return h('button', { type: 'button', class: 'ccard' + (owner === active ? ' sel' : '') + (owner >= 0 && owner !== active ? ' taken' : ''), 'data-char': c.id, style: '--pc:' + c.color, 'aria-pressed': owner === active ? 'true' : 'false', onclick: () => {
+          BG.sfx('click'); const s = seats[active]; if (owner >= 0 && owner !== active) seats[owner].char = s.char; s.char = c.id; draw(); } },
+        [h('div', { class: 'cart', html: portrait(c, 140) }), h('b', null, [c.name + ' ' + c.sym]), h('span', { class: 'bio' }, [c.bio || '']), owner >= 0 ? h('em', { class: 'own' }, [owner === active ? '✔ ' + seatName(owner) : 'Taken by ' + seatName(owner) + ' (tap to swap)']) : '']);
+      }));
+      root.append(step(3, 'Players and characters', [h('div', { class: 'seats' }, seatEls), h('p', { class: 'sub' }, ['Choosing for ', h('b', null, [seatName(active)]), ': tap a character card below. Tap a player above to change who is choosing.']), gal]));
+      const go = h('button', { class: 'btn primary big start', onclick: () => {
+        const players = seats.map((s, i) => ({ name: s.name.trim() || 'Player ' + (i + 1), char: s.char, ai: s.ai, style: s.style, level: s.level }));
+        if (!players.some(p => !p.ai)) { BG.toast('At least one human player is needed'); return; }
+        st.players = players; st.seed = (Date.now() ^ (Math.random() * 1e9)) >>> 0;
+        LS.set('lastSetup', { mode: mode.id, opts: st.opts }); BG.sfx('good'); launch(st, null);
+      } }, ['Start game']);
+      root.append(step(4, 'Ready?', [h('div', { class: 'review' }, seats.map((s, i) => h('div', { class: 'rv', style: '--pc:' + charOf(s.char).color }, [h('span', { html: charOf(s.char).svg(44) }), h('b', null, [seatName(i)]), h('small', null, [s.ai ? 'Computer · ' + s.level : 'Human'])]))), h('div', { class: 'row' }, [back('Modes', modeSelect), go])]));
+    }
+    draw();
+    show(panel((mode.art ? '<span class="hart">' + mode.art + '</span>' : '') + esc(mode.name), [h('p', { class: 'sub' }, [mode.desc]), root], 'wide setup'));
+  }
+
+  /* ---------- game lifecycle ---------- */
+  function launch(setup, saved, tut, net) {
+    const root = h('div', { class: 'gamewrap' });
+    const bar = h('div', { class: 'topbar' }, [
+      h('button', { class: 'btn small', onclick: () => pauseMenu() }, ['☰ Menu']),
+      h('b', { class: 'ttl', html: (C.iconSmall || '') + '<span>' + esc(C.title) + '</span>' }), h('button', { class: 'btn small', onclick: () => helpOverlay() }, ['? Help'])]);
+    const stage = h('div', { class: 'stage' });
+    root.append(bar, stage); show(root);
+    if (BG.current && BG.current.net && BG.current.net !== net) BG.current.net.leave();
+    BG.current = { setup, tut: !!tut, finished: false, net: net || null };
+    BG.current.game = C.mount(stage, setup, saved, { tutorial: !!tut, net: net || null });
+  }
+  BG.launch = launch;
+  BG.save = (state) => { if (!BG.current || BG.current.tut || BG.current.finished || BG.current.net) return; LS.set('save', { v: C.saveVersion, setup: BG.current.setup, state, ts: Date.now() }); };
+  function loadSave() { const s = LS.get('save', null); if (!s || s.v !== C.saveVersion || !s.state || !s.setup) return null; try { return C.validateSave ? (C.validateSave(s) ? s : null) : s; } catch (e) { return null; } }
+  function resume(s) { launch(s.setup, s.state); }
+  BG.finish = (result) => {
+    if (!BG.current || BG.current.finished) return; BG.current.finished = true; if (BG.current.net) LS.del('netroom'); else LS.del('save');
+    if (!BG.current.tut) { BG.stat('games'); BG.stat('mode_' + BG.current.setup.mode); if (result.humanWon) BG.stat('wins'); }
+    BG.sfx(result.humanWon ? 'win' : 'bad');
+  };
+  BG.rematch = () => { if (BG.current.net) { BG.current.net.leave(); return mainMenu(); } const s = BG.current.setup; s.seed = (Date.now() ^ (Math.random() * 1e9)) >>> 0; launch(s, null); };
+  function pauseMenu() {
+    const net = BG.current && BG.current.net;
+    if (net) { const o = overlay('Online game', [h('p', null, ['Room ' + net.code + (net.host ? '. You are the host: the game pauses for everyone while you are away.' : '. You can come back with Reconnect on the online menu.')]),
+      btnO('Resume', () => o.remove(), 'primary'), btnO('Help', () => { o.remove(); helpOverlay(); }), btnO('Rulebook', () => { o.remove(); rulebook(0, true); }),
+      btnO('Leave game', () => { net.leave(); o.remove(); mainMenu(); })]); return; }
+    const o = overlay('Paused', [
+      btnO('Resume', () => o.remove(), 'primary'), btnO('Help', () => { o.remove(); helpOverlay(); }), btnO('Rulebook', () => { o.remove(); rulebook(0, true); }),
+      btnO('Settings', () => { o.remove(); settingsScreen(true); }), btnO('Save & quit to menu', () => { o.remove(); mainMenu(); }),
+      btnO('Abandon game', () => { if (confirm('Abandon this game? Progress will be lost.')) { LS.del('save'); o.remove(); mainMenu(); } })]);
+  }
+  const btnO = (t, f, c) => h('button', { class: 'btn ' + (c || ''), onclick: () => { BG.sfx('click'); f(); } }, [t]);
+  function overlay(title, kids) { const o = h('div', { class: 'overlay', role: 'dialog', 'aria-label': title }, [h('div', { class: 'dlg' }, [h('h2', null, [title]), ...kids])]); document.body.append(o); return o; }
+  BG.overlay = overlay;
+  function helpOverlay() {
+    const o = overlay('In-game help', [h('div', { class: 'help', html: C.guide.map(g => '<p>' + g + '</p>').join('') }), btnO('Rulebook', () => { o.remove(); rulebook(0, true); }), btnO('Close', () => o.remove(), 'primary')]);
+  }
+  BG.help = helpOverlay;
+  BG.privacy = (name, charId, cb) => {
+    const c = C.characters.find(x => x.id === charId);
+    const o = h('div', { class: 'overlay privacy', role: 'dialog' }, [h('div', { class: 'dlg' }, [c ? h('div', { class: 'pv-art', html: portrait(c, 170) }) : '', h('h2', null, ['Pass the device to ' + name]), h('p', null, ['Everyone else look away! Secret information is hidden until you tap.']), btnO('I am ' + name + ' — show my turn', () => { o.remove(); cb(); }, 'primary')])]);
+    document.body.append(o); o.querySelector('button').focus();
+  };
+  /* winner (optional): character id shown with its victory artwork */
+  BG.endScreen = (title, lines, extra, winner) => {
+    const c = winner && C.characters.find(x => x.id === winner);
+    const o = overlay(title, [c ? h('div', { class: 'winart', html: portrait(c, 190, 'win') }) : '', h('div', { class: 'results', html: lines }), ...(extra || []), btnO(BG.current && BG.current.net ? '🌐 Play online again' : 'Play again', () => { o.remove(); if (BG.current && BG.current.net && BG.net) { BG.current.net.leave(); BG.current = null; BG.net.open(C); } else BG.rematch(); }, 'primary'), btnO('Main menu', () => { o.remove(); mainMenu(); })]);
+    o.classList.add('end');
+  };
+
+  /* ---------- tutorial coach ---------- */
+  BG.coachState = null;
+  let hlTimer = null;
+  BG.coachStop = () => { clearInterval(hlTimer); hlTimer = null; if (BG.coachState && BG.coachState.el) BG.coachState.el.remove(); BG.coachState = null; document.querySelectorAll('.hl').forEach(x => x.classList.remove('hl')); document.querySelectorAll('.coach-ptr').forEach(x => x.remove()); };
+  function startTutorial() {
+    BG.coachStop();
+    const steps = C.tutorialSteps, setup = C.tutorialSetup();
+    launch(setup, null, true);
+    let i = 0;
+    const el = h('div', { class: 'coach', role: 'status', 'aria-live': 'polite' }); document.body.append(el);
+    const ptr = h('div', { class: 'coach-ptr', 'aria-hidden': 'true' }, ['👇']); document.body.append(ptr);
+    const mark = () => { // game screens re-render, so re-apply the highlight and move the pointer while a step waits
+      const s = steps[i], sel = s && s.highlight; document.querySelectorAll('.hl').forEach(x => { if (!sel || !x.matches(sel)) x.classList.remove('hl'); });
+      const t = sel && document.querySelector(sel); if (!t) { ptr.style.display = 'none'; return; }
+      document.querySelectorAll(sel).forEach(x => x.classList.add('hl'));
+      const r = t.getBoundingClientRect(); ptr.style.display = 'block'; ptr.style.left = Math.round(r.left + Math.min(r.width / 2, 120)) + 'px'; ptr.style.top = Math.max(0, Math.round(r.top - 40)) + 'px';
+    };
+    const draw = () => {
+      el.innerHTML = '';
+      if (i >= steps.length) {
+        ptr.style.display = 'none';
+        el.append(h('div', { class: 'coach-por', html: C.guideChar ? C.guideChar(84, 'win') : '' }), h('div', { class: 'coach-body' }, [h('b', null, ['🎉 Tutorial complete!']), h('p', null, ['You know the basics. Keep playing or return to the menu.']), h('div', { class: 'coach-btns' }, [btnO('Main menu', () => { BG.coachStop(); mainMenu(); }, 'primary'), btnO('Keep playing', () => BG.coachStop())])]));
+        BG.unlock('tutorial'); BG.coachState = { el, until: null }; return;
+      }
+      const s = steps[i];
+      const dots = h('span', { class: 'dots', 'aria-hidden': 'true' }, steps.map((_, k) => h('i', { class: k < i ? 'done' : k === i ? 'cur' : '' })));
+      const btns = [i > 0 ? btnO('◀ Back', () => { i--; draw(); }) : '', s.until === 'next' ? btnO('Next ▶', () => BG.coachNext(), 'primary') : btnO('Skip step', () => BG.coachNext()), btnO('↺ Restart', () => startTutorial()), btnO('Skip tutorial', () => { BG.coachStop(); mainMenu(); }, 'ghost')];
+      el.append(h('div', { class: 'coach-por', html: C.guideChar ? C.guideChar(84) : '' }), h('div', { class: 'coach-body' }, [h('div', { class: 'coach-head' }, [h('b', null, [C.guideName || 'Guide']), dots]), h('small', null, ['Step ' + (i + 1) + ' of ' + steps.length]), h('p', { html: s.text }), s.until !== 'next' ? h('em', null, ['Try it: ' + (s.hint || 'do the highlighted action')]) : '', h('div', { class: 'coach-btns' }, btns)]));
+      BG.coachState = { el, until: s.until === 'next' ? null : s.until };
+      mark();
+    };
+    BG.coachNext = () => { i++; draw(); };
+    draw(); hlTimer = setInterval(mark, 300);
+  }
+
+  /* ---------- info screens ---------- */
+  function guide() {
+    show(panel('How to Play', [h('ol', { class: 'guide' }, C.guide.map(g => h('li', { html: g }))), back('Menu', mainMenu)]));
+  }
+  function rulebook(p, inGame) {
+    const pg = C.rulebook[p];
+    const nav = h('div', { class: 'row' }, [
+      p > 0 ? btnO('◀ Prev', () => rulebook(p - 1, inGame)) : '', h('span', { class: 'pg' }, [(p + 1) + ' / ' + C.rulebook.length]),
+      p < C.rulebook.length - 1 ? btnO('Next ▶', () => rulebook(p + 1, inGame), 'primary') : '']);
+    const done = inGame ? btnO('Back to game', () => { const c = BG.current; launch(c.setup, c.game.getState(), c.tut); }) : back('Menu', mainMenu);
+    show(panel('📖 ' + esc(pg.title), [h('div', { class: 'book', html: pg.html }), nav, done]));
+  }
+  function achievements() {
+    show(panel('🏆 Achievements', [h('div', { class: 'grid' }, C.achievements.map(a => h('div', { class: 'card ' + (stats.ach[a.id] ? 'got' : 'lock') }, [h('b', null, [(stats.ach[a.id] ? '🏆 ' : '🔒 ') + a.name]), h('span', null, [a.desc])]))), back('Menu', mainMenu)]));
+  }
+  function statsScreen() {
+    const rows = [['Games finished', stats.games || 0], ['Wins', stats.wins || 0], ...C.modes.map(m => [m.name + ' games', stats['mode_' + m.id] || 0]), ...(C.statKeys || []).map(k => [k[1], stats[k[0]] || 0]), ['Achievements', Object.keys(stats.ach).length + ' / ' + C.achievements.length]];
+    show(panel('📊 Statistics', [h('table', { class: 'stats' }, rows.map(r => h('tr', null, [h('th', null, [r[0]]), h('td', null, [String(r[1])])]))), btnO('Reset statistics', () => { if (confirm('Reset all statistics and achievements?')) { stats = { ach: {} }; LS.set('stats', stats); statsScreen(); } }), back('Menu', mainMenu)]));
+  }
+  function settingsScreen(inGame) {
+    const tog = (k, label) => h('label', { class: 'tog' }, [h('input', Object.assign({ type: 'checkbox', onchange: (e) => { settings[k] = e.target.checked; LS.set('settings', settings); applySettings(); BG.sfx('click'); } }, settings[k] ? { checked: '' } : {})), ' ' + label]);
+    const bk = inGame ? btnO('Back to game', () => { const c = BG.current; launch(c.setup, c.game.getState(), c.tut); }, 'primary') : back('Menu', mainMenu);
+    show(panel('⚙ Settings', [tog('sound', 'Sound effects'), tog('motion', 'Animations (turn off for reduced motion)'), tog('symbols', 'Colour-blind symbols on pieces'), tog('big', 'Larger text'), bk]));
+  }
+  function credits() {
+    show(panel('✨ Credits', [h('div', { class: 'book', html: C.credits }), back('Menu', mainMenu)]));
+  }
+
+  /* ---------- boot ---------- */
+  BG.start = function (cfg) {
+    C = cfg; BG.config = cfg; $app = document.getElementById('app');
+    settings = Object.assign({ sound: true, motion: !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches), symbols: false, big: false }, LS.get('settings', {}));
+    BG.settings = settings;
+    stats = Object.assign({ ach: {} }, LS.get('stats', {})); stats.ach = stats.ach || {};
+    if (C.theme) document.body.classList.add(C.theme);
+    if (C.icon) document.head.append(h('link', { rel: 'icon', type: 'image/svg+xml', href: 'data:image/svg+xml,' + encodeURIComponent(C.icon) }));
+    applySettings();
+    if (settings.motion && C.logo) { show(h('div', { class: 'splash', role: 'status', 'aria-label': 'Loading ' + C.title }, [h('div', { class: 'logo', html: C.logo }), h('div', { class: 'load' }, [h('i')])])); setTimeout(mainMenu, 1000); }
+    else mainMenu();
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { const o = document.querySelector('.overlay:not(.privacy)'); if (o) o.remove(); } });
+  };
+  BG.rng = function (seed) { let a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+})();
+
+</script>
+<script>
+/* Online play settings for Crazy Camel Race only (its own Firebase project). Paste the web app config below, then run: node CrazyCamelRace/tools/build.js
+   e.g. window.BG_FIREBASE = { apiKey: '…', authDomain: '…', databaseURL: '…', projectId: '…', appId: '…' };
+   Also needed in that project: Anonymous sign-in on, and FIREBASE_DATABASE_RULES.json published. Leave null to keep online play off.
+   The web config is a public client identifier, not a secret; the database rules control access. */
+window.BG_FIREBASE = {
+  apiKey: 'AIzaSyC_n1iYpJvCcis4VdnmhgyrJPDSRhdtE3A',
+  authDomain: 'crazycamelrace.firebaseapp.com',
+  databaseURL: 'https://crazycamelrace-default-rtdb.asia-southeast1.firebasedatabase.app',
+  projectId: 'crazycamelrace',
+  storageBucket: 'crazycamelrace.firebasestorage.app',
+  messagingSenderId: '118230131288',
+  appId: '1:118230131288:web:b3fc19ce5006f786ebe02d'
+};
+
+</script>
+<script>
+/* ASC board games: online play (room codes, host-authoritative). Uses BG (shell.js); a game opts in with CFG.online + CFG.netView.
+   The host's page runs the engine and the AI; other players get their own redacted view and send actions to the host's inbox.
+   Backends: Firebase Realtime Database + Anonymous Auth (config in js/firebase-config.js), or ?net=local for same-browser tab testing.
+   Data: bg/<game>/rooms/<CODE>/{meta, members/<uid>, seats, views/<uid>, inbox/<id>, host}. CODE = 4 digits, always a string
+   (leading zeros kept). Game state travels as JSON strings (Firebase drops empty arrays). Rules: _shared_boardgame/database.rules.json.
+   A 4-digit code is NOT a password: access is limited by anonymous sign-in + the database rules (see MULTIPLAYER_SECURITY.md). */
+(function () {
+  'use strict';
+  const BG = window.BG, h = BG.h;
+  const NET_V = 1, MAX_AGE = 6 * 3600e3, BEAT = 15000; // protocol version, room lifetime, host heartbeat
+  let db = null, C = null;
+  const dis = (cond) => cond ? { disabled: '' } : {};
+
+  /* ---------- backend: local test (one localStorage key per leaf, so tabs never overwrite each other; other tabs hear changes via the storage event) ---------- */
+  function localDb() {
+    const P = 'bgnet:', subs = [];
+    let uid = sessionStorage.getItem('bgnet-uid'); if (!uid) { uid = 'u' + Math.random().toString(36).slice(2, 10); sessionStorage.setItem('bgnet-uid', uid); }
+    const keys = (path) => Object.keys(localStorage).filter(k => k === P + path || k.startsWith(P + path + '/'));
+    function read(path) {
+      const ks = keys(path); if (!ks.length) return null;
+      if (ks.includes(P + path)) return JSON.parse(localStorage.getItem(P + path));
+      const out = {};
+      ks.forEach(k => { const parts = k.slice((P + path + '/').length).split('/'); let o = out; parts.slice(0, -1).forEach(p => { o = o[p] = o[p] || {}; }); o[parts[parts.length - 1]] = JSON.parse(localStorage.getItem(k)); });
+      return out;
+    }
+    const notify = () => { subs.slice().forEach(s => { const v = JSON.stringify(read(s.path)); if (v !== s.last) { s.last = v; s.cb(JSON.parse(v)); } }); };
+    let queued = false;
+    window.addEventListener('storage', (e) => { if (e.key && !e.key.startsWith(P) || queued) return; queued = true; setTimeout(() => { queued = false; notify(); }, 0); });
+    function write(path, val) {
+      keys(path).forEach(k => localStorage.removeItem(k));
+      const put = (p, v) => { if (v && typeof v === 'object') Object.keys(v).forEach(k => put(p + '/' + k, v[k])); else if (v !== null && v !== undefined) localStorage.setItem(P + p, JSON.stringify(v)); };
+      put(path, val);
+    }
+    const done = () => { setTimeout(notify, 0); return Promise.resolve(); };
+    return {
+      uid, kind: 'local', stamp: () => Date.now(), onConn: (cb) => { cb(true); return () => {}; },
+      get: (p) => Promise.resolve(read(p)),
+      set: (p, v) => { write(p, v); return done(); },
+      update: (p, o) => { Object.keys(o).forEach(k => write(p + '/' + k, o[k])); return done(); },
+      push: (p, v) => { write(p + '/' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), v); return done(); },
+      remove: (p) => { write(p, null); return done(); },
+      on: (p, cb) => { const s = { path: p, cb, last: JSON.stringify(read(p)) }; subs.push(s); setTimeout(() => cb(JSON.parse(s.last)), 0); return () => { const i = subs.indexOf(s); if (i >= 0) subs.splice(i, 1); }; }
+    };
+  }
+
+  /* ---------- backend: Firebase (modular SDK from the official CDN, loaded only when online play is opened) ---------- */
+  async function firebaseDb(cfg) {
+    const V = 'https://www.gstatic.com/firebasejs/10.12.2/';
+    const [A, U, D] = await Promise.all(['firebase-app.js', 'firebase-auth.js', 'firebase-database.js'].map(f => import(V + f)));
+    const app = A.initializeApp(cfg, 'bg'), auth = U.getAuth(app), fdb = D.getDatabase(app);
+    const cred = await U.signInAnonymously(auth);
+    const r = (p) => D.ref(fdb, p);
+    return {
+      uid: cred.user.uid, kind: 'firebase',
+      stamp: () => D.serverTimestamp(), onConn: (cb) => D.onValue(r('.info/connected'), s => cb(!!s.val())),
+      get: (p) => D.get(r(p)).then(s => s.val()),
+      set: (p, v) => D.set(r(p), v), update: (p, o) => D.update(r(p), o), push: (p, v) => D.push(r(p), v), remove: (p) => D.remove(r(p)),
+      on: (p, cb) => D.onValue(r(p), s => cb(s.val()), () => cb(null))
+    };
+  }
+
+  async function connect() {
+    if (db) return db;
+    if (/[?&]net=local\b/.test(location.search)) return (db = localDb());
+    const cfg = window.BG_FIREBASE;
+    if (!cfg || !cfg.databaseURL) throw new Error('not-configured');
+    return (db = await firebaseDb(cfg));
+  }
+
+  /* ---------- helpers ---------- */
+  const room = (code) => 'bg/' + C.id + '/rooms/' + code;
+  const panel = (title, kids) => h('main', { class: 'screen wide online' }, [h('h1', { html: title }), ...kids]);
+  const back = (fn) => h('button', { class: 'btn ghost', onclick: () => { BG.sfx('click'); fn(); } }, ['← Back']);
+  const charOf = (id) => C.characters.find(c => c.id === id) || C.characters[0];
+  const cleanName = (s) => String(s || '').replace(/[<>&"'`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14);
+  const cleanCode = (s) => String(s || '').replace(/\D/g, '').slice(0, 4);
+  const newCode = () => String(Math.floor(Math.random() * 1e4)).padStart(4, '0');
+  const modeName = (id) => (C.modes.find(m => m.id === id) || {}).name || '';
+  /* status strip: connection lost / host away (fixed, above everything, never blocks play) */
+  let strip = null, offConn = null;
+  function status(t) {
+    if (!strip) { strip = h('div', { class: 'netstrip', role: 'status', 'aria-live': 'polite' }); document.body.append(strip); }
+    strip.textContent = t || ''; strip.hidden = !t;
+  }
+  /* in-game: room badge in the top bar + a short "Your turn!" pop when the turn comes to this device */
+  let lastTurn = null;
+  function inGame(code, seat) {
+    lastTurn = null;
+    setTimeout(() => { const bar = document.querySelector('.topbar'); if (bar && !bar.querySelector('.netbadge')) bar.append(h('span', { class: 'netbadge', title: 'Online room ' + code }, ['🌐 ' + code])); }, 0);
+  }
+  function turnCue(s, seat) {
+    if (s && s.over) document.querySelectorAll('.netturn').forEach(t => t.remove()); // never cover the results
+    if (!s || s.over || s.turn === lastTurn) { if (s) lastTurn = s.turn; return; }
+    const first = lastTurn === null; lastTurn = s.turn;
+    if (s.turn !== seat || first) return;
+    const t = h('div', { class: 'netturn', role: 'status' }, ['🎲 Your turn!']); document.body.append(t);
+    BG.sfx('good'); setTimeout(() => t.remove(), 1700);
+  }
+  function watchConn() { if (offConn || !db) return; offConn = db.onConn((on) => status(on ? '' : '📡 Connection lost. Trying to reconnect… Your game is safe.')); }
+  /* four big digit boxes: numeric keyboard, auto-advance, paste, backspace to go back */
+  function codeBoxes(onEnter) {
+    const boxes = [0, 1, 2, 3].map(i => h('input', { type: 'text', inputmode: 'numeric', pattern: '[0-9]*', class: 'digit', autocomplete: 'off', 'aria-label': 'Room code number ' + (i + 1) }));
+    const put = (str, from) => { const d = cleanCode(str).slice(0, 4 - from); d.split('').forEach((c, k) => { boxes[from + k].value = c; }); boxes[Math.min(from + d.length, 3)].focus(); };
+    boxes.forEach((b, i) => {
+      b.addEventListener('input', () => { const v = b.value; b.value = ''; put(v, i); if (!cleanCode(v)) b.value = ''; });
+      b.addEventListener('paste', (e) => { e.preventDefault(); put((e.clipboardData || window.clipboardData).getData('text'), i); });
+      b.addEventListener('keydown', (e) => {
+        if (e.key === 'Backspace' && !b.value && i > 0) { boxes[i - 1].value = ''; boxes[i - 1].focus(); e.preventDefault(); }
+        else if (e.key === 'ArrowLeft' && i > 0) boxes[i - 1].focus(); else if (e.key === 'ArrowRight' && i < 3) boxes[i + 1].focus();
+        else if (e.key === 'Enter') onEnter();
+      });
+    });
+    const el = h('div', { class: 'digits', role: 'group', 'aria-label': 'Room code, 4 numbers' }, boxes);
+    el.code = () => boxes.map(b => b.value).join('');
+    return el;
+  }
+  function codeCard(code) {
+    const say = h('span', { class: 'copied', role: 'status' });
+    const copy = h('button', { type: 'button', class: 'btn net-copy', onclick: () => {
+      BG.sfx('click');
+      const ok = () => { say.textContent = 'Copied!'; setTimeout(() => { say.textContent = ''; }, 1600); };
+      if (navigator.clipboard) navigator.clipboard.writeText(code).then(ok, () => { say.textContent = 'Write it down: ' + code; }); else say.textContent = 'Write it down: ' + code;
+    } }, ['📋 Copy code']);
+    const share = navigator.share ? h('button', { type: 'button', class: 'btn net-share', onclick: () => { navigator.share({ title: C.title, text: 'Join my ' + C.title + ' game! Room code: ' + code }).catch(() => {}); } }, ['📤 Share']) : '';
+    return h('section', { class: 'step code' }, [h('h2', null, ['Room code']),
+      h('div', { class: 'roomcode', 'aria-label': 'Room code ' + code.split('').join(' ') }, [code]),
+      h('div', { class: 'row' }, [copy, share, say]),
+      h('p', { class: 'sub' }, ['Friends open ' + C.title + ', tap 🌐 Play online → Join a room, and type these 4 numbers.'])]);
+  }
+  const busy = (t) => BG.show(panel('🌐 Play online', [h('p', { class: 'sub', role: 'status' }, [t])]));
+  function fail(e) {
+    const msg = e && e.message === 'not-configured' ? 'Online play is not switched on yet. The game owner needs to add the online settings. You can still play against the computer or pass & play.'
+      : 'Could not reach the online service. Check the internet connection and try again.';
+    BG.show(panel('🌐 Play online', [h('p', { class: 'sub warn', role: 'alert' }, [msg]), back(BG.mainMenu)]));
+  }
+  function gallery(taken, cur, pick) {
+    return h('div', { class: 'gallery', 'aria-label': 'Characters' }, C.characters.map(c => {
+      const t = taken.includes(c.id) && c.id !== cur;
+      return h('button', Object.assign({ type: 'button', class: 'ccard' + (c.id === cur ? ' sel' : '') + (t ? ' taken' : ''), 'data-char': c.id, style: '--pc:' + c.color,
+        'aria-pressed': c.id === cur ? 'true' : 'false', onclick: () => { BG.sfx('click'); pick(c.id); } }, dis(t)),
+      [h('div', { class: 'cart', html: (c.full || c.svg)(140) }), h('b', null, [c.name + ' ' + c.sym]), t ? h('em', { class: 'own' }, ['Taken']) : '']);
+    }));
+  }
+  const memberList = (list, free) => h('div', { class: 'review' }, list.map(m =>
+    h('div', { class: 'rv' + (m.ready || m.host || m.ai ? ' ready' : ''), style: '--pc:' + charOf(m.char).color }, [h('span', { html: charOf(m.char).svg(44) }), h('b', null, [m.name]),
+      h('small', null, [m.ai ? '🤖 Computer · ' + m.level : (m.host ? '👑 Host' : (m.ready ? '✅ Ready' : '⏳ Choosing…'))])]))
+    .concat(Array.from({ length: Math.max(0, free || 0) }, () => h('div', { class: 'rv empty' }, [h('span', { class: 'seat', 'aria-hidden': 'true' }), h('b', null, ['Free seat']), h('small', null, ['Waiting for a friend'])]))));
+  const vals = (o) => Object.keys(o || {}).map(k => o[k]);
+
+  /* ---------- menu ---------- */
+  function menu() {
+    const rc = BG.LS.get('netroom', null);
+    BG.show(panel('🌐 Play online', [
+      h('p', { class: 'sub' }, ['Play with friends on their own phones or computers. One person creates a room and shares the code.']),
+      h('div', { class: 'menu-main' }, [
+        h('button', { class: 'btn big primary net-create', onclick: () => { BG.sfx('click'); BG.modeSelect((m) => createRoom(m), true); } }, ['➕ Create a room']),
+        h('button', { class: 'btn big net-join', onclick: () => { BG.sfx('click'); joinScreen(); } }, ['🔑 Join a room']),
+        rc ? h('button', { class: 'btn big net-reconnect', onclick: () => { BG.sfx('click'); reconnect(rc); } }, ['↻ Rejoin room ' + rc.code]) : '',
+        h('button', { class: 'btn big ghost net-guide', onclick: () => { BG.sfx('click'); guide(); } }, ['❓ How online play works'])]),
+      h('p', { class: 'sub netsvc' }, [/[?&]net=local\b/.test(location.search) ? '🧪 Test mode: online play works between tabs of this browser only.'
+        : (window.BG_FIREBASE && window.BG_FIREBASE.databaseURL ? '🟢 Online service is set up.' : '⚪ Online service is not set up yet (the game owner needs to add it).')]),
+      back(BG.mainMenu)]));
+  }
+  function guide() {
+    const steps = [['➕', 'Create a room', 'One player taps Create a room and picks the game mode.'], ['🔢', 'Share the code', 'The room gets a code of 4 numbers. Tap Copy code or Share and send it to your friends.'],
+      ['🔑', 'Join a room', 'Friends tap Join a room, type their name and the 4 numbers.'], ['🎭', 'Pick a character', 'Everyone picks a different character. Taken ones are greyed out.'],
+      ['✅', 'Get ready', 'Tap I\'m ready when you have picked.'], ['▶️', 'Host starts', 'When everyone is ready, the host taps Start game. The host can add computer players too.'],
+      ['🎲', 'Take turns', 'On your turn your buttons light up. On other turns you watch their moves happen.'], ['↻', 'Lost connection?', 'Reload the page, tap Play online, then Rejoin room. Your seat is kept for you.'],
+      ['🚪', 'Leaving', 'Use Leave room or the menu. If the host leaves, the game waits until the host comes back.']];
+    BG.show(panel('❓ How online play works', [h('ol', { class: 'netguide' }, steps.map(([i, t, d]) => h('li', null, [h('span', { class: 'gi', 'aria-hidden': 'true' }, [i]), h('div', null, [h('b', null, [t]), h('span', null, [d])])]))),
+      h('p', { class: 'sub' }, ['Room codes are not secret passwords: only share them with friends you are playing with.']), back(menu)]));
+  }
+
+  /* ---------- host ---------- */
+  async function createRoom(mode) {
+    busy('Creating a room…');
+    try {
+      await connect();
+      let code = '';
+      for (let t = 0; t < 15 && !code; t++) {
+        const c = newCode(), old = await db.get(room(c) + '/meta');
+        if (old && Date.now() - (old.created || 0) < MAX_AGE) continue; // in use: try another code
+        try { if (old) await db.remove(room(c)); await db.set(room(c) + '/meta', { host: db.uid, status: 'lobby', mode: mode.id, created: db.stamp(), beat: Date.now(), v: NET_V, maxP: Math.min(mode.maxP || C.maxP, C.maxP), ais: 0 }); code = c; }
+        catch (e) { /* someone took it at the same moment (rules refuse): next code */ }
+      }
+      if (!code) throw new Error('no-code');
+      BG.LS.set('netroom', { code, host: true });
+      hostLobby(code, mode);
+    } catch (e) { fail(e); }
+  }
+  function hostLobby(code, mode) {
+    const maxP = Math.min(mode.maxP || C.maxP, C.maxP), minP = mode.minP || C.minP;
+    const me = { name: cleanName(BG.LS.get('netname', '')) || 'Host', char: C.characters[0].id, host: true };
+    const ais = []; let members = {}, level = 'normal', shown = '';
+    watchConn(); const beat = setInterval(() => db.update(room(code) + '/meta', { beat: Date.now() }), BEAT);
+    const root = h('div', { class: 'lobby' });
+    const taken = () => vals(members).map(m => m.char).concat(ais.map(a => a.char));
+    const count = () => 1 + vals(members).length + ais.length;
+    function draw() {
+      if (taken().includes(me.char)) me.char = (C.characters.find(c => !taken().includes(c.id)) || C.characters[0]).id;
+      const hn = cleanName(me.name) || 'Host';
+      if (shown !== me.char + '|' + hn + '|' + ais.length) { shown = me.char + '|' + hn + '|' + ais.length; db.update(room(code) + '/meta', { hostChar: me.char, hostName: hn, ais: ais.length }); }
+      const waiting = vals(members).filter(m => !m.ready).length;
+      root.innerHTML = '';
+      const nameIn = h('input', { type: 'text', maxlength: 14, value: me.name, 'aria-label': 'Your name', oninput: (e) => { me.name = e.target.value; }, onchange: () => draw() });
+      const addAi = h('button', Object.assign({ class: 'btn net-addai', onclick: () => {
+        const c = C.characters.find(x => !taken().includes(x.id) && x.id !== me.char); if (!c) return;
+        ais.push({ name: c.name, char: c.id, ai: true, level, style: 'balanced' }); BG.sfx('click'); draw(); } }, dis(count() >= maxP)), ['🤖 Add computer player']);
+      const lv = h('div', { class: 'seg', role: 'radiogroup', 'aria-label': 'Computer difficulty' }, [['easy', 'Easy'], ['normal', 'Normal'], ['hard', 'Hard']].map(([v, t]) =>
+        h('button', { type: 'button', class: 'segb' + (v === level ? ' on' : ''), role: 'radio', 'aria-checked': v === level ? 'true' : 'false', 'data-level': v, onclick: () => { level = v; ais.forEach(a => { a.level = v; }); draw(); } }, [t])));
+      const go = h('button', Object.assign({ class: 'btn primary big start net-start', onclick: () => start() }, dis(count() < minP || waiting > 0)), ['▶ Start game']);
+      root.append(
+        codeCard(code),
+        h('section', { class: 'step' }, [h('h2', null, ['Players (' + count() + ' of ' + maxP + ') · ' + mode.name]),
+          memberList([{ name: cleanName(me.name) || 'Host', char: me.char, host: true }].concat(vals(members), ais), maxP - count()),
+          h('div', { class: 'row' }, [addAi, ais.length ? h('button', { class: 'btn ghost', onclick: () => { ais.pop(); draw(); } }, ['Remove computer']) : '']), ais.length ? lv : '',
+          count() < minP ? h('p', { class: 'sub' }, ['Waiting for at least ' + minP + ' players. You can add computer players.'])
+            : waiting ? h('p', { class: 'sub' }, ['Waiting for ' + waiting + ' player' + (waiting > 1 ? 's' : '') + ' to tap I\'m ready.']) : h('p', { class: 'sub' }, ['Everyone is ready!'])]),
+        h('section', { class: 'step' }, [h('h2', null, ['You']), nameIn, gallery(taken(), me.char, (id) => { me.char = id; draw(); })]),
+        h('div', { class: 'row' }, [h('button', { class: 'btn ghost net-leave', onclick: () => { BG.sfx('click'); clearInterval(beat); off(); db.remove(room(code)); BG.LS.del('netroom'); menu(); } }, ['🚪 Close room']), go]));
+    }
+    const off = db.on(room(code) + '/members', (v) => { members = v || {}; while (count() > maxP && ais.length) ais.pop(); if (document.body.contains(root)) draw(); });
+    async function start() {
+      if (count() < minP || vals(members).some(m => !m.ready)) return draw();
+      off(); clearInterval(beat);
+      const uids = Object.keys(members).slice(0, maxP - 1);
+      const players = [{ name: cleanName(me.name) || 'Host', char: me.char, ai: false, style: 'balanced', level: 'normal', uid: db.uid }]
+        .concat(uids.map(u => ({ name: cleanName(members[u].name) || 'Player', char: members[u].char, ai: false, style: 'balanced', level: 'normal', uid: u })))
+        .concat(ais.map(a => Object.assign({}, a))).slice(0, maxP);
+      // two joiners may pick the same character at the same moment: the later seat gets a free one
+      players.forEach((p, i) => { if (players.slice(0, i).some(q => q.char === p.char)) p.char = (C.characters.find(c => !players.some(q => q.char === c.id)) || C.characters[0]).id; });
+      const setup = { mode: mode.id, opts: {}, players, seed: (Date.now() ^ (Math.random() * 1e9)) >>> 0, online: code };
+      BG.LS.set('netname', me.name);
+      await db.set(room(code) + '/seats', JSON.stringify(players));
+      await db.update(room(code) + '/meta', { status: 'play' });
+      hostGame(code, setup, null);
+    }
+    draw();
+    BG.show(panel('🌐 Your room', [root]));
+  }
+  function hostGame(code, setup, saved) {
+    let n = 0, onAction = null, last = null;
+    watchConn(); const beat = setInterval(() => db.update(room(code) + '/meta', { beat: Date.now() }), BEAT);
+    const net = {
+      host: true, seat: 0, code,
+      publish(s, text, moved) {
+        n++; last = [s, text, moved]; turnCue(s, 0);
+        const up = { host: { setup: JSON.stringify(setup), s: JSON.stringify(s) }, 'meta/status': s.over ? 'over' : 'play' };
+        setup.players.forEach((p, i) => { if (p.uid && p.uid !== db.uid) up['views/' + p.uid] = { s: JSON.stringify(C.netView(s, i)), text: text || '', moved: JSON.stringify(moved || []), ai: JSON.stringify(setup.players.map(q => !!q.ai)), n }; });
+        db.update(room(code), up);
+      },
+      onAction(fn) { onAction = fn; },
+      leave() { offIn(); clearInterval(beat); status(''); }
+    };
+    const seen = new Set();
+    const offIn = db.on(room(code) + '/inbox', (v) => {
+      Object.keys(v || {}).forEach(id => {
+        const m = v[id];
+        if (!m || !m.uid || typeof m.a !== 'string' || m.v === undefined || seen.has(id)) return; // incomplete (still arriving) or already handled
+        seen.add(id); db.remove(room(code) + '/inbox/' + id);
+        const before = n, seat = setup.players.findIndex(p => p.uid === m.uid && !p.ai);
+        let a = null; try { a = JSON.parse(m.a); } catch (e) { a = null; }
+        // only a move made on the latest board counts (stops double moves and moves from a stale screen)
+        if (+m.v === n && seat > 0 && a && onAction) onAction(seat, a);
+        if (n === before && last) net.publish(last[0], last[1], []); // refused or stale: resend the board so that player's screen unlocks
+      });
+    });
+    BG.launch(setup, saved, false, net); inGame(code, 0);
+  }
+
+  /* ---------- player ---------- */
+  function joinScreen(msg) {
+    const nameIn = h('input', { type: 'text', class: 'namein', maxlength: 14, value: BG.LS.get('netname', ''), 'aria-label': 'Your name', placeholder: 'Your name' });
+    const go = () => {
+      const code = cleanCode(codeIn.code()), name = cleanName(nameIn.value);
+      if (code.length !== 4) return joinScreen('Room codes have 4 numbers, like 0382. Check the code with your friend.');
+      if (!name) return joinScreen('Please type your name.');
+      BG.LS.set('netname', name); joinRoom(code, name);
+    };
+    const codeIn = codeBoxes(go);
+    BG.show(panel('🔑 Join a room', [msg ? h('p', { class: 'sub warn', role: 'alert' }, [msg]) : '',
+      h('section', { class: 'step' }, [h('h2', null, ['Your name']), nameIn, h('h2', null, ['Room code (4 numbers)']), codeIn]),
+      h('div', { class: 'row' }, [back(menu), h('button', { class: 'btn primary big net-go', onclick: go }, ['🔑 Join'])])]));
+    (nameIn.value ? codeIn.querySelector('input') : nameIn).focus();
+  }
+  async function joinRoom(code, name) {
+    busy('Looking for room ' + code + '…');
+    try {
+      await connect();
+      const meta = await db.get(room(code) + '/meta');
+      if (!meta) return joinScreen('No room with code ' + code + ' in ' + C.title + '. Check the numbers, and that your friend is playing ' + C.title + ' too.');
+      if (Date.now() - (meta.created || 0) > MAX_AGE) return joinScreen('Room ' + code + ' has expired. Ask your friend to make a new room.');
+      if (meta.v !== NET_V) return joinScreen('Your game and your friend\'s game are different versions. Both of you reload the page, then try again.');
+      if (meta.status !== 'lobby') return joinScreen('That game has already started. Ask your friend to make a new room.');
+      const mem = (await db.get(room(code) + '/members')) || {};
+      if (!mem[db.uid] && 1 + (meta.ais || 0) + Object.keys(mem).length >= (meta.maxP || C.maxP)) return joinScreen('Room ' + code + ' is full.');
+      pickChar(code, name);
+    } catch (e) { fail(e); }
+  }
+  function pickChar(code, name) {
+    let members = {}, mine = null, host = null, hostInfo = null, ready = false, mode = '';
+    watchConn();
+    const root = h('div', { class: 'lobby' });
+    const save = () => db.set(room(code) + '/members/' + db.uid, { name, char: mine, ready });
+    function draw() {
+      const taken = Object.keys(members).filter(u => u !== db.uid).map(u => members[u].char).concat(hostInfo ? [hostInfo.char] : []);
+      if (mine && taken.includes(mine)) { mine = null; ready = false; db.remove(room(code) + '/members/' + db.uid); }
+      root.innerHTML = '';
+      const rdy = h('button', Object.assign({ class: 'btn big ' + (ready ? '' : 'primary ') + 'net-ready', 'aria-pressed': ready ? 'true' : 'false', onclick: () => { BG.sfx('click'); ready = !ready; save(); draw(); } }, dis(!mine)),
+        [ready ? '✅ Ready! (tap to undo)' : '👍 I\'m ready']);
+      root.append(h('section', { class: 'step' }, [h('h2', null, [!mine ? 'Choose your character' : ready ? 'Waiting for the host to start…' : 'Tap I\'m ready when you have picked']),
+        mode ? h('p', { class: 'sub' }, ['Game mode: ' + mode]) : '',
+        memberList((hostInfo ? [hostInfo] : []).concat(vals(members)))]),
+        gallery(taken, mine, (id) => { mine = id; ready = false; save(); draw(); }),
+        h('div', { class: 'row' }, [h('button', { class: 'btn ghost net-leave', onclick: () => { BG.sfx('click'); offM(); offS(); clearInterval(tick); db.remove(room(code) + '/members/' + db.uid); menu(); } }, ['🚪 Leave room']), rdy]));
+    }
+    const offM = db.on(room(code) + '/members', (v) => { members = v || {}; if (document.body.contains(root)) draw(); });
+    const offS = db.on(room(code) + '/meta', (m) => {
+      if (m) { host = m.host; lastBeat = m.beat || 0; mode = modeName(m.mode); hostInfo = m.hostChar ? { name: m.hostName || 'Host', char: m.hostChar, host: true } : null; if (document.body.contains(root)) draw(); }
+      if (m && m.status === 'play') { offM(); offS(); clearInterval(tick); BG.LS.set('netroom', { code, host: false }); playerGame(code); }
+      else if (!m && host) { offM(); offS(); clearInterval(tick); joinScreen('The host closed the room.'); }
+    });
+    let lastBeat = Date.now();
+    const tick = setInterval(() => { if (!document.body.contains(root)) return clearInterval(tick); status(Date.now() - lastBeat > 3 * BEAT ? '⏳ The host seems to be away. Waiting for them…' : ''); }, 5000);
+    draw();
+    BG.show(panel('🌐 Room ' + code, [root]));
+  }
+  async function playerGame(code) {
+    busy('Joining the game…');
+    const players = JSON.parse((await db.get(room(code) + '/seats')) || '[]'), meta = await db.get(room(code) + '/meta');
+    const seat = players.findIndex(p => p.uid === db.uid);
+    if (seat < 0 || !meta) { BG.LS.del('netroom'); return joinScreen('You are not in that game.'); }
+    const setup = { mode: meta.mode, opts: {}, players, seed: 0, online: code };
+    let onView = null, started = false, lastN = 0;
+    watchConn();
+    let beat = meta.beat || Date.now();
+    const offB = db.on(room(code) + '/meta', (m) => { if (m) beat = m.beat || beat; });
+    const tick = setInterval(() => status(Date.now() - beat > 3 * BEAT ? '⏳ The host is away. The game continues when they come back.' : ''), 5000);
+    const net = {
+      host: false, seat, code,
+      send: (a) => db.push(room(code) + '/inbox', { uid: db.uid, a: JSON.stringify(a), v: lastN, t: Date.now() }),
+      onView(fn) { onView = fn; },
+      leave() { offV(); offB(); clearInterval(tick); status(''); }
+    };
+    const offV = db.on(room(code) + '/views/' + db.uid, (v) => {
+      if (!v || !v.s || v.n === undefined || v.ai === undefined) return; // incomplete (still arriving)
+      lastN = +v.n;
+      const s = JSON.parse(v.s), ai = JSON.parse(v.ai || '[]'); ai.forEach((x, i) => { if (setup.players[i]) setup.players[i].ai = x; });
+      if (!started) { started = true; BG.launch(setup, s, false, net); inGame(code, seat); } else if (onView) onView(s, v.text, JSON.parse(v.moved || '[]'));
+      turnCue(s, seat);
+    });
+  }
+
+  async function reconnect(rc) {
+    busy('Reconnecting to room ' + rc.code + '…');
+    try {
+      await connect();
+      const meta = await db.get(room(rc.code) + '/meta');
+      if (!meta || meta.status === 'over') { BG.LS.del('netroom'); return joinScreen('That game has ended.'); }
+      if (rc.host && meta.host === db.uid) {
+        if (meta.status === 'lobby') return hostLobby(rc.code, C.modes.find(m => m.id === meta.mode) || C.modes[0]);
+        const hs = await db.get(room(rc.code) + '/host');
+        if (hs) return hostGame(rc.code, JSON.parse(hs.setup), JSON.parse(hs.s));
+      } else if (meta.status === 'play') return playerGame(rc.code);
+      BG.LS.del('netroom'); joinScreen('Please join the room again.');
+    } catch (e) { fail(e); }
+  }
+
+  BG.net = { open(cfg) { C = cfg; menu(); } };
+})();
+
+</script>
+<script>
+/* Crazy Camel Race art (window.CCRART): original hand-built SVG — racing camels, festival spectators, commentator, logo set, menu scene, mode art.
+   Style: warm desert cartoon, chunky brown outlines, cel-shaded gradients, big expressive eyes. Used by js/game.js (needs BG colour helpers from shell.js). */
+(function () {
+  'use strict';
+  const BG = window.BG, sh = (c, a) => BG.shade(c, a);
+  const rg = (id, stops, cx, cy, r) => `<radialGradient id="${id}" cx="${cx || .38}" cy="${cy || .3}" r="${r || .8}">${stops.map((s, i) => `<stop offset="${i / (stops.length - 1)}" stop-color="${s}"/>`).join('')}</radialGradient>`;
+  const lg = (id, stops, x2, y2) => `<linearGradient id="${id}" x1="0" y1="0" x2="${x2 === undefined ? 0 : x2}" y2="${y2 === undefined ? 1 : y2}">${stops.map((s, i) => `<stop offset="${i / (stops.length - 1)}" stop-color="${s}"/>`).join('')}</linearGradient>`;
+
+  /* ---------------- camels ---------------- */
+  // id order matches engine E.CAMELS: Blaze, Dash, Oasis, Sunny, Sultan, Zig (white), Zag (black)
+  const CP = [
+    { name: 'Blaze', body: '#e8452c', muzzle: '#ffb38a', saddle: '#7a1010', trim: '#ffd23f', sym: '▲', brow: 'angry', bio: 'Competitive and fiery. Never stops pushing to the front!' },
+    { name: 'Dash', body: '#2f7fe0', muzzle: '#bfe0ff', saddle: '#0d3b7a', trim: '#ffffff', sym: '●', brow: 'high', bio: 'Adventurous speedster with lucky racing goggles.' },
+    { name: 'Oasis', body: '#2fb36b', muzzle: '#c9f5d6', saddle: '#145c34', trim: '#ffe28a', sym: '■', brow: 'soft', bio: 'Relaxed joker. Naps between legs, still somehow wins.' },
+    { name: 'Sunny', body: '#f4c20d', muzzle: '#fff2b8', saddle: '#c46a00', trim: '#ffffff', sym: '★', brow: 'high', bio: 'Always smiling, always celebrating — even in last place.' },
+    { name: 'Sultan', body: '#8b4bd8', muzzle: '#e3cdfc', saddle: '#3b1470', trim: '#ffcf3a', sym: '◆', brow: 'proud', bio: 'Proud and elegant. Expects a red carpet at the finish.' },
+    { name: 'Zig', body: '#f3f1ea', muzzle: '#ffffff', saddle: '#9aa3ad', trim: '#ff4d6d', sym: '◀', brow: 'wobbly', bio: 'Crazy camel! Confused but enthusiastic — runs backwards.', line: '#5a5550' },
+    { name: 'Zag', body: '#2b2d36', muzzle: '#5a5d6b', saddle: '#c1121f', trim: '#ffd23f', sym: '◁', brow: 'smirk', bio: 'Crazy camel! Mischievous trickster who loves chaos.', line: '#0d0d12' }
+  ];
+  const LEG = (x, ang, fill, line, hoof) => `<g transform="translate(${x},54) rotate(${ang})"><path d="M-4.2 0 L-3.6 15 Q-1.8 19 -3.8 22 L-3.4 30 L3.9 30 L3.5 22 Q5.2 18 3.7 14 L4 0Z" fill="${fill}" stroke="${line}" stroke-width="1.6" stroke-linejoin="round"/><path d="M-4 28.4h8.2v3.4q-4.1 1.8-8.2 0z" fill="${hoof}" stroke="${line}" stroke-width="1.2"/></g>`;
+  function camelEye(P, mood, line) {
+    if (mood === 'win') return `<path d="M-3.8 0.5 Q0 -4.5 3.8 0.5" fill="none" stroke="${line}" stroke-width="2" stroke-linecap="round"/>`;
+    if (P.brow === 'wobbly') return `<circle r="5.3" fill="#fff" stroke="${line}" stroke-width="1"/><path d="M0 0 m-.6 0 a.8 .8 0 1 1 1.4 .6 a2 2 0 1 1 -2.8 -1.6 a3.2 3.2 0 1 1 3.8 3.6" fill="none" stroke="#e63973" stroke-width="1.1"/>`;
+    let s = `<ellipse rx="4.6" ry="5.4" fill="#fff" stroke="${line}" stroke-width="1"/><circle cx="1.2" cy=".6" r="3.2" fill="#3a2414"/><circle cx="1.4" cy=".8" r="1.7" fill="#0b0604"/><circle cx="2.4" cy="-.9" r="1.15" fill="#fff"/><circle cx=".2" cy="2" r=".5" fill="#fff"/>`;
+    if (P.brow === 'soft' && mood !== 'happy') s += `<path d="M-4.9 -.6 Q0 -6.6 4.9 -.6 L4.9 -6 L-4.9 -6z" fill="${sh(P.body, .1)}" stroke="${line}" stroke-width="1"/>`;
+    if (P.brow === 'smirk') s += `<path d="M-4.9 -1.6 Q0 -4.5 4.9 -2.8 L4.9 -6 L-4.9 -6z" fill="${sh(P.body, .15)}" stroke="${line}" stroke-width="1"/>`;
+    return s;
+  }
+  const BROW = { angry: 'M-5 -9 L4.5 -6.4', high: 'M-4.8 -8.6 Q0 -12 4.8 -9', soft: 'M-4.5 -8 Q0 -9.6 4.5 -8', proud: 'M-5 -9.5 Q0 -13 5 -8.8', wobbly: 'M-5 -9 Q-2 -12 0 -9 T5 -10', smirk: 'M-5 -8.4 L4.8 -11.6' };
+  function camelMouth(id, mood, line) {
+    const big = mood === 'win' || mood === 'happy' || id === 3;
+    if (id === 5) return `<path d="M7 7 Q11 12 15.5 7.5" fill="#7a1f1f" stroke="${line}" stroke-width="1.3"/><path d="M10 9.5 q2 5 4.5 1" fill="#ff7a9a" stroke="${line}" stroke-width=".9"/>`;
+    if (id === 6 && !big) return `<path d="M7.5 8 Q12 9.5 15.8 5.8" fill="none" stroke="${line}" stroke-width="1.6" stroke-linecap="round"/>`;
+    if (big) return `<path d="M6.8 6.6 Q11.5 14.5 16 6.8 Q11.5 8.6 6.8 6.6Z" fill="#7a1f1f" stroke="${line}" stroke-width="1.3" stroke-linejoin="round"/><path d="M9 9.6 Q11.5 12.4 14 9.8 Q11.5 9 9 9.6Z" fill="#ff7a8a"/><path d="M8 7.2 h7" stroke="#fff" stroke-width="1.2"/>`;
+    return `<path d="M7.5 7.6 Q11.5 11 15.6 7.4" fill="none" stroke="${line}" stroke-width="1.6" stroke-linecap="round"/>`;
+  }
+  function camelHead(id, P, mood, line, c) {
+    const acc = [], back = [];
+    if (id === 0) { back.push(`<path d="M-6 8 C-18 4 -26 10 -36 4 C-30 12 -20 14 -8 13Z" fill="#c1121f" stroke="${line}" stroke-width="1.2"/><path d="M-8 11 C-20 12 -28 20 -38 16 C-30 24 -18 22 -9 15Z" fill="#ff3b30" stroke="${line}" stroke-width="1.2"/>`); acc.push(`<path d="M-9 6 Q0 13 9 7 L8 12 Q0 17 -9 11Z" fill="#c1121f" stroke="${line}" stroke-width="1.2"/><path d="M-6 8.8 l12 0" stroke="#ffd23f" stroke-width="1.6" stroke-dasharray="2 2"/><path d="M-3 -9 C-4 -16 2 -18 1 -22 C6 -18 7 -13 3 -9Z" fill="#ff7b00" stroke="${line}" stroke-width="1"/><path d="M-.5 -10 C-1 -14 2 -15 1.5 -17 C4 -14 4 -12 2 -10Z" fill="#ffd23f"/>`); }
+    if (id === 1) acc.push(`<path d="M-11 -6 Q0 -12 11 -6" fill="none" stroke="#123" stroke-width="2.4"/><g transform="translate(-3,-8.5)"><circle r="4.4" fill="#9fdcff" stroke="#123" stroke-width="1.6"/><circle cx="-1.3" cy="-1.3" r="1.3" fill="#fff"/></g><g transform="translate(6,-8)"><circle r="4.4" fill="#9fdcff" stroke="#123" stroke-width="1.6"/><circle cx="-1.3" cy="-1.3" r="1.3" fill="#fff"/></g>`);
+    if (id === 2) acc.push(`<g transform="translate(-9,-10)"><circle r="3.4" fill="#ff8fc7" stroke="${line}" stroke-width=".9"/><circle cx="3.4" cy="1" r="3" fill="#ffb3d9" stroke="${line}" stroke-width=".9"/><circle cx="1.6" cy=".4" r="1.5" fill="#ffd23f"/></g>`);
+    if (id === 3) acc.push(`<path d="M-11 -5 Q0 -11 11 -5" fill="none" stroke="#e08a00" stroke-width="3"/><g transform="translate(0,-10.5)"><circle r="3.2" fill="#ffd23f" stroke="#a35a00" stroke-width="1"/>${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<path d="M0 -4.4 v-2" stroke="#ffb000" stroke-width="1.3" transform="rotate(${a})"/>`).join('')}</g>`);
+    if (id === 4) acc.push(`<path d="M-9 -6 C-10 -15 9 -16 9 -6 Q0 -9 -9 -6Z" fill="#6a2bb8" stroke="${line}" stroke-width="1.2"/><path d="M-8 -7.5 Q0 -11 8 -7.5" stroke="#ffcf3a" stroke-width="1.6" fill="none"/><circle cx="0" cy="-9.4" r="2" fill="#ff3b6b" stroke="#ffcf3a" stroke-width="1"/><path d="M1 -11 C4 -20 10 -20 12 -24 C10 -16 6 -14 2 -11Z" fill="#fff" stroke="${line}" stroke-width=".8"/>`);
+    if (id === 5) acc.push(`<path d="M-6 -8 l2 -6 2 4 2 -7 2 6 3 -4 -1 7z" fill="#fff" stroke="${line}" stroke-width="1"/>`);
+    if (id === 6) { acc.push(`<path d="M-9 6 Q0 13 9 7 L8 12 Q0 17 -9 11Z" fill="#c1121f" stroke="${line}" stroke-width="1.2"/><circle cx="-5" cy="9.5" r=".9" fill="#fff"/><circle cx="2" cy="11" r=".9" fill="#fff"/><circle cx="-7.5" cy="-1" r="1.8" fill="none" stroke="#ffd23f" stroke-width="1.3"/>`); }
+    const tilt = id === 4 ? -8 : mood === 'win' ? -10 : 0;
+    return `${back.join('')}<g transform="rotate(${tilt})">
+      <ellipse cx="-8" cy="-6" rx="3.2" ry="6.4" transform="rotate(-38 -8 -6)" fill="${c.dark}" stroke="${line}" stroke-width="1.3"/><ellipse cx="-8" cy="-6" rx="1.4" ry="3.6" transform="rotate(-38 -8 -6)" fill="#ff9fb0"/>
+      <ellipse rx="11.5" ry="9.6" fill="url(#cb${id})" stroke="${line}" stroke-width="1.6"/>
+      <ellipse cx="10" cy="4" rx="8.8" ry="7.2" fill="${P.muzzle}" stroke="${line}" stroke-width="1.6"/>
+      <ellipse cx="15.8" cy="1.4" rx="1.3" ry=".9" fill="${line}"/><ellipse cx="7" cy="6.2" rx="3" ry="1.8" fill="#ff6b6b" opacity=".45"/>
+      ${camelMouth(id, mood, line)}
+      <g transform="translate(2,-2)">${camelEye(P, mood, line)}<path d="${BROW[P.brow]}" fill="none" stroke="${line}" stroke-width="2" stroke-linecap="round"/></g>${acc.join('')}</g>`;
+  }
+  /* camel(id, width, {flip, mood:'idle'|'happy'|'win', run:0|1|2, view:'full'|'head'}) */
+  function camel(id, size, o) {
+    o = o || {}; const P = CP[id], mood = o.mood || 'idle', line = P.line || sh(P.body, -.62);
+    const c = { light: sh(P.body, .42), mid: P.body, dark: sh(P.body, -.28) };
+    const pose = [[0, 0, 0, 0], [-24, 22, 26, -20], [18, -16, -20, 24]][o.run || 0];
+    const hoof = sh(P.body, -.7);
+    const defs = `<defs>${rg('cb' + id, [c.light, c.mid, c.dark], .4, .25, .85)}${lg('cs' + id, [sh(P.saddle, .25), P.saddle])}</defs>`;
+    const vb = o.view === 'head' ? '80 -8 44 44' : '0 -6 122 100', h = o.view === 'head' ? size : size * 100 / 122;
+    const saddle = `<path d="M35 32 Q50 21 67 29 L69 49 Q52 56 35 50Z" fill="url(#cs${id})" stroke="${line}" stroke-width="1.5"/><path d="M36.5 47 Q52 53 68 46.5" fill="none" stroke="${P.trim}" stroke-width="2.2"/>${id === 4 ? '<g fill="#ffcf3a" stroke="' + line + '" stroke-width=".7"><path d="M40 50 l-1.5 7 h3z"/><path d="M52 53 l-1.5 7 h3z"/><path d="M64 49 l-1.5 7 h3z"/></g>' : ''}${id === 2 ? `<path d="M42 40 q5 -6 10 0 q-5 4 -10 0z M54 36 q5 -6 10 0 q-5 4 -10 0z" fill="#4fd18a" opacity=".8"/>` : ''}${id === 5 ? `<path d="M37 41 l6 -5 6 5 6 -5 6 5 6 -5" fill="none" stroke="${P.trim}" stroke-width="2"/>` : ''}<circle cx="52" cy="40" r="7.4" fill="#fff" stroke="${line}" stroke-width="1.3"/><text x="52" y="43.6" font-size="10" font-weight="900" text-anchor="middle" fill="${id === 5 ? '#e63973' : id === 6 ? '#2b2d36' : sh(P.body, -.2)}" font-family="Arial,sans-serif">${P.sym}</text>`;
+    const body = `<ellipse cx="54" cy="89" rx="38" ry="4.5" fill="#000" opacity=".22"/>
+      ${LEG(33, pose[0], c.dark, line, hoof)}${LEG(73, pose[1], c.dark, line, hoof)}
+      <path d="M23 38 C14 40 12 48 13.5 56" fill="none" stroke="${line}" stroke-width="4.6" stroke-linecap="round"/><path d="M23 38 C14 40 12 48 13.5 56" fill="none" stroke="${c.mid}" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="13.6" cy="58" rx="3" ry="4.4" fill="${c.dark}" stroke="${line}" stroke-width="1.2"/>
+      <path d="M74 32 C82 28 86 20 88 13 L100 15 C99 24 94 38 84 50Z" fill="url(#cb${id})" stroke="${line}" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M22 44 C20 33 28 28 36 30 C38 19 46 12 54 15 C60 17 62 24 68 27 C80 28 88 36 86 47 C85 58 75 63 55 63 C36 63 24 57 22 44Z" fill="url(#cb${id})" stroke="${line}" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M38 27 C42 18 50 15 55 17" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".55"/>
+      ${saddle}
+      ${LEG(41, pose[2], c.mid, line, hoof)}${LEG(80, pose[3], c.mid, line, hoof)}
+      <g transform="translate(97,13)">${camelHead(id, P, mood, line, c)}</g>`;
+    return `<svg class="camel" viewBox="${vb}" width="${size}" height="${h.toFixed(1)}" role="img" aria-label="${P.name}"${o.flip ? ' style="transform:scaleX(-1)"' : ''}>${defs}${body}</svg>`;
+  }
+  const inner = (svg) => svg.replace(/^<svg[^>]*>|<\/svg>$/g, '');
+
+  /* ---------------- people (spectators + commentator) ---------------- */
+  const PEOPLE = [
+    { id: 'j0', name: 'Amir', sym: '✦', color: '#d1462f', skin: '#c68642', hair: '#2a1a10', style: 'short', hat: 'cap', top: '#d1462f', top2: '#ffd23f', pants: '#3d4a5c', item: 'flag', eye: '#4a2c12', bio: 'Loud, loyal and always cheering for Blaze.' },
+    { id: 'j1', name: 'Layla', sym: '✿', color: '#1f9e8f', skin: '#d9a066', hair: '#1a1010', style: 'none', hat: 'hijab', top: '#1f9e8f', top2: '#ffe9a8', pants: '#24425a', item: 'pompom', eye: '#3a2414', lash: 1, bio: 'Knows every camel\'s best trick. Cheer captain!' },
+    { id: 'j2', name: 'Omar', sym: '☀', color: '#e9b824', skin: '#8d5524', hair: '#e8e2d6', style: 'short', hat: 'sunhat', top: '#f2c94c', top2: '#8a5a12', pants: '#6b4a2a', item: 'binoculars', eye: '#2a1a0a', beard: 1, brow: '#ddd', bio: 'Wise old race expert. Has seen a thousand finishes.' },
+    { id: 'j3', name: 'Zara', sym: '☾', color: '#7a4fc2', skin: '#f1c27d', hair: '#3a1f12', style: 'puffs', hat: '', top: '#7a4fc2', top2: '#ff8fc7', pants: '#2c2b55', item: 'camera', eye: '#2f5d2f', lash: 1, shades: 1, bio: 'Snaps a photo of every photo-finish.' },
+    { id: 'j4', name: 'Tariq', sym: '♞', color: '#e8732c', skin: '#e0ac69', hair: '#7a3b12', style: 'spiky', hat: '', top: '#e8732c', top2: '#fff', pants: '#2d3a4a', item: 'megaphone', eye: '#4a2c12', freckles: 1, bio: 'Tiny kid, giant voice. GO GO GO!' },
+    { id: 'j5', name: 'Nadia', sym: '♣', color: '#2a7de1', skin: '#f6d3b3', hair: '#b5652a', style: 'braid', hat: '', top: '#2a7de1', top2: '#ffd23f', pants: '#1f2f4a', item: 'fan', eye: '#2a6ab8', lash: 1, paint: 1, bio: 'Face-painted super-fan with a lucky star.' },
+    { id: 'j6', name: 'Hana', sym: '⚑', color: '#2fa35a', skin: '#ffdbac', hair: '#141414', style: 'bun', hat: '', top: '#2fa35a', top2: '#ffe28a', pants: '#2b3a2b', item: 'sign', eye: '#2a1a0a', lash: 1, glasses: 1, bio: 'Makes the best banners in the whole desert.' },
+    { id: 'j7', name: 'Samir', sym: '♪', color: '#d6457a', skin: '#a0663a', hair: '#1a1010', style: 'short', hat: 'turban', top: '#d6457a', top2: '#ffcf3a', pants: '#40304a', item: 'trumpet', eye: '#2a1a0a', stache: 1, bio: 'Plays a victory tune for every leg winner.' }
+  ];
+  const GUIDE = { id: 'zaki', name: 'Zaki', color: '#c0392b', skin: '#b07848', hair: '#1a1010', style: 'short', hat: 'headset', top: '#26324a', top2: '#c0392b', pants: '#26324a', item: 'mic', eye: '#2a1a0a', stache: 1, bow: 1 };
+  function hairBack(P) {
+    const c = P.hair, l = sh(c, -.5);
+    if (P.style === 'braid') return `<path d="M34 50 C30 26 46 17 60 17 C76 17 90 27 86 52 L84 70 L36 70Z" fill="${c}" stroke="${l}" stroke-width="1.6"/><g fill="${c}" stroke="${l}" stroke-width="1.3">${[0, 1, 2, 3, 4].map(i => `<ellipse cx="${84 - i}" cy="${74 + i * 9}" rx="5.2" ry="5.6"/>`).join('')}</g><circle cx="80" cy="118" r="3" fill="#ffd23f"/>`;
+    if (P.style === 'puffs') return `<g fill="${c}" stroke="${l}" stroke-width="1.5"><circle cx="32" cy="36" r="13"/><circle cx="88" cy="36" r="13"/>${[38, 48, 60, 72, 82].map((x, i) => `<circle cx="${x}" cy="${i % 2 ? 22 : 26}" r="10"/>`).join('')}</g>`;
+    if (P.style === 'bun') return `<circle cx="60" cy="18" r="10" fill="${c}" stroke="${l}" stroke-width="1.6"/><g transform="translate(70,14)"><circle r="3.4" fill="#ff8fc7"/><circle cx="4" cy="2" r="3" fill="#ffb3d9"/><circle cx="1.6" cy=".8" r="1.4" fill="#ffd23f"/></g>`;
+    return '';
+  }
+  function hairFront(P) {
+    const c = P.hair, l = sh(c, -.5), hl = sh(c, .3);
+    if (P.hat === 'hijab' || P.hat === 'turban' || P.style === 'none') return '';
+    if (P.style === 'spiky') return `<path d="M35 48 L32 30 L42 34 L42 18 L52 28 L58 12 L64 27 L74 16 L76 31 L88 28 L85 48 C78 36 68 33 60 33 C50 33 42 38 35 48Z" fill="${c}" stroke="${l}" stroke-width="1.6" stroke-linejoin="round"/>`;
+    if (P.style === 'puffs') return `<path d="M36 44 C38 30 48 26 60 26 C72 26 82 30 84 44 C76 36 68 34 60 34 C52 34 44 36 36 44Z" fill="${c}" stroke="${l}" stroke-width="1.5"/>`;
+    return `<path d="M35 48 C33 26 48 19 62 20 C76 20 87 30 85 48 C80 37 70 31 58 33 C48 34 41 40 35 48Z" fill="${c}" stroke="${l}" stroke-width="1.6"/><path d="M46 26 C52 22 60 21 66 23" fill="none" stroke="${hl}" stroke-width="2" stroke-linecap="round" opacity=".7"/>`;
+  }
+  function hat(P) {
+    const t = P.hat;
+    if (t === 'cap') return `<path d="M35 40 C35 20 85 20 85 40 Q60 34 35 40Z" fill="${P.top}" stroke="${sh(P.top, -.5)}" stroke-width="1.6"/><path d="M36 39 Q24 38 18 43 Q28 46 38 43Z" fill="${sh(P.top, -.15)}" stroke="${sh(P.top, -.5)}" stroke-width="1.4"/><circle cx="60" cy="23" r="2.2" fill="${P.top2}"/><path d="M50 30 l4 -4 4 4 4 -4 4 4" fill="none" stroke="${P.top2}" stroke-width="2"/>`;
+    if (t === 'sunhat') return `<ellipse cx="60" cy="32" rx="38" ry="8" fill="#f0d79a" stroke="#8a6a2a" stroke-width="1.6"/><path d="M42 32 C42 12 78 12 78 32Z" fill="#f6e2b0" stroke="#8a6a2a" stroke-width="1.6"/><path d="M42 29 Q60 33 78 29 L78 32 Q60 36 42 32Z" fill="${P.top2}"/>`;
+    if (t === 'turban') return `<path d="M34 44 C30 18 90 18 86 44 Q60 36 34 44Z" fill="#ffffff" stroke="#9a8a7a" stroke-width="1.6"/><path d="M36 38 Q60 24 84 38 M38 32 Q60 20 82 32" fill="none" stroke="#d8cfc4" stroke-width="2"/><circle cx="60" cy="30" r="4" fill="${P.color}" stroke="#ffcf3a" stroke-width="1.6"/><path d="M60 26 C58 16 64 10 66 6 C67 14 64 20 61 26Z" fill="${P.top2}"/>`;
+    if (t === 'headset') return `<path d="M33 52 C30 22 90 22 87 52" fill="none" stroke="#222" stroke-width="4"/><rect x="28" y="46" width="9" height="14" rx="4" fill="#333"/><rect x="83" y="46" width="9" height="14" rx="4" fill="#333"/><path d="M35 58 C38 70 46 72 52 71" fill="none" stroke="#222" stroke-width="2.4"/><circle cx="53" cy="71" r="3" fill="#c0392b"/>`;
+    return '';
+  }
+  const hijabBack = (P) => `<path d="M30 58 C26 24 46 14 60 14 C76 14 94 24 90 58 C92 80 84 94 60 96 C36 94 28 80 30 58Z" fill="${P.top}" stroke="${sh(P.top, -.5)}" stroke-width="1.8"/><path d="M38 86 Q60 96 82 86" fill="none" stroke="${P.top2}" stroke-width="2.2"/>`;
+  const hijabFront = (P) => `<path d="M36 50 C36 28 50 22 60 22 C70 22 84 28 84 50 C80 34 70 30 60 30 C50 30 40 34 36 50Z" fill="${sh(P.top, .12)}" stroke="${sh(P.top, -.5)}" stroke-width="1.4"/><path d="M40 34 Q60 26 80 34" fill="none" stroke="${P.top2}" stroke-width="1.8"/>`;
+  function face(P, mood, u) {
+    const skD = sh(P.skin, -.35), ln = sh(P.skin, -.6);
+    const eye = (x) => mood === 'win' ? `<path d="M${x - 5} 55 Q${x} 49 ${x + 5} 55" fill="none" stroke="${ln}" stroke-width="2.2" stroke-linecap="round"/>`
+      : `<ellipse cx="${x}" cy="54" rx="5.2" ry="6.3" fill="#fff" stroke="${ln}" stroke-width="1"/><circle cx="${x + .6}" cy="55" r="3.9" fill="url(#ie${u})"/><circle cx="${x + .8}" cy="55.3" r="2" fill="#0b0604"/><circle cx="${x + 2.1}" cy="53.3" r="1.3" fill="#fff"/><circle cx="${x - .7}" cy="57" r=".6" fill="#fff"/>${P.lash ? `<path d="M${x - 5} 51 l-2 -2 M${x - 3} 49 l-1 -2.4" stroke="${ln}" stroke-width="1.2"/>` : ''}`;
+    const mouth = mood === 'win' ? `<path d="M51 66 Q60 80 69 66 Q60 69 51 66Z" fill="#7a1f1f" stroke="${ln}" stroke-width="1.3"/><path d="M55 72 Q60 76 65 72 Q60 70 55 72Z" fill="#ff7a8a"/>`
+      : mood === 'happy' ? `<path d="M52 66 Q60 75 68 66 Q60 68 52 66Z" fill="#7a1f1f" stroke="${ln}" stroke-width="1.2"/><path d="M53.5 66.6 h13" stroke="#fff" stroke-width="1.6"/>`
+        : `<path d="M53 67 Q60 72.5 67 67" fill="none" stroke="${ln}" stroke-width="1.8" stroke-linecap="round"/>`;
+    let x = '';
+    if (P.beard) x += `<path d="M38 58 C38 80 50 90 60 90 C70 90 82 80 82 58 C78 72 70 74 60 74 C50 74 42 72 38 58Z" fill="${P.hair}" stroke="${sh(P.hair, -.4)}" stroke-width="1.4"/><path d="M50 66 Q60 62 70 66 Q60 70 50 66Z" fill="${P.hair}" stroke="${sh(P.hair, -.4)}"/>`;
+    if (P.stache) x += `<path d="M50 65 C54 61 58 62 60 64 C62 62 66 61 70 65 C66 67 62 66 60 65 C58 66 54 67 50 65Z" fill="${P.hair}" stroke="${sh(P.hair, -.4)}" stroke-width="1"/>`;
+    if (P.freckles) x += `<g fill="${skD}">${[[44, 62], [47, 64], [42, 65], [76, 62], [73, 64], [78, 65]].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="1"/>`).join('')}</g>`;
+    if (P.paint) x += `<path d="M76 58 l1.6 3.4 3.6.4 -2.7 2.4 .8 3.6 -3.3-1.9 -3.3 1.9 .8-3.6 -2.7-2.4 3.6-.4z" fill="#ffd23f" stroke="#c48a00" stroke-width=".6"/>`;
+    const glasses = P.glasses ? `<g fill="none" stroke="#3a2a1a" stroke-width="2"><circle cx="50" cy="54" r="7.4"/><circle cx="70" cy="54" r="7.4"/><path d="M57.4 54 h5.2"/></g>` : '';
+    const shades = P.shades && mood !== 'win' ? `<g><path d="M41 49 h17 l-2 9 q-6 3 -13 0z M62 49 h17 l-2 9 q-6 3 -13 0z" fill="#2b1a3a" stroke="#111" stroke-width="1.2"/><path d="M58 51 h4" stroke="#111" stroke-width="2"/><path d="M45 51 l4 0 M66 51 l4 0" stroke="#fff" stroke-width="1.4" opacity=".7"/></g>` : '';
+    const brow = P.brow || sh(P.hair, -.1);
+    return `<ellipse cx="35" cy="57" rx="4.5" ry="6" fill="url(#sk${u})" stroke="${ln}" stroke-width="1.2"/><ellipse cx="85" cy="57" rx="4.5" ry="6" fill="url(#sk${u})" stroke="${ln}" stroke-width="1.2"/>
+      <path d="M36 52 C36 32 46 24 60 24 C74 24 84 32 84 52 C84 70 74 82 60 82 C46 82 36 70 36 52Z" fill="url(#sk${u})" stroke="${ln}" stroke-width="1.6"/>
+      <ellipse cx="45" cy="64" rx="4.5" ry="2.6" fill="#ff6b6b" opacity=".35"/><ellipse cx="75" cy="64" rx="4.5" ry="2.6" fill="#ff6b6b" opacity=".35"/>
+      ${eye(50)}${eye(70)}<path d="M44 ${mood === 'win' ? 44 : 45} Q50 42 55 44.5 M65 44.5 Q70 42 76 ${mood === 'win' ? 44 : 45}" fill="none" stroke="${brow}" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M58 59 Q60 62.5 62.5 60" fill="none" stroke="${skD}" stroke-width="1.6" stroke-linecap="round"/>${mouth}${x}${glasses}${shades}`;
+  }
+  function item(P, win) {
+    const c = P.color, d = sh(c, -.5);
+    switch (P.item) {
+      case 'flag': return `<path d="M97 70 L100 10" stroke="#6b4a2a" stroke-width="2.6" stroke-linecap="round"/><path d="M100 12 Q114 16 118 22 Q108 26 99 32Z" fill="${c}" stroke="${d}" stroke-width="1.4"/><text x="106" y="26" font-size="9" fill="#fff" text-anchor="middle">${P.sym}</text>`;
+      case 'pompom': return `<g>${[[96, 56], [24, win ? 56 : 116]].map(p => `<g transform="translate(${p[0]},${p[1]})">${[0, 60, 120, 180, 240, 300].map(a => `<ellipse rx="3" ry="8" transform="rotate(${a}) translate(0,-6)" fill="${a % 120 ? P.top2 : c}" stroke="${d}" stroke-width=".8"/>`).join('')}</g>`).join('')}</g>`;
+      case 'binoculars': return `<g transform="translate(96,54) rotate(-20)"><rect x="-9" y="-6" width="8" height="12" rx="3" fill="#333" stroke="#111"/><rect x="1" y="-6" width="8" height="12" rx="3" fill="#333" stroke="#111"/><circle cx="-5" cy="-6" r="3" fill="#7fd0ff"/><circle cx="5" cy="-6" r="3" fill="#7fd0ff"/></g>`;
+      case 'camera': return `<g transform="translate(96,52) rotate(-12)"><rect x="-10" y="-7" width="20" height="14" rx="3" fill="#2b2d36" stroke="#111"/><circle r="4.6" fill="#5aa9e6" stroke="#ddd" stroke-width="1.6"/><rect x="4" y="-10" width="5" height="3" fill="#ff4d6d"/></g>`;
+      case 'megaphone': return `<g transform="translate(96,56) rotate(-40)"><path d="M0 -3 L20 -11 L20 11 L0 3Z" fill="${c}" stroke="${d}" stroke-width="1.4"/><ellipse cx="20" cy="0" rx="3" ry="11" fill="${P.top2}" stroke="${d}" stroke-width="1.2"/><rect x="-5" y="-3" width="6" height="6" rx="1" fill="#333"/></g>`;
+      case 'fan': return `<g transform="translate(96,54)"><path d="M0 0 L-16 -18 A24 24 0 0 1 16 -18Z" fill="${P.top2}" stroke="${d}" stroke-width="1.4"/>${[-12, -4, 4, 12].map(x => `<path d="M0 0 L${x} -20" stroke="${c}" stroke-width="1.2"/>`).join('')}</g>`;
+      case 'sign': return `<path d="M97 70 L98 30" stroke="#6b4a2a" stroke-width="2.6"/><rect x="80" y="8" width="36" height="24" rx="3" fill="#fffbe8" stroke="${d}" stroke-width="1.6" transform="rotate(-6 98 20)"/><text x="98" y="25" font-size="12" font-weight="900" text-anchor="middle" fill="${c}" transform="rotate(-6 98 20)" font-family="Arial Black,Arial,sans-serif">GO!</text>`;
+      case 'trumpet': return `<g transform="translate(96,54) rotate(-35)"><path d="M0 -1.6 h16 l8 -6 v15 l-8 -6 h-16z" fill="#ffcf3a" stroke="#a37400" stroke-width="1.2"/><rect x="5" y="-5" width="2" height="4" fill="#a37400"/><rect x="9" y="-5" width="2" height="4" fill="#a37400"/></g>`;
+      case 'mic': return `<g transform="translate(96,58) rotate(-25)"><rect x="-2.4" y="0" width="4.8" height="16" rx="2" fill="#333"/><circle cy="-3" r="5.4" fill="#888" stroke="#333" stroke-width="1.4"/><path d="M-4 -5 h8 M-4 -2 h8" stroke="#555"/></g>`;
+    }
+    return '';
+  }
+  /* person(P, n, mood, crop) — crop: 'portrait' (head and shoulders) or full body */
+  function person(P, n, mood, crop) {
+    mood = mood || 'idle'; const u = P.id + mood[0], win = mood === 'win';
+    const ln = sh(P.skin, -.6), tl = sh(P.top, -.5);
+    const twoUp = win || P.item === 'pompom';
+    const defs = `<defs>${rg('sk' + u, [sh(P.skin, .25), P.skin, sh(P.skin, -.18)], .4, .3, .8)}${rg('ie' + u, [sh(P.eye, .5), P.eye], .35, .3, .8)}${lg('tp' + u, [sh(P.top, .25), P.top, sh(P.top, -.25)])}</defs>`;
+    const armL = twoUp ? `<path d="M41 86 C32 76 28 66 24 56" fill="none" stroke="${tl}" stroke-width="12" stroke-linecap="round"/><path d="M41 86 C32 76 28 66 24 56" fill="none" stroke="url(#tp${u})" stroke-width="9" stroke-linecap="round"/><circle cx="24" cy="54" r="5.6" fill="url(#sk${u})" stroke="${ln}" stroke-width="1.2"/>`
+      : `<path d="M41 86 C33 98 31 108 32 117" fill="none" stroke="${tl}" stroke-width="12" stroke-linecap="round"/><path d="M41 86 C33 98 31 108 32 117" fill="none" stroke="url(#tp${u})" stroke-width="9" stroke-linecap="round"/><circle cx="32" cy="120" r="5.6" fill="url(#sk${u})" stroke="${ln}" stroke-width="1.2"/>`;
+    const armR = `<path d="M79 86 C88 78 93 68 96 58" fill="none" stroke="${tl}" stroke-width="12" stroke-linecap="round"/><path d="M79 86 C88 78 93 68 96 58" fill="none" stroke="url(#tp${u})" stroke-width="9" stroke-linecap="round"/><circle cx="96" cy="56" r="5.6" fill="url(#sk${u})" stroke="${ln}" stroke-width="1.2"/>`;
+    const body = `<ellipse cx="60" cy="161" rx="30" ry="5" fill="#000" opacity=".2"/>
+      <path d="M45 122 h13 v34 h-13z M62 122 h13 v34 h-13z" fill="${P.pants}" stroke="${sh(P.pants, -.5)}" stroke-width="1.4"/>
+      <ellipse cx="50" cy="157" rx="9.5" ry="5" fill="#4a2e1a" stroke="#22140a" stroke-width="1.2"/><ellipse cx="70" cy="157" rx="9.5" ry="5" fill="#4a2e1a" stroke="#22140a" stroke-width="1.2"/>
+      <rect x="53" y="72" width="14" height="12" rx="4" fill="${sh(P.skin, -.15)}"/>
+      <path d="M37 86 C37 79 46 76 60 76 C74 76 83 79 83 86 L85 124 C85 129 35 129 35 124Z" fill="url(#tp${u})" stroke="${tl}" stroke-width="1.6"/>
+      <path d="M52 77 L60 90 L68 77" fill="none" stroke="${P.top2}" stroke-width="3"/><path d="M36 112 Q60 118 84 112" fill="none" stroke="${P.top2}" stroke-width="3"/>
+      ${P.bow ? '<path d="M53 80 l7 4 7 -4 v8 l-7 -4 -7 4z" fill="#c0392b" stroke="#600" stroke-width="1"/>' : ''}
+      ${armL}${armR}`;
+    const head = `${P.hat === 'hijab' ? hijabBack(P) : ''}${hairBack(P)}${face(P, mood, u)}${P.hat === 'hijab' ? hijabFront(P) : ''}${hairFront(P)}${hat(P)}`;
+    const vb = crop === 'portrait' ? '21 12 78 78' : '0 0 122 168';
+    return `<svg viewBox="${vb}" width="${n}" height="${crop === 'portrait' ? n : (n * 168 / 122).toFixed(0)}" role="img" aria-label="${P.name}">${defs}${body}${item(P, win)}${head}</svg>`;
+  }
+  const characters = PEOPLE.map(P => ({ id: P.id, name: P.name, sym: P.sym, color: P.color, bio: P.bio,
+    svg: (n, mood) => person(P, n, mood, 'portrait'), full: (n, mood) => person(P, n, mood) }));
+  const guideChar = (n, mood) => person(GUIDE, n, mood || 'happy', 'portrait');
+
+  /* ---------------- logo set ---------------- */
+  const W = { C: .8, R: .8, A: .82, Z: .74, Y: .78, M: 1, E: .7, L: .64 };
+  function word(txt, x0, y, fs, rot, uid) {
+    const tot = [...txt].reduce((a, ch) => a + W[ch] * fs * .9, 0); let x = x0 - tot / 2; const out = [];
+    [...txt].forEach((ch, i) => {
+      const w = W[ch] * fs * .9, cx = x + w / 2, r = rot ? (i % 2 ? rot : -rot) : 0, dy = rot ? (i % 2 ? -6 : 4) : 0; x += w;
+      const t = (dx, ddy, fill, extra) => `<text x="${(cx + dx).toFixed(1)}" y="${(y + dy + ddy).toFixed(1)}" text-anchor="middle" font-size="${fs}" font-family="Arial Black,Impact,'Segoe UI Black',sans-serif" font-weight="900" fill="${fill}" ${extra || ''} transform="rotate(${r} ${cx.toFixed(1)} ${y})">${ch}</text>`;
+      let g = ''; for (let k = 12; k > 0; k--) g += t(k * .55, k * 1.1, k > 10 ? '#3a1a05' : '#8a4410', k === 12 ? 'stroke="#3a1a05" stroke-width="14" stroke-linejoin="round"' : '');
+      g += t(0, 0, `url(#lgGold${uid})`, 'stroke="#4a2008" stroke-width="7" stroke-linejoin="round" paint-order="stroke"');
+      g += t(0, 0, `url(#lgSheen${uid})`);
+      g += t(0, 0, `url(#lgSand${uid})`, 'opacity=".35"');
+      out.push(g);
+    });
+    return out.join('');
+  }
+  function logo(variant) {
+    const uid = variant || 'full', plate = variant !== 'transparent';
+    const defs = `<defs>${lg('lgGold' + uid, ['#fff6c2', '#ffd447', '#f0a020', '#c4600c'])}<linearGradient id="lgSheen${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".42" stop-color="#fff" stop-opacity="0"/></linearGradient>
+      <pattern id="lgSand${uid}" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r="1.1" fill="#7a3a08"/><circle cx="7" cy="7" r=".8" fill="#7a3a08"/></pattern>
+      ${rg('lgSun' + uid, ['#fff4c4', '#ffc24a', '#ff8a1e'], .5, .5, .6)}${lg('lgRib' + uid, ['#ff5a3c', '#c8160f'])}${lg('lgDune' + uid, ['#ffd27a', '#e59a3c'])}</defs>`;
+    const rays = plate ? `<g opacity=".9">${Array.from({ length: 24 }, (_, i) => `<path d="M500 250 L${(500 + 520 * Math.cos(i * Math.PI / 12 - .07)).toFixed(0)} ${(250 + 520 * Math.sin(i * Math.PI / 12 - .07)).toFixed(0)} L${(500 + 520 * Math.cos(i * Math.PI / 12 + .07)).toFixed(0)} ${(250 + 520 * Math.sin(i * Math.PI / 12 + .07)).toFixed(0)}Z" fill="#fff2b0" opacity="${i % 2 ? .35 : .18}"/>`).join('')}</g>` : '';
+    const bg = plate ? `<clipPath id="lgClip${uid}"><rect x="20" y="20" width="960" height="480" rx="60"/></clipPath><g clip-path="url(#lgClip${uid})"><rect x="0" y="0" width="1000" height="520" fill="url(#lgSun${uid})"/>${rays}
+      <path d="M560 340 L700 170 L840 340Z" fill="#e8a64a"/><path d="M700 170 L840 340 L760 340Z" fill="#c47a2a"/><path d="M180 340 L270 230 L360 340Z" fill="#eab35c"/><path d="M270 230 L360 340 L310 340Z" fill="#c98a3a"/>
+      <path d="M0 390 Q250 320 500 380 T1000 360 V520 H0Z" fill="url(#lgDune${uid})"/><path d="M0 450 Q300 400 620 450 T1000 430 V520 H0Z" fill="#d98a32"/></g>
+      <rect x="20" y="20" width="960" height="480" rx="60" fill="none" stroke="#5a2a08" stroke-width="10"/><rect x="34" y="34" width="932" height="452" rx="48" fill="none" stroke="#ffe39a" stroke-width="4" opacity=".8"/>` : '';
+    const flags = `<g transform="translate(112,90) rotate(-18)"><path d="M0 0 L0 150" stroke="#5a3a1a" stroke-width="7" stroke-linecap="round"/><g transform="translate(2,4)"><rect width="84" height="56" fill="#fff" stroke="#222" stroke-width="3"/>${[0, 1, 2, 3, 4, 5].map(cx => [0, 1, 2, 3].map(cy => (cx + cy) % 2 ? '' : `<rect x="${cx * 14}" y="${cy * 14}" width="14" height="14" fill="#222"/>`).join('')).join('')}</g></g>
+      <g transform="translate(888,96) rotate(16)"><path d="M0 0 L0 150" stroke="#5a3a1a" stroke-width="7" stroke-linecap="round"/><path d="M-2 4 L-84 22 L-2 56Z" fill="#ff4d3a" stroke="#7a1010" stroke-width="3"/></g>`;
+    const mascot = `<g transform="translate(560,-2) scale(2.7)">${inner(camel(0, 122, { mood: 'win', run: 1 }))}</g>`;
+    const ribbon = `<g transform="translate(500,452)"><path d="M-300 -30 L-250 -36 L-250 34 L-300 28 L-276 0Z" fill="#9a0f0a" stroke="#3a0505" stroke-width="5" stroke-linejoin="round"/><path d="M300 -30 L250 -36 L250 34 L300 28 L276 0Z" fill="#9a0f0a" stroke="#3a0505" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M-260 -44 Q0 -64 260 -44 L260 30 Q0 10 -260 30Z" fill="url(#lgRib${uid})" stroke="#3a0505" stroke-width="6" stroke-linejoin="round"/><path d="M-250 -34 Q0 -54 250 -34" fill="none" stroke="#ffb0a0" stroke-width="4" opacity=".7"/>
+      <text x="0" y="12" text-anchor="middle" font-size="64" font-family="Arial Black,Impact,sans-serif" font-weight="900" fill="#fff" stroke="#3a0505" stroke-width="8" paint-order="stroke" letter-spacing="18">RACE</text>
+      <g fill="#fff">${[-232, 214].map(x => [0, 1, 2].map(r => `<rect x="${x + (r % 2) * 9}" y="${-32 + r * 18}" width="9" height="9" opacity=".9"/>`).join('')).join('')}</g></g>`;
+    const sparkle = (x, y, s) => `<path d="M${x} ${y - s} L${x + s * .28} ${y - s * .28} L${x + s} ${y} L${x + s * .28} ${y + s * .28} L${x} ${y + s} L${x - s * .28} ${y + s * .28} L${x - s} ${y} L${x - s * .28} ${y - s * .28}Z" fill="#fff8d6"/>`;
+    return `<svg viewBox="0 0 1000 520" role="img" aria-label="Crazy Camel Race">${defs}${bg}${flags}${mascot}${word('CRAZY', 410, 236, 150, 5, uid)}${word('CAMEL', 470, 378, 166, 3, uid)}${ribbon}${sparkle(860, 300, 16)}${sparkle(150, 300, 12)}${sparkle(820, 210, 9)}</svg>`;
+  }
+  const icon = () => `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><circle cx="32" cy="32" r="30" fill="#ffc24a" stroke="#5a2a08" stroke-width="3"/><svg x="4" y="2" width="58" height="58" viewBox="80 -8 44 44">${inner(camel(0, 44, { view: 'head', mood: 'happy' }))}</svg></svg>`;
+  const compact = () => `<svg viewBox="0 0 400 400" role="img" aria-label="Crazy Camel Race"><defs>${rg('cpS', ['#fff4c4', '#ffc24a', '#ff8a1e'], .5, .45, .6)}${lg('cpR', ['#ff5a3c', '#c8160f'])}</defs><circle cx="200" cy="200" r="188" fill="url(#cpS)" stroke="#5a2a08" stroke-width="12"/><circle cx="200" cy="200" r="170" fill="none" stroke="#ffe39a" stroke-width="5"/>
+    <path d="M30 250 Q200 200 370 250 L370 300 Q200 380 30 300Z" fill="#e59a3c"/><g transform="translate(34,30) scale(2.6)">${inner(camel(0, 122, { mood: 'win', run: 1 }))}</g>
+    <path d="M40 290 Q200 250 360 290 L350 350 Q200 318 50 350Z" fill="url(#cpR)" stroke="#3a0505" stroke-width="7" stroke-linejoin="round"/><text x="200" y="326" text-anchor="middle" font-size="42" font-family="Arial Black,Impact,sans-serif" font-weight="900" fill="#fff" stroke="#3a0505" stroke-width="6" paint-order="stroke">CAMEL RACE</text></svg>`;
+
+  /* ---------------- scenes ---------------- */
+  function festival(w, hgt, o) {
+    o = o || {}; const id = o.id || 'm', nc = o.crowd || 12;
+    const tent = (x, y, s, c1, c2) => `<g transform="translate(${x},${y}) scale(${s})"><path d="M-70 0 L0 -70 L70 0Z" fill="${c1}" stroke="#5a2a08" stroke-width="4"/><path d="M-35 -35 L0 -70 L35 -35 Z" fill="${c2}" opacity=".9"/><rect x="-62" y="0" width="124" height="70" fill="${c2}" stroke="#5a2a08" stroke-width="4"/>${[0, 1, 2, 3].map(i => `<rect x="${-62 + i * 31}" y="0" width="15.5" height="70" fill="${c1}"/>`).join('')}<path d="M-14 70 L0 22 L14 70Z" fill="#3a1a05"/><path d="M0 -70 L0 -110" stroke="#5a2a08" stroke-width="4"/><path class="wave" d="M0 -110 Q16 -104 30 -108 Q22 -100 30 -92 Q16 -96 0 -92Z" fill="${c1}" stroke="#5a2a08" stroke-width="2"/></g>`;
+    const bunting = (y) => `<path d="M0 ${y} Q${w / 2} ${y + 90} ${w} ${y}" fill="none" stroke="#5a2a08" stroke-width="3"/>${Array.from({ length: 22 }, (_, i) => { const t = (i + .5) / 22, x = t * w, yy = y + 4 * 45 * t * (1 - t); return `<path class="wave" style="animation-delay:${(i % 5) * .2}s" d="M${(x - 14).toFixed(0)} ${yy.toFixed(0)} L${(x + 14).toFixed(0)} ${yy.toFixed(0)} L${x.toFixed(0)} ${(yy + 30).toFixed(0)}Z" fill="${CP[i % 5].body}" stroke="#5a2a08" stroke-width="1.5"/>`; }).join('')}`;
+    const crowd = PEOPLE.concat(PEOPLE).slice(0, nc).map((P, i) => `<g transform="translate(${(60 + i * (w - 120) / (nc - 1) - 52).toFixed(0)},${(hgt * .5).toFixed(0)}) scale(${(hgt / 900 * .85).toFixed(3)})"><g class="bob" style="animation-delay:${(i % 4) * .15}s">${inner(person(P, 122, i % 3 ? 'happy' : 'win'))}</g></g>`).join('');
+    const runners = (o.runners || [3, 1, 0, 4, 2]).map((cid, i) => `<g transform="translate(${(w * .04 + i * w * .19).toFixed(0)},${(hgt * .68 + (i % 2) * hgt * .05).toFixed(0)}) scale(${(o.cs || 2.2)})"><g class="bob" style="animation-delay:${i * .12}s">${inner(camel(cid, 122, { run: 1 + (i % 2), mood: i === 2 ? 'win' : 'happy', flip: cid > 4 }))}</g></g>`).join('');
+    return `<svg viewBox="0 0 ${w} ${hgt}" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><defs>${lg('sky' + id, ['#ff9e5e', '#ffd08a', '#fff0c6'])}${rg('sun' + id, ['#fffbe6', '#ffd447', '#ffd44700'], .5, .5, .5)}${lg('dn' + id, ['#ffd27a', '#e8a048'])}${lg('trk' + id, ['#f0c070', '#d9963c'])}</defs>
+      <rect width="${w}" height="${hgt}" fill="url(#sky${id})"/><g class="spin" style="transform-origin:${w * .78}px ${hgt * .22}px">${Array.from({ length: 16 }, (_, i) => `<path d="M${w * .78} ${hgt * .22} l${(900 * Math.cos(i * Math.PI / 8)).toFixed(0)} ${(900 * Math.sin(i * Math.PI / 8)).toFixed(0)} l${(80 * Math.cos(i * Math.PI / 8 + 1.6)).toFixed(0)} ${(80 * Math.sin(i * Math.PI / 8 + 1.6)).toFixed(0)}Z" fill="#fff" opacity=".13"/>`).join('')}</g>
+      <circle cx="${w * .78}" cy="${hgt * .22}" r="${hgt * .2}" fill="url(#sun${id})"/><circle cx="${w * .78}" cy="${hgt * .22}" r="${hgt * .09}" fill="#fff6d0"/>
+      <g opacity=".9"><path d="M${w * .52} ${hgt * .55} L${w * .62} ${hgt * .3} L${w * .72} ${hgt * .55}Z" fill="#e8b060"/><path d="M${w * .62} ${hgt * .3} L${w * .72} ${hgt * .55} L${w * .66} ${hgt * .55}Z" fill="#c98a3a"/><path d="M${w * .66} ${hgt * .55} L${w * .73} ${hgt * .38} L${w * .8} ${hgt * .55}Z" fill="#eebd70"/><path d="M${w * .73} ${hgt * .38} L${w * .8} ${hgt * .55} L${w * .76} ${hgt * .55}Z" fill="#cf9446"/></g>
+      <path d="M0 ${hgt * .56} Q${w * .25} ${hgt * .48} ${w * .5} ${hgt * .55} T${w} ${hgt * .52} V${hgt} H0Z" fill="url(#dn${id})"/>
+      ${tent(w * .1, hgt * .5, hgt / 900, '#e8452c', '#fff3d6')}${tent(w * .93, hgt * .48, hgt / 1000, '#2f7fe0', '#fff3d6')}${tent(w * .4, hgt * .48, hgt / 1300, '#8b4bd8', '#ffe28a')}
+      ${bunting(hgt * .04)}${crowd}
+      <rect x="0" y="${hgt * .66}" width="${w}" height="${hgt * .045}" fill="#a0602a" stroke="#5a2a08" stroke-width="3"/>${Array.from({ length: 30 }, (_, i) => `<rect x="${(i * w / 29 - 6).toFixed(0)}" y="${hgt * .62}" width="12" height="${hgt * .09}" rx="3" fill="#8a4a1a" stroke="#5a2a08" stroke-width="2"/>`).join('')}
+      <rect x="0" y="${hgt * .705}" width="${w}" height="${hgt * .3}" fill="url(#trk${id})"/><path d="M0 ${hgt * .8} H${w} M0 ${hgt * .9} H${w}" stroke="#fff6" stroke-width="5" stroke-dasharray="40 30"/>
+      ${runners}</svg>`;
+  }
+  const menuScene = () => festival(1600, 900, { id: 'menu', crowd: 12, cs: 1.9, runners: [3, 1, 0, 4, 2] });
+  const modeArt = (k) => {
+    if (k === 'classic') return festival(400, 220, { id: 'mc', crowd: 7, runners: [0, 1, 3, 4, 6], cs: .48 });
+    if (k === 'quick') return `<svg viewBox="0 0 400 220"><defs>${lg('mq', ['#ffcf6a', '#f0a040'])}</defs><rect width="400" height="220" fill="url(#mq)"/>${[30, 60, 90, 120, 150].map((y, i) => `<path d="M${10 + i * 6} ${y + 40} h${90 - i * 10}" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/>`).join('')}<g transform="translate(100,40) scale(1.25)">${inner(camel(1, 122, { run: 1, mood: 'happy' }))}</g><g transform="translate(250,80) scale(1)">${inner(camel(3, 122, { run: 2, mood: 'win' }))}</g><g transform="translate(350,44)"><circle r="26" fill="#fff" stroke="#5a2a08" stroke-width="5"/><path d="M0 0 V-16 M0 0 L11 7" stroke="#c1121f" stroke-width="4" stroke-linecap="round"/><rect x="-6" y="-36" width="12" height="8" fill="#5a2a08"/></g></svg>`;
+    if (k === 'custom') return `<svg viewBox="0 0 400 220"><defs>${lg('mcu', ['#c9a0ff', '#7a4fc2'])}</defs><rect width="400" height="220" fill="url(#mcu)"/>${[50, 100, 150].map((y, i) => `<rect x="240" y="${y}" width="140" height="10" rx="5" fill="#fff6"/><circle cx="${270 + i * 40}" cy="${y + 5}" r="13" fill="#ffd23f" stroke="#5a2a08" stroke-width="3"/>`).join('')}<g transform="translate(10,40) scale(1.6)">${inner(camel(4, 122, { mood: 'happy' }))}</g></svg>`;
+    return `<svg viewBox="0 0 400 220"><defs>${lg('mtu', ['#7fd0ff', '#2f7fe0'])}</defs><rect width="400" height="220" fill="url(#mtu)"/><g transform="translate(20,0) scale(1.3)">${inner(person(GUIDE, 122, 'happy'))}</g><g transform="translate(180,80) scale(1.6)">${inner(camel(2, 122, { mood: 'happy' }))}</g></svg>`;
+  };
+  const thumb = () => `<svg viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Crazy Camel Race">${inner(festival(1600, 900, { id: 'th', crowd: 10, cs: 1.9 }))}<g transform="translate(300,110)">${inner(logo('transparent'))}</g></svg>`;
+
+  window.CCRART = { CP, PEOPLE, GUIDE, camel, person, characters, guideChar, logo, icon, compact, menuScene, modeArt, thumb, inner };
+})();
+
+</script>
+<script>
+/* Crazy Camel Race rules engine: pure, deterministic (seeded), no DOM. Reference: Camel Up 2nd-edition structure (original names/art/text).
+   State is plain JSON (save-safe). Mutating API: apply(state, action) -> events[]. */
+(function (root) {
+  'use strict';
+  const E = {};
+  E.CAMELS = [
+    { id: 0, name: 'Blaze', color: '#e8452c', sym: '▲' }, { id: 1, name: 'Dash', color: '#2f7fe0', sym: '●' }, { id: 2, name: 'Oasis', color: '#2fb36b', sym: '■' },
+    { id: 3, name: 'Sunny', color: '#f4c20d', sym: '★' }, { id: 4, name: 'Sultan', color: '#8b4bd8', sym: '◆' },
+    { id: 5, name: 'Zig', color: '#222831', sym: '◀', crazy: true }, { id: 6, name: 'Zag', color: '#e8e8e8', sym: '◁', crazy: true }];
+  E.TILE_VALUES = [5, 3, 2];
+  E.OVERALL_PAY = [8, 5, 3, 2, 1];
+  E.VERSION = 1;
+
+  function rnd(s) { s.rs = (s.rs + 0x6D2B79F5) >>> 0; let t = s.rs; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
+  const ri = (s, n) => Math.floor(rnd(s) * n);
+  E.clone = (s) => JSON.parse(JSON.stringify(s));
+
+  /* cfg: {players, len(12|16|20), crazy(bool), coins} */
+  E.newGame = function (cfg, seed) {
+    const c = Object.assign({ players: 3, len: 16, crazy: true, coins: 3 }, cfg);
+    const s = { v: E.VERSION, rs: seed >>> 0, cfg: c, track: [], dice: [], tiles: [], spec: {}, players: [], winBets: [], loseBets: [], turn: 0, leg: 1, over: false, finished: false, log: [], result: null };
+    for (let i = 0; i < c.len + 2; i++) s.track.push([]);
+    const order = [0, 1, 2, 3, 4]; for (let i = 4; i > 0; i--) { const j = ri(s, i + 1); [order[i], order[j]] = [order[j], order[i]]; }
+    order.forEach(id => { s.track[1 + ri(s, 3)].push(id); });
+    if (c.crazy) [5, 6].forEach(id => { s.track[c.len + 1 - (1 + ri(s, 3))].push(id); });
+    for (let i = 0; i < c.players; i++) s.players.push({ coins: c.coins, legBets: [], cards: [0, 1, 2, 3, 4], specSpace: 0, specSide: 0 });
+    refillLeg(s);
+    return s;
+  };
+  function refillLeg(s) { s.dice = [0, 1, 2, 3, 4].concat(s.cfg.crazy ? [5] : []); s.tiles = [0, 1, 2, 3, 4].map(() => E.TILE_VALUES.slice()); s.spec = {}; s.players.forEach(p => { p.specSpace = 0; p.specSide = 0; }); }
+  E.posOf = (s, id) => { for (let i = 0; i < s.track.length; i++) if (s.track[i].indexOf(id) >= 0) return i; return -1; };
+  E.ranking = function (s) { // racing camels, leader first
+    const out = []; for (let i = 0; i < s.track.length; i++) s.track[i].forEach((id, k) => { if (id < 5) out.push({ id, key: i * 100 + k }); });
+    return out.sort((a, b) => b.key - a.key).map(x => x.id);
+  };
+  function moveCamel(s, id, steps, ev) {
+    const from = E.posOf(s, id), st = s.track[from], idx = st.indexOf(id), carried = st.splice(idx);
+    const crazy = id >= 5, len = s.cfg.len;
+    let to = crazy ? from - steps : from + steps;
+    if (crazy && to < 1) to += len;
+    let under = false;
+    const sp = (to >= 1 && to <= len) ? s.spec[to] : null;
+    if (sp) { ev.push({ e: 'spec', space: to, owner: sp.owner, side: sp.side }); s.players[sp.owner].coins += 1; to += sp.side; under = sp.side < 0; if (to < 1) to = 1; }
+    if (to > len) { if (carried.some(c => c < 5)) { to = len + 1; s.finished = true; } else to = len; }
+    if (under) s.track[to].unshift(...carried); else s.track[to].push(...carried);
+    ev.push({ e: 'move', camel: id, from, to, carried: carried.slice() });
+  }
+  E.legalActions = function (s) {
+    if (s.over) return [];
+    const p = s.players[s.turn], acts = [];
+    if (s.dice.length) acts.push({ t: 'roll' });
+    s.tiles.forEach((st, c) => { if (st.length) acts.push({ t: 'legbet', camel: c }); });
+    for (let sp = 2; sp <= s.cfg.len; sp++) {
+      if (s.track[sp].length) continue;
+      const nb = [sp - 1, sp, sp + 1].some(n => s.spec[n] && s.spec[n].owner !== s.turn);
+      if (nb) continue;
+      acts.push({ t: 'spec', space: sp, side: 1 }); acts.push({ t: 'spec', space: sp, side: -1 });
+    }
+    p.cards.forEach(c => { acts.push({ t: 'overall', kind: 'win', camel: c }); acts.push({ t: 'overall', kind: 'lose', camel: c }); });
+    return acts;
+  };
+  E.isLegal = (s, a) => E.legalActions(s).some(x => x.t === a.t && x.camel === a.camel && x.space === a.space && x.side === a.side && x.kind === a.kind);
+  E.apply = function (s, a) {
+    const ev = [], p = s.players[s.turn];
+    if (!E.isLegal(s, a)) throw new Error('illegal action ' + JSON.stringify(a));
+    if (a.t === 'roll') {
+      const i = ri(s, s.dice.length), die = s.dice.splice(i, 1)[0]; let id = die; const val = 1 + ri(s, 3);
+      if (die === 5) id = 5 + ri(s, 2);
+      ev.push({ e: 'roll', camel: id, val, player: s.turn }); p.coins += 1; ev.push({ e: 'coin', player: s.turn, n: 1 });
+      moveCamel(s, id, val, ev);
+    } else if (a.t === 'legbet') { const v = s.tiles[a.camel].shift(); p.legBets.push({ camel: a.camel, val: v }); ev.push({ e: 'legbet', player: s.turn, camel: a.camel, val: v }); }
+    else if (a.t === 'spec') {
+      if (p.specSpace) delete s.spec[p.specSpace];
+      s.spec[a.space] = { owner: s.turn, side: a.side }; p.specSpace = a.space; p.specSide = a.side; ev.push({ e: 'placespec', player: s.turn, space: a.space, side: a.side });
+    } else if (a.t === 'overall') {
+      p.cards.splice(p.cards.indexOf(a.camel), 1); (a.kind === 'win' ? s.winBets : s.loseBets).push({ p: s.turn, camel: a.camel }); ev.push({ e: 'overall', player: s.turn, kind: a.kind });
+    }
+    if (s.finished || (a.t === 'roll' && !s.dice.length)) endLeg(s, ev);
+    if (s.finished) endGame(s, ev); else s.turn = (s.turn + 1) % s.players.length;
+    s.log = ev; return ev;
+  };
+  function endLeg(s, ev) {
+    const r = E.ranking(s);
+    s.players.forEach((p, i) => {
+      let d = 0; p.legBets.forEach(b => { d += b.camel === r[0] ? b.val : b.camel === r[1] ? 1 : -1; });
+      if (p.legBets.length) ev.push({ e: 'legscore', player: i, delta: d }); p.coins += d; p.legBets = [];
+    });
+    if (!s.finished) { s.leg++; refillLeg(s); }
+  }
+  function endGame(s, ev) {
+    const r = E.ranking(s), win = r[0], lose = r[r.length - 1];
+    const pay = (list, target) => { let k = 0; list.forEach(b => { if (b.camel === target) { s.players[b.p].coins += E.OVERALL_PAY[Math.min(k, 4)]; k++; } else s.players[b.p].coins -= 1; }); };
+    pay(s.winBets, win); pay(s.loseBets, lose);
+    s.over = true; const best = Math.max(...s.players.map(p => p.coins));
+    s.result = { winner: win, loser: lose, coins: s.players.map(p => p.coins), winners: s.players.map((p, i) => p.coins === best ? i : -1).filter(i => i >= 0) };
+    ev.push({ e: 'end', result: s.result });
+  }
+  root.CCR = E; if (typeof module !== 'undefined') module.exports = E;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* Crazy Camel Race AI: Monte-Carlo rollouts of the current leg and the whole race. Pure; uses CCR engine. Seeded for reproducibility. */
+(function (root) {
+  'use strict';
+  const E = root.CCR || require('./engine.js');
+  const A = {};
+  const SIMS = { easy: 40, normal: 160, hard: 400 };
+  function rollout(s0, seed) {
+    const s = E.clone(s0); s.rs = seed >>> 0; s.players.forEach(p => { p.legBets = []; });
+    const landed = {}; let legRank = null, guard = 0;
+    while (!s.finished && guard++ < 400) {
+      if (!s.dice.length) { s.leg++; s.dice = [0, 1, 2, 3, 4].concat(s.cfg.crazy ? [5] : []); s.spec = {}; }
+      const i = Math.floor(((s.rs = (s.rs * 1664525 + 1013904223) >>> 0) / 4294967296) * s.dice.length), die = s.dice.splice(i, 1)[0];
+      s.rs = (s.rs * 1664525 + 1013904223) >>> 0; const val = 1 + Math.floor(s.rs / 4294967296 * 3);
+      s.rs = (s.rs * 1664525 + 1013904223) >>> 0; const id = die === 5 ? 5 + Math.floor(s.rs / 4294967296 * 2) : die;
+      const from = E.posOf(s, id), to = id >= 5 ? from - val : from + val;
+      mv(s, id, val); const t = E.posOf(s, id); if (t > 0 && !legRank) landed[t] = (landed[t] || 0) + 1;
+      if (!legRank && !s.dice.length) legRank = E.ranking(s);
+    }
+    return { final: E.ranking(s), leg: legRank || E.ranking(s), landed };
+    function mv(st, cid, v) { // lightweight move without player point side effects
+      const f = E.posOf(st, cid), stack = st.track[f], carried = stack.splice(stack.indexOf(cid)); let to = cid >= 5 ? f - v : f + v;
+      if (cid >= 5 && to < 1) to += st.cfg.len; let under = false; const sp = to >= 1 && to <= st.cfg.len ? st.spec[to] : null;
+      if (sp) { to += sp.side; under = sp.side < 0; if (to < 1) to = 1; }
+      if (to > st.cfg.len) { if (carried.some(c => c < 5)) { to = st.cfg.len + 1; st.finished = true; } else to = st.cfg.len; }
+      if (under) st.track[to].unshift(...carried); else st.track[to].push(...carried);
+    }
+  }
+  A.estimate = function (s, level, seed) {
+    const n = SIMS[level] || SIMS.normal, P1 = [0, 0, 0, 0, 0], P2 = [0, 0, 0, 0, 0], W = [0, 0, 0, 0, 0], L = [0, 0, 0, 0, 0], land = {};
+    for (let i = 0; i < n; i++) {
+      const r = rollout(s, seed * 7919 + i * 104729 + 1); P1[r.leg[0]]++; P2[r.leg[1]]++; W[r.final[0]]++; L[r.final[4]]++;
+      for (const k in r.landed) land[k] = (land[k] || 0) + r.landed[k];
+    }
+    const f = (a) => a.map(x => x / n);
+    return { p1: f(P1), p2: f(P2), win: f(W), lose: f(L), land: Object.fromEntries(Object.entries(land).map(([k, v]) => [k, v / n])) };
+  };
+  /* returns {action, why} */
+  A.choose = function (s, level, style, seed) {
+    const me = s.players[s.turn], est = A.estimate(s, level || 'normal', seed || (s.rs ^ s.turn));
+    const risk = style === 'risky' ? 1.3 : style === 'cautious' ? 0.7 : 1;
+    const noise = level === 'easy' ? 1.2 : level === 'hard' ? 0.05 : 0.3;
+    let rs = (seed || 1) >>> 0; const rr = () => { rs = (rs * 1664525 + 1013904223) >>> 0; return rs / 4294967296; };
+    const cands = [];
+    if (s.dice.length) cands.push({ a: { t: 'roll' }, v: 1 + (style === 'cautious' ? 0.35 : 0), why: 'roll a die for a sure point' });
+    s.tiles.forEach((st, c) => { if (st.length) { const v = st[0], ev = est.p1[c] * v + est.p2[c] - (1 - est.p1[c] - est.p2[c]); cands.push({ a: { t: 'legbet', camel: c }, v: ev * (ev > 0 ? risk : 1), why: 'leg predict ' + E.CAMELS[c].name }); } });
+    const p = me; const slot = Math.min(4, s.winBets.filter(b => true).length);
+    p.cards.forEach(c => {
+      const pay = E.OVERALL_PAY[Math.min(4, s.winBets.length)], payL = E.OVERALL_PAY[Math.min(4, s.loseBets.length)];
+      const evW = est.win[c] * pay - (1 - est.win[c]), evL = est.lose[c] * payL - (1 - est.lose[c]);
+      const early = s.leg <= 2 ? 0.9 : 1.1; // later predictions are better informed
+      cands.push({ a: { t: 'overall', kind: 'win', camel: c }, v: evW * risk * early * 0.8, why: 'overall winner prediction' }); cands.push({ a: { t: 'overall', kind: 'lose', camel: c }, v: evL * risk * early * 0.8, why: 'overall loser prediction' });
+    });
+    if (!p.specSpace) E.legalActions(s).filter(x => x.t === 'spec').forEach(x => { const lnd = est.land[x.space] || 0; cands.push({ a: x, v: lnd * 1.0 - 0.05, why: 'spectator tile' }); });
+    let best = null; cands.forEach(c => { const v = c.v + (rr() - 0.5) * 2 * noise; if (!best || v > best.v) best = { a: c.a, v, why: c.why }; });
+    return { action: best ? best.a : { t: 'roll' }, why: best ? best.why : '' };
+  };
+  root.CCRAI = A; if (typeof module !== 'undefined') module.exports = A;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* Crazy Camel Race UI + config. Uses CCR (engine), CCRAI (ai), BG (shell). Original art: hand-built SVG camels and jockeys. */
+(function () {
+  'use strict';
+  const E = window.CCR, AI = window.CCRAI, BG = window.BG, esc = BG.esc;
+  const NAMES = ['1st', '2nd', '3rd', '4th', '5th'];
+
+  /* ---------- art (js/art.js) ---------- */
+  const ART = window.CCRART;
+  const camelSVG = (id, size, flip, mood) => ART.camel(id, size, { flip, mood });
+  const characters = ART.characters;
+  const LOGO = ART.logo('full');
+
+  /* ---------- mount ---------- */
+  function mount(stage, setup, saved, opt) {
+    const tut = opt.tutorial, n = setup.players.length;
+    const cfg = { players: n, len: setup.opts.len || 16, crazy: setup.opts.crazy !== undefined ? !!setup.opts.crazy : true, coins: setup.opts.coins || 3 };
+    if (setup.mode === 'quick') { cfg.len = 12; cfg.crazy = false; }
+    if (setup.mode === 'classic') { cfg.len = 16; cfg.crazy = true; cfg.coins = 3; }
+    let s = saved || E.newGame(cfg, setup.seed);
+    const net = opt.net;
+    const mine = (i) => net ? i === net.seat : !setup.players[i].ai; // online: only this device's seat is played here
+    const humans = setup.players.filter(p => !p.ai).length;
+    const me = { moved: [], pending: null, text: 'Welcome to the race!', busy: false, tileCoins: 0, aiTimer: null, waitTimer: null, waitLong: false };
+    const nameOf = (i) => setup.players[i].name;
+    const wrap = BG.h('div', { class: 'ccr' }); stage.append(wrap);
+
+    function describe(ev) {
+      return ev.map(x => {
+        if (x.e === 'roll') return `${nameOf(x.player)} rolled ${E.CAMELS[x.camel].name} ${x.val}${x.camel > 4 ? ' (crazy, moves backwards!)' : ''}`;
+        if (x.e === 'move') return x.carried.length > 1 ? `carrying ${x.carried.length - 1} camel(s)` : '';
+        if (x.e === 'spec') return `${x.side > 0 ? '👏 cheered' : '👎 booed'} by ${nameOf(x.owner)}'s tile (+1 point to them)`;
+        if (x.e === 'legbet') return `${nameOf(x.player)} took the ${x.val} leg prediction tile on ${E.CAMELS[x.camel].name}`;
+        if (x.e === 'placespec') return `${nameOf(x.player)} placed a ${x.side > 0 ? 'cheering' : 'booing'} tile on space ${x.space}`;
+        if (x.e === 'overall') return `${nameOf(x.player)} secretly predicted the overall ${x.kind === 'win' ? 'winner' : 'loser'}`;
+        if (x.e === 'legscore') return `${nameOf(x.player)} leg predictions: ${x.delta >= 0 ? '+' : ''}${x.delta}`;
+        return '';
+      }).filter(Boolean).join(' · ');
+    }
+
+    function boardHTML() {
+      const L = s.cfg.len, narrow = window.innerWidth < 900, cols = narrow ? 4 : Math.ceil(L / 2);
+      let cells = '';
+      for (let sp = 1; sp <= L; sp++) {
+        const st = s.track[sp], tile = s.spec[sp];
+        const cam = st.map((id, k) => `<span class="cz ${me.moved.includes(id) ? 'bounce' : ''}" style="z-index:${k}">${camelSVG(id, narrow ? 50 : 80, id > 4)}</span>`).join('');
+        const hint = me.pending && me.pending.type === 'spec' && E.legalActions(s).some(a => a.t === 'spec' && a.space === sp) ? ' pick' : '';
+        cells += `<div class="sp${hint}${sp === L ? ' fin' : ''}" data-space="${sp}" ${hint ? 'role="button" tabindex="0"' : ''}><i>${sp}${sp === L ? ' 🏁' : ''}</i>${tile ? `<b class="stile ${tile.side > 0 ? 'up' : 'dn'}" title="${nameOf(tile.owner)}">${tile.side > 0 ? '👏+1' : '👎−1'}</b>` : ''}<div class="stack">${cam}</div></div>`;
+      }
+      return `<div class="board" style="--cols:${cols}">${cells}</div>`;
+    }
+    const rankHTML = () => '<ol class="rank">' + E.ranking(s).map(id => `<li>${camelSVG(id, 24)} ${E.CAMELS[id].name}</li>`).join('') + '</ol>';
+    function render() {
+      const cur = s.turn, p = s.players[cur], isHuman = !setup.players[cur].ai && mine(cur) && !s.over;
+      const dice = s.dice.map(d => `<span class="die" style="background:${d === 5 ? '#888' : E.CAMELS[d].color}" title="${d === 5 ? 'crazy die' : E.CAMELS[d].name}">${d === 5 ? '?' : E.CAMELS[d].sym}</span>`).join('') || '—';
+      const tiles = s.tiles.map((st, c) => `<button class="lt" data-leg="${c}" style="--c:${E.CAMELS[c].color}" ${isHuman && st.length ? '' : 'disabled'}>${camelSVG(c, 30)}<b>${st.length ? st[0] : '–'}</b><small>${E.CAMELS[c].name}</small></button>`).join('');
+      const pl = s.players.map((q, i) => `<div class="pl ${i === cur && !s.over ? 'cur' : ''}"><span>${characters.find(c => c.id === setup.players[i].char).svg(48)}</span><b>${esc(nameOf(i))}${setup.players[i].ai ? ' 🤖' : ''}</b><span class="coins">⭐ ${q.coins}</span><small>${q.legBets.map(b => `<em style="background:${E.CAMELS[b.camel].color};color:${b.camel === 3 ? '#222' : '#fff'}">${b.val}${E.CAMELS[b.camel].sym}</em>`).join('')} ${q.specSpace ? (q.specSide > 0 ? '👏' : '👎') + q.specSpace : ''} 🎴${q.cards.length}</small></div>`).join('');
+      const acts = isHuman ? `<div class="actions"><button class="btn primary act-roll" data-a="roll" ${s.dice.length ? '' : 'disabled'}>🎲 Roll a die (+1 ⭐)</button><button class="btn act-spec" data-a="spec">👏 Spectator tile</button><button class="btn act-win" data-a="win">🏆 Predict the winner</button><button class="btn act-lose" data-a="lose">🐢 Predict the loser</button></div><p class="hint">${me.pending ? (me.pending.type === 'spec' ? 'Tap a glowing space for your tile.' : '') : 'Your turn, ' + esc(nameOf(cur)) + ': choose ONE action.'}</p>` : `<p class="hint">${s.over ? 'Race over!' : me.busy ? 'Sending your move…' : esc(nameOf(cur)) + (setup.players[cur].ai ? ' is thinking…' : '’s turn. Waiting for them…')}</p>${net && net.host && me.waitLong && !s.over && !setup.players[cur].ai ? `<button class="btn takeover" data-takeover="1">🤖 Let the computer play for ${esc(nameOf(cur))}</button>` : ''}`;
+      wrap.innerHTML = `<div class="top"><div class="info"><b>Leg ${s.leg}</b> · Pyramid: <span class="dice">${dice}</span></div><div class="log" aria-live="polite">${esc(me.text)}</div></div>
+        ${boardHTML()}<div class="mid"><div class="legtiles"><b>Leg predictions</b><div class="lts">${tiles}</div></div><div class="rk"><b>Order</b>${rankHTML()}</div></div>${acts}<div class="pls">${pl}</div>`;
+      me.moved = [];
+    }
+
+    function doAction(a) {
+      if (s.over) return;
+      if (net && !net.host) { if (s.turn !== net.seat || me.busy) return; me.busy = true; net.send(a); render(); return; }
+      clearTimeout(me.waitTimer); me.waitLong = false;
+      const who = s.turn, before = s.players.map(q => q.coins);
+      const ev = E.apply(s, a); BG.save(s);
+      me.text = describe(ev); me.moved = ev.filter(x => x.e === 'move').flatMap(x => x.carried);
+      if (net) net.publish(s, me.text, me.moved);
+      if (ev.some(x => x.e === 'roll')) BG.sfx('roll'); else BG.sfx('click');
+      if (ev.some(x => x.e === 'spec')) BG.sfx('coin');
+      if (mine(who)) {
+        BG.emit(a.t === 'overall' ? 'overall' : a.t);
+        if (ev.some(x => x.e === 'spec' && x.owner === who)) { me.tileCoins++; if (me.tileCoins >= 3) BG.unlock('tiles3'); }
+        if (ev.some(x => x.e === 'legscore' && x.player === who && x.delta >= 5)) BG.unlock('leg5');
+      }
+      if (ev.some(x => x.e === 'move' && x.carried.length > 1 && x.camel > 4)) BG.unlock('crazy');
+      if (ev.some(x => x.e === 'legscore' && x.delta !== 0)) BG.sfx(ev.find(x => x.e === 'legscore').delta > 0 ? 'good' : 'bad');
+      render(); setTimeout(() => { if (s.over) return finish(); next(); }, BG.settings.motion ? 650 : 120);
+    }
+    function finish() {
+      const r = s.result, humanWon = r.winners.some(mine);
+      const hb = s.winBets.concat(s.loseBets);
+      if (hb.some(b => mine(b.p) && (s.winBets.includes(b) ? b.camel === r.winner : b.camel === r.loser))) BG.unlock('prophet');
+      if (humanWon) BG.unlock('first_win'); BG.finish({ humanWon }); render();
+      const lines = `<p>🏁 <b>${E.CAMELS[r.winner].name}</b> wins the race! Last place: <b>${E.CAMELS[r.loser].name}</b>.</p><ol>${r.coins.map((c, i) => [i, c]).sort((a, b) => b[1] - a[1]).map(x => `<li>${esc(nameOf(x[0]))}: <b>${x[1]} ⭐</b>${r.winners.includes(x[0]) ? ' 🏆' : ''}</li>`).join('')}</ol><p>Secret overall predictions: ${s.winBets.map(b => `${esc(nameOf(b.p))} → winner ${E.CAMELS[b.camel].name}`).concat(s.loseBets.map(b => `${esc(nameOf(b.p))} → loser ${E.CAMELS[b.camel].name}`)).join('; ') || 'none'}</p>`;
+      BG.endScreen(r.winners.length > 1 ? 'Tie game!' : esc(nameOf(r.winners[0])) + ' wins!', `<div class="wincamel">${camelSVG(r.winner, 150, false, 'win')}</div>` + lines, null, setup.players[r.winners[0]].char);
+    }
+    function next() {
+      if (s.over) return; const p = setup.players[s.turn]; clearTimeout(me.aiTimer);
+      render();
+      if (net && !net.host) return;
+      if (p.ai) { me.aiTimer = setTimeout(() => { if (!BG.current || BG.current.game !== api) return; const d = AI.choose(s, p.level, p.style, (s.rs ^ (s.turn * 977)) >>> 0); doAction(d.action); }, BG.settings.motion ? 900 : 150); }
+      else if (net) { if (!mine(s.turn)) { clearTimeout(me.waitTimer); me.waitTimer = setTimeout(() => { me.waitLong = true; render(); }, 20000); } }
+      else if (humans > 1 && !tut) { BG.privacy(p.name, p.char, () => render()); }
+    }
+    function overallPicker(kind) {
+      const cur = s.turn, my = s.players[cur];
+      const o = BG.overlay(kind === 'win' ? 'Secret prediction: overall WINNER' : 'Secret prediction: overall LOSER', [BG.h('p', null, ['Pick a camel card. Only you know your cards. Earlier correct predictions earn more (8,5,3,2,1); wrong predictions cost 1.']),
+        BG.h('div', { class: 'pickrow' }, my.cards.map(c => BG.h('button', { class: 'btn', style: 'border-color:' + E.CAMELS[c].color, html: camelSVG(c, 46) + '<br>' + E.CAMELS[c].name, onclick: () => { o.remove(); doAction({ t: 'overall', kind, camel: c }); } }))), BG.h('button', { class: 'btn', onclick: () => o.remove() }, ['Cancel'])]);
+    }
+    wrap.addEventListener('click', (e) => {
+      if (e.target.closest('[data-takeover]') && net && net.host && !s.over) { const p = setup.players[s.turn]; p.ai = true; p.level = 'normal'; me.waitLong = false; me.text = 'The computer now plays for ' + p.name + '.'; net.publish(s, me.text, []); return next(); }
+      if (me.busy || s.over || setup.players[s.turn].ai || !mine(s.turn)) return;
+      const b = e.target.closest('button[data-a],button[data-leg],.sp.pick'); if (!b) return;
+      if (b.dataset.a === 'roll') doAction({ t: 'roll' });
+      else if (b.dataset.leg !== undefined) doAction({ t: 'legbet', camel: +b.dataset.leg });
+      else if (b.dataset.a === 'spec') { me.pending = { type: 'spec' }; me.text = 'Pick a space (not 1, no camels, not next to another tile).'; render(); }
+      else if (b.dataset.a === 'win' || b.dataset.a === 'lose') overallPicker(b.dataset.a);
+      else if (b.classList.contains('pick')) {
+        const sp = +b.dataset.space; me.pending = null;
+        const o = BG.overlay('Tile on space ' + sp, [BG.h('p', null, ['Cheer (+1 forward) or boo (−1 back)? You earn 1 ⭐ every time a camel lands here.']),
+          BG.h('button', { class: 'btn primary', onclick: () => { o.remove(); doAction({ t: 'spec', space: sp, side: 1 }); } }, ['👏 Cheering +1']), BG.h('button', { class: 'btn', onclick: () => { o.remove(); doAction({ t: 'spec', space: sp, side: -1 }); } }, ['👎 Booing −1']),
+          BG.h('button', { class: 'btn ghost', onclick: () => { o.remove(); render(); } }, ['Cancel'])]);
+      }
+    });
+    const onResize = () => { if (BG.current && BG.current.game === api) render(); }; window.addEventListener('resize', onResize);
+    const api = { getState: () => s, destroy: () => { clearTimeout(me.aiTimer); clearTimeout(me.waitTimer); window.removeEventListener('resize', onResize); } };
+    if (net && net.host) net.onAction((seat, a) => { if (!s.over && seat === s.turn && !setup.players[seat].ai && E.isLegal(s, a)) doAction(a); });
+    if (net && !net.host) net.onView((ns, text, moved) => { if (!BG.current || BG.current.game !== api) return; s = ns; me.busy = false; me.text = text; me.moved = moved; BG.sfx(/rolled/.test(text) ? 'roll' : 'click'); render(); if (s.over) finish(); });
+    setTimeout(() => { BG.current && (BG.current.game = BG.current.game || api); if (net && net.host) net.publish(s, me.text, []); if (s.over) return finish(); next(); }, 0);
+    return api;
+  }
+
+  /* ---------- copy ---------- */
+  const rb = (t, h) => ({ title: t, html: h });
+  const diag = (ids) => `<div class="diag">${ids.map(id => camelSVG(id, 84, id > 4, 'happy')).join('')}</div>`;
+  const CFG = {
+    id: 'crazycamelrace', title: 'Crazy Camel Race', tagline: 'Predict, cheer and race the wildest camels in the desert!', hubUrl: '../index.html', logo: LOGO, saveVersion: 1,
+    theme: 'theme-camel', icon: ART.icon(), iconSmall: `<span class="ticon">${ART.icon()}</span>`, menuScene: ART.menuScene, guideChar: ART.guideChar, guideName: 'Zaki · Race Commentator', tutorialArt: ART.modeArt('tutorial'),
+    minP: 2, maxP: 8, characters, mount,
+    // online: each player's copy hides other players' secret overall predictions and remaining prediction cards until the race ends
+    online: true, netView: (s, seat) => { if (s.over) return s; const v = JSON.parse(JSON.stringify(s)); v.players.forEach((q, i) => { if (i !== seat) q.cards = q.cards.map(() => -1); }); v.winBets.concat(v.loseBets).forEach(b => { if (b.p !== seat) b.camel = -1; }); return v; },
+    modes: [{ id: 'classic', name: 'Classic Mode', desc: 'The full race: 16 spaces, five racing camels and the two crazy camels Zig & Zag. Follows the 2nd-edition style rules.', minP: 2, maxP: 8, time: '25 min', level: 2, art: ART.modeArt('classic') },
+      { id: 'quick', name: 'Quick Play', desc: 'Short 12-space track, no crazy camels — a race in about 5 minutes.', minP: 2, maxP: 5, time: '8 min', level: 1, art: ART.modeArt('quick') },
+      { id: 'custom', name: 'Custom Game', desc: 'Pick track length, crazy camels and starting points.', minP: 2, maxP: 8, time: '10–30 min', level: 2, art: ART.modeArt('custom') }],
+    customOptions: [{ key: 'len', label: 'Track length', def: 16, options: [[12, '12 spaces'], [16, '16 spaces'], [20, '20 spaces']] }, { key: 'crazy', label: 'Crazy camels', def: 1, options: [[1, 'On (Zig & Zag)'], [0, 'Off']] }, { key: 'coins', label: 'Starting points', def: 3, options: [[3, '3'], [5, '5'], [8, '8']] }],
+    achievements: [{ id: 'first_win', name: 'Desert Champion', desc: 'Win a race as a human player.' }, { id: 'tutorial', name: 'Camel Student', desc: 'Complete the tutorial.' }, { id: 'prophet', name: 'Camel Prophet', desc: 'Win an overall prediction.' }, { id: 'leg5', name: 'Sharp Eyes', desc: 'Earn 5+ points from one leg prediction.' }, { id: 'tiles3', name: 'Crowd Pleaser', desc: 'Earn 3 points from your spectator tiles in one game.' }, { id: 'crazy', name: 'Backwards Ride', desc: 'See a crazy camel carry racers backwards.' }],
+    guide: ['<b>Goal:</b> finish with the most points. Camels race along the track; you predict which camel will be ahead.', '<b>On your turn do ONE thing:</b> 🎲 roll a die (move that camel 1–3, you get +1 ⭐) · take a <b>leg prediction tile</b> (5/3/2) · place your <b>spectator tile</b> · or secretly predict the <b>overall winner/loser</b>.', 'Camels that land on another camel <b>stack on top</b>. A camel carries every camel on top of it when it moves.', 'When all dice have been rolled the <b>leg ends</b>: leg prediction tiles pay (1st camel = tile value, 2nd = +1, others = −1).', 'The race ends when a camel passes the finish 🏁. Overall predictions then pay 8, 5, 3, 2, 1 for correct guesses; wrong guesses cost 1.', 'Crazy camels Zig & Zag run <b>backwards</b> and carry racers with them! They never win.'],
+    rulebook: [
+      rb('The Big Race', `<p>Five racing camels — ${diag([0, 1, 2, 3, 4])} — run around the track. You are a race predictor, not a jockey: you score points by guessing who leads!</p><p>The player with the most points when the race ends wins.</p>`),
+      rb('Your Turn', `<p>Choose exactly one:</p><ol><li><b>Roll a die</b> from the pyramid: the matching camel moves 1–3 spaces. You take 1 ⭐.</li><li><b>Leg prediction tile</b>: take the top tile of a camel colour (5, then 3, then 2).</li><li><b>Spectator tile</b>: place it on an empty space. Cheering moves a camel +1, booing −1. You earn 1 ⭐ each time a camel lands there.</li><li><b>Overall prediction</b>: secretly put one of your camel cards on "winner" or "loser".</li></ol>`),
+      rb('Stacking', `<p>A camel that lands on an occupied space goes <b>on top</b>. When a camel moves, it takes every camel above it. The top camel of a stack is ahead.</p>${diag([2, 0, 3])}<p>Here Sunny is on top, so Sunny leads this stack. If Oasis (bottom) moves, all three move!</p>`),
+      rb('Spectator Tiles', `<p>Not on space 1, not on a camel, and not next to another tile. 👏 +1 moves the camel forward and it lands on top; 👎 −1 moves it back and it slides <b>underneath</b>.</p>`),
+      rb('Legs & Leg Predictions', `<p>A leg ends when every die has been rolled (5 racing dice, plus the crazy die in Classic). Leg predictions pay out: <b>first</b> place = tile value, <b>second</b> place = +1 ⭐, anything else = −1 ⭐. Then dice, tiles and spectator tiles reset.</p>`),
+      rb('Crazy Camels', `<p>${diag([5, 6])}</p><p>Zig and Zag are in Classic mode. The grey crazy die moves one of them <b>backwards</b>, carrying any racers on top. They never count in the ranking. After the start they wrap around to the far end.</p>`),
+      rb('Ending the Race', `<p>When any racing camel passes the finish line the current leg is scored, then overall predictions: first correct 8 ⭐, then 5, 3, 2, 1. Wrong predictions lose 1 ⭐. Most points wins; ties are shared.</p>`),
+      rb('Reference & Differences', `<p><b>Classic Mode follows the structure of Camel Up (2nd edition, 2018)</b> but all names, art and text are original. Differences from the commercial edition: the crazy die is rolled as one of six pyramid dice; crazy camels start near the finish and wrap around; points may go below zero during play.</p>`)],
+    tutorialSetup: () => ({ mode: 'quick', opts: {}, seed: 4242, players: [{ name: 'You', char: 'j0', ai: false, style: 'balanced', level: 'easy' }, { name: 'Robo Rex', char: 'j1', ai: true, style: 'cautious', level: 'easy' }] }),
+    tutorialSteps: [
+      { text: 'Welcome! Five camels race to the 🏁. You will <b>predict who is ahead</b>. Camels that land together <b>stack</b> — the top one leads.', until: 'next' },
+      { text: 'Let us roll! Press <b>Roll a die</b>. A camel moves 1–3 spaces and you earn 1 point.', until: 'roll', hint: 'press the Roll button', highlight: '.act-roll' },
+      { text: 'Now a <b>leg prediction</b>. Tap a camel tile you think will lead this leg: the 5-point tile pays most.', until: 'legbet', hint: 'tap a leg prediction tile', highlight: '.lts' },
+      { text: 'Next try a <b>spectator tile</b>: press it, pick a glowing space, then choose cheer or boo. You earn points when camels land there.', until: 'spec', hint: 'place a tile', highlight: '.act-spec' },
+      { text: 'Finally a <b>secret overall prediction</b>: guess the race winner. It pays most if you predict early and are right!', until: 'overall', hint: 'predict a winner', highlight: '.act-win' },
+      { text: 'Keep going: when all dice are rolled the leg is scored. First camel over the line ends the game. Good luck!', until: 'next' }]
+    , credits: '<p><b>Crazy Camel Race</b> — an ASC Game Hub original, inspired by camel-racing prediction games. All names, art (hand-built SVG) and text are original. Sounds are synthesised with the Web Audio API. No third-party assets.</p>'
+  };
+  window.addEventListener('DOMContentLoaded', () => BG.start(CFG));
+})();
+
+</script>
+</body>
+</html>

@@ -324,9 +324,9 @@ if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.NetB
 </script>
 <script>
 (function(root){
-const LET='ABCDEFGHJKLMNPQRSTUVWXYZ';
-function makeCode(rand=Math.random){let s='';for(let i=0;i<4;i++)s+=LET[Math.floor(rand()*LET.length)];return s}
-function cleanCode(s){return String(s||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4)}
+// room codes: exactly 4 digits, always a string so leading zeros (0042) survive
+function makeCode(rand=Math.random){return String(Math.floor(rand()*1e4)).padStart(4,'0')}
+function cleanCode(s){return String(s||'').replace(/[^0-9]/g,'').slice(0,4)}
 function cleanName(s,fb){const t=String(s==null?'':s).replace(/[^\p{L}\p{M}\s]/gu,'').replace(/\s+/g,' ').trim().slice(0,100).trim();return t||fb}
 const back=k=>({id:-k,type:'back',key:'back'});
 function publicView(G,meta){
@@ -444,7 +444,7 @@ class Guest{
 
 async function join({backend,code,name}){
   const UID=await backend.init();code=NC.cleanCode(code);
-  if(code.length<4)throw err('NOROOM');
+  if(code.length<4)throw err('BADCODE');
   const meta=await backend.get(R(code,'meta'));if(!meta)throw err('NOROOM');
   const players=(await backend.get(R(code,'players')))||{};
   const mine=players[UID];const nm=NC.cleanName(name,'');
@@ -628,7 +628,7 @@ class Host{
 
 async function open({backend,name,matcha=true,quick=true,max=4}){
   const UID=await backend.init();let code=null;
-  for(let i=0;i<12&&!code;i++){const c=NC.makeCode();if(await backend.create(R(c,'meta'),{host:UID,status:'lobby',matcha,quick,max:Math.max(2,Math.min(6,+max||4)),created:backend.now()}))code=c}
+  for(let i=0;i<20&&!code;i++){const c=NC.makeCode();if(await backend.create(R(c,'meta'),{host:UID,status:'lobby',matcha,quick,max:Math.max(2,Math.min(6,+max||4)),created:backend.now()}))code=c}
   if(!code)throw err('NOCODE');
   const h=new Host(backend,UID,code,{matcha,quick});h.max=Math.max(2,Math.min(6,+max||4));await h.setup(name);return h;
 }
@@ -665,7 +665,7 @@ root.NetHost={open,resume};
 const NC=root.NetCore;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const MSG={NOROOM:'Room not found. Check the 4 letters and try again.',FULL:'This room is full.',STARTED:'That game has already started.',BADNAME:'Please type your name first.',NOCODE:'Could not create a room. Try again.',NEED2:'You need at least 2 players to start.'};
+const MSG={BADCODE:'Room codes have 4 numbers.',NOROOM:'Room not found. Check the 4 numbers and try again.',FULL:'This room is full.',STARTED:'That game has already started.',BADNAME:'Please type your name first.',NOCODE:'Could not create a room. Try again.',NEED2:'You need at least 2 players to start.'};
 let B=null,UI='menu';const S={host:null,guest:null};
 const area=()=>/[?&]nettest=1/.test(location.search)?sessionStorage:localStorage;
 const store={get:k=>{try{return area().getItem(k)}catch(e){return null}},set:(k,v)=>{try{area().setItem(k,v)}catch(e){}},del:k=>{try{area().removeItem(k)}catch(e){}}};
@@ -716,13 +716,13 @@ function reconnectScreen(){
  ov(`<h2>Reconnect</h2><div>Lost connection or closed the page? Enter the room code to get back to your seat.</div>
  <div style="width:min(320px,100%);margin:6px auto 0">
  <label for="oc4" style="${LBL}">Room code</label>
- <input id="oc4" maxlength="100" value="${esc(pre)}" placeholder="ABCD" autocomplete="off" autocapitalize="characters" style="${FLD};font-size:30px;letter-spacing:10px;text-transform:uppercase">
+ <input id="oc4" maxlength="4" inputmode="numeric" pattern="[0-9]*" value="${esc(NC.cleanCode(pre))}" placeholder="1234" autocomplete="off" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,4)" style="${FLD};font-size:30px;letter-spacing:10px">
  </div>
  <div id="onote" style="color:#c0392b;min-height:18px;margin-top:6px"></div>
  <div class="mb"><button class="pri" id="oj">Reconnect</button><button id="ob">Back</button></div>`);
  $('#ob').onclick=menu;
  $('#oj').onclick=async()=>{
-  const code=NC.cleanCode($('#oc4').value);if(code.length<4)return note(MSG.NOROOM||'Enter the 4-letter room code.');
+  const code=NC.cleanCode($('#oc4').value);if(code.length<4)return note(MSG.BADCODE);
   $('#oj').disabled=true;
   try{
    if(rh&&code===rh){await resumeHost(code);return}
@@ -733,12 +733,12 @@ function reconnectScreen(){
  if(!$('#oc4').value)$('#oc4').focus();
 }
 function joinScreen(code){
- ov(`<h2>Join a room</h2><div>Enter your name and the 4-letter room code.</div>
+ ov(`<h2>Join a room</h2><div>Enter your name and the 4-number room code.</div>
  <div style="width:min(320px,100%);margin:6px auto 0">
  <label for="on" style="${LBL}">1. Your name</label>
  <input id="on" maxlength="100" placeholder="e.g. Alex" value="${esc(myName())}" autocomplete="off" style="${FLD}">
  <label for="oc4" style="${LBL}">2. Room code</label>
- <input id="oc4" maxlength="100" value="${esc(code)}" placeholder="ABCD" autocomplete="off" autocapitalize="characters" style="${FLD};font-size:30px;letter-spacing:10px;text-transform:uppercase">
+ <input id="oc4" maxlength="4" inputmode="numeric" pattern="[0-9]*" value="${esc(NC.cleanCode(code))}" placeholder="1234" autocomplete="off" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,4)" style="${FLD};font-size:30px;letter-spacing:10px">
  </div>
  <div id="onote" style="color:#c0392b;min-height:18px;margin-top:6px"></div>
  <div class="mb"><button class="pri" id="oj">Join</button><button id="ob">Back</button></div>`);
