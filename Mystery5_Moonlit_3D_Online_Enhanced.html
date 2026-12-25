@@ -4863,10 +4863,12 @@ function renderTray(){
  const counts={};p.hand.forEach(h=>counts[h]=(counts[h]||0)+1);
  const grp=(label,list)=>list.length?`<div class="tgp"><div class="gl">${label}</div><div class="gr">${list.join('')}</div></div>`:'';
  const byType=t=>Object.keys(counts).filter(id=>DEFS[id].type===t).map(id=>mk(id,counts[id]));
- const mis=p.missions.map(m=>`<div class="mc t-mission ${m.done?'done':''}"><span class="mi">${m.done?'✅':m.def.icon}</span><b>${m.def.name}</b><small>${m.progress}/${m.def.need}</small></div>`);
+ const mis=p.missions.map(m=>`<div class="mc t-mission ${m.done?'done':''}"><span class="mi">${m.done?'✅':m.def.icon}</span><b>${m.def.name}</b><small>${m.progress}/${m.def.need}</small><span class="md">${m.def.desc}</span></div>`);
  const gems=EKEYS.map(k=>`<i style="${p.crystals[k]?`box-shadow:0 0 8px ${ELEM[k].color}`:''}" class="${p.crystals[k]?'on':''}" title="${ELEM[k].name}">${gemSVG(ELEM[k].color,'t')}</i>`).join('');
  const body=grp('Items',byType('item'))+grp('Advantage',byType('adv'))+grp('Trap',byType('trap'))+grp(`Missions ${p.missions.filter(m=>m.done).length}/${p.missions.length}`,mis);
+ const _r=T.querySelector('.tr'),_s=_r&&T.dataset.p===String(i)?_r.scrollLeft:0;T.dataset.p=i;
  T.innerHTML=`<div class="th"><span class="ptabs">${tabs}</span><b>${esc(p.name)}${i===G.cur?' · your turn':''}</b><span class="tg">${gems}</span><button class="tb" id="trDet">All</button><button class="tb" id="trTog" aria-label="Show or hide cards">${trayOpen?'▾':'▴'}</button></div>`+(trayOpen?`<div class="tr">${body||'<span class="emp">No cards yet</span>'}</div>`:'');
+ if(_s&&trayOpen)T.querySelector('.tr').scrollLeft=_s;
  {const th=T.offsetHeight;if(th!==window.__th){window.__th=th;setTimeout(()=>M5_3D.resetView(),0)}}
  $('#trDet').onclick=()=>openPlayerSheet(i);$('#trTog').onclick=()=>{trayOpen=!trayOpen;renderTray();};
  $$('.ptab',T).forEach(b=>b.onclick=()=>{viewP=+b.dataset.j;trayOpen=true;renderTray();});
@@ -4937,7 +4939,8 @@ async function doMove(p,fixed){
   if(!dests.size){await ok('<h2>No path!</h2><p>You cannot move this turn.</p>');return;}
   const hint=`<b>${total}</b> steps${bonus?` (${steps} + ${bonus} boots)`:''}. Tap a glowing node to move.`;
   log(`${p.name} rolled ${steps}${bonus?' +'+bonus:''}.`);
-  const c=await pickNode([...dests.keys()],{compass:!fixed&&has(p,'compass'),hint});
+  const c=await pickNode([...dests.keys()],{compass:!fixed&&has(p,'compass'),hint,extra:!fixed&&!p.bot&&!bonus&&has(p,'boots')?[{label:'🥾 Lucky Boots +2',value:'boots'}]:[]});
+  if(c==='boots'){take(p,'boots');track(p,'use');bonus=2;total+=2;toast('🥾 +2 steps');refresh();continue;}
   if(c==='reroll'){take(p,'compass');track(p,'use');toast('🧭 Magic Compass used');refresh();setActions([]);setHint('Rolling again…');steps=await rollDie(die);track(p,'roll',steps);total=steps+bonus;continue;}
   setActions([]);setHint('');
   await walk(p,dests.get(c));
@@ -6136,7 +6139,7 @@ const rb=$('#ribbon');let lt=null,rt;setInterval(()=>{const G=window.__m5&&__m5.
 /* crystals that have just been won sparkle in the player card */
 const seen={};setInterval(()=>{const G=window.__m5&&__m5.G;if(!G||!G.players){for(const k in seen)delete seen[k];return}G.players.forEach((p,i)=>{const n=Object.keys(p.crystals||{}).length;if(seen[i]!==undefined&&n>seen[i]){const c=$$('#chips .chip')[i];c&&c.animate([{filter:'brightness(1)'},{filter:'brightness(1.7)',transform:'scale(1.06)'},{filter:'brightness(1)'}],{duration:900})}seen[i]=n})},300);
 /* keep the room code beside the card tabs, never over a card */
-setInterval(()=>{const c=$('#codePill'),t=$('#tray .th');if(c&&t&&t.offsetWidth&&!app.hidden){const r=t.getBoundingClientRect();Object.assign(c.style,{left:'auto',bottom:'auto',top:r.top+'px',right:(innerWidth-r.right+(innerWidth<700?0:120))+'px'})}},400);
+setInterval(()=>{const c=$('#codePill'),t=$('#tray .th');if(c&&t&&t.offsetWidth&&!app.hidden){const r=t.getBoundingClientRect();c.style.setProperty('--pt',r.top+'px');const g=t.querySelector('.tg'),x=(g.offsetWidth?g:t.querySelector('#trDet')).getBoundingClientRect().left/* crystals or buttons on the right: stand beside them */;c.style.setProperty('--pr',(innerWidth-(x>r.left+r.width/2?x-10:r.right))+'px');c.classList.add('at')/* the game's own timer keeps writing style.top, so the place comes from the stylesheet */}},400);
 /* settings */
 function open(){const U=window.__m5ui,mu=U.music(),row=(k,l,ic)=>`<div class="setr"><label class="tgl"><input type="checkbox" data-k="${k}" ${P[k]?'checked':''}><span>${ic} ${l}</span></label><input type="range" min="0" max="100" value="${Math.round(P[k+'V']*100)}" data-v="${k}V" aria-label="${l} volume"></div>`;
  U.sheet(`<div class="top"><h2>Settings</h2><button class="ib xbtn" aria-label="Close">✕</button></div>${row('mus','Music','🎵')}${row('sfx','Sound effects','🔊')}<h3>Music style</h3><div class="styles">${mu.list.map((n,i)=>`<button class="sty ${!mu.own&&i===mu.cur?'on':''}" data-i="${i}">${n}</button>`).join('')}<button class="sty ${mu.own?'on':''}" data-i="own">My own music file</button></div><h3>Graphics</h3><div class="styles gfx">${[['auto','Auto'],['high','Best looking'],['low','Smoothest']].map(([k,n])=>`<button class="sty ${P.gfx===k?'on':''}" data-g="${k}">${n}</button>`).join('')}</div><p class="mute">Auto lowers the detail by itself if this device gets slow.</p>`);
@@ -6217,6 +6220,9 @@ body:not(.title) #chatFab:not([data-moved="1"]){top:12px!important;left:322px!im
 #chatSheet:not([data-moved="1"]){left:14px!important;right:auto!important;bottom:14px!important;width:380px;border:3px solid var(--edge);border-radius:18px}
 #turnBar{left:calc((100vw - 340px)/2 + 130px)!important;top:16px!important}}
 @media(max-height:520px) and (min-width:700px){body:not(.title) #chatFab:not([data-moved="1"]){top:5px!important;left:304px!important}#turnBar{left:calc((100vw - 290px)/2)!important;top:auto!important;bottom:8px!important}}
+
+#codePill.at{top:var(--pt)!important;right:var(--pr)!important;left:auto!important;bottom:auto!important}
+.mc.t-mission{width:184px!important;display:grid;grid-template-columns:44px 1fr;grid-template-rows:auto 1fr;gap:2px 7px;align-items:center;text-align:left;padding:7px 9px;background:linear-gradient(90deg,var(--k2) 0 54px,#fffaf0 54px)}.mc.t-mission .mi{grid-area:1/1/3/2;align-self:start;text-align:center;margin-top:6px}.mc.t-mission small{grid-area:2/1;align-self:end;text-align:center;font-weight:800}.mc.t-mission b{grid-area:1/2;font-size:15px}.mc.t-mission .md{grid-area:2/2;align-self:start;font-size:14px;line-height:1.12;color:var(--ink)}
 </style>
 </body>
 </html>
