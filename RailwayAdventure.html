@@ -61,7 +61,7 @@ h2,h3,h4{font-family:var(--slab);font-weight:400;color:var(--green);letter-spaci
 .menu-box{position:absolute;z-index:3;left:max(20px,2.6vw);top:0;bottom:0;width:min(37vw,470px);display:flex;flex-direction:column;justify-content:center;gap:clamp(6px,1.6vh,16px)}
 .logo{display:block;width:100%;max-height:35vh;filter:drop-shadow(0 8px 10px rgba(0,0,0,.45))}
 .lsteam circle{animation:lst 4s ease-in-out infinite alternate}@keyframes lst{to{transform:translate(5px,-5px)}}
-.menu-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(9px,1.9vh,17px) 12px}
+.menu-btns{display:grid;grid-template-columns:repeat(6,1fr);gap:clamp(9px,1.9vh,17px) 12px}
 .obj{border:0;box-shadow:none;background:none;padding:0;border-radius:0;position:relative;text-align:left;color:var(--ink);filter:drop-shadow(0 5px 5px rgba(0,0,0,.4));transition:transform .16s;display:block}
 .obj:hover{filter:drop-shadow(0 9px 8px rgba(0,0,0,.45)) brightness(1.04);transform:translateY(-3px)}.obj:active{box-shadow:none;transform:translateY(1px)}
 .obj b{font-family:var(--slab);font-weight:400;display:block;line-height:1.1}.obj small{display:block;font-weight:600}
@@ -72,11 +72,11 @@ h2,h3,h4{font-family:var(--slab);font-weight:400;color:var(--green);letter-spaci
 .ticket .punch::before{content:"";position:absolute;left:12px;top:8px;border:12px solid transparent;border-left:19px solid var(--green);border-right:0}
 .ticket.ret{min-height:52px;background-image:radial-gradient(circle at 0 50%,transparent 8px,#dcebdc 8.6px),radial-gradient(circle at 100% 50%,transparent 8px,#dcebdc 8.6px)}
 .ticket.ret .stub{background:var(--green);margin:5px 0 5px 13px;padding:0 4px;font-size:11px}.ticket.ret .tt{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.ticket.ret .tt b{font-size:21px;color:var(--green)}
-.sign{grid-column:1/-1;margin-top:9px;display:flex;align-items:center;gap:14px;min-height:clamp(60px,10vh,78px);padding:8px 18px;background:linear-gradient(#27557f,#173a5c);border-radius:12px;color:#fff6da;box-shadow:inset 0 0 0 3px #173a5c,inset 0 0 0 5px #fff6da}
+.sign{grid-column:span 3;margin-top:9px;display:flex;align-items:center;gap:14px;min-height:clamp(60px,10vh,78px);padding:8px 13px;background:linear-gradient(#27557f,#173a5c);border-radius:12px;color:#fff6da;box-shadow:inset 0 0 0 3px #173a5c,inset 0 0 0 5px #fff6da}
 .sign:active{box-shadow:inset 0 0 0 3px #173a5c,inset 0 0 0 5px #fff6da}
 .sign .ch{position:absolute;top:-15px;left:16%;width:5px;height:17px;background:repeating-linear-gradient(#e0b04c 0 4px,#6b4a14 4px 6px);border-radius:3px}.sign .ch+.ch{left:auto;right:16%}
-.sign .pno{width:44px;height:44px;border-radius:50%;background:#fff6da;color:#173a5c;font:400 25px/44px var(--slab);text-align:center;flex:none}.sign b{font-size:clamp(21px,2vw,27px)}.sign small{font-size:14px;color:#d9e8f4}
-.book,.panel{text-align:center;min-height:clamp(96px,18vh,140px);padding:9px 6px 8px 14px;border-radius:5px 10px 10px 5px;color:#fff3d6;background:linear-gradient(90deg,rgba(0,0,0,.45) 0 6px,rgba(255,255,255,.2) 7px 8px,transparent 10px),linear-gradient(150deg,#2f7d54,#174a31);box-shadow:inset 0 0 0 2px rgba(255,224,150,.55),3px 3px 0 #efe0bb,4px 4px 0 #a08a5c}
+.sign .pno{width:36px;height:36px;border-radius:50%;background:#fff6da;color:#173a5c;font:400 21px/36px var(--slab);text-align:center;flex:none}.sign b{font-size:clamp(17px,1.5vw,21px)}.sign small{font-size:13px;color:#d9e8f4}.opts{background:linear-gradient(#2f7d54,#174a31);box-shadow:inset 0 0 0 3px #174a31,inset 0 0 0 5px #fff6da}.opts:active{box-shadow:inset 0 0 0 3px #174a31,inset 0 0 0 5px #fff6da}
+.book,.panel{grid-column:span 2;text-align:center;min-height:clamp(96px,18vh,140px);padding:9px 6px 8px 14px;border-radius:5px 10px 10px 5px;color:#fff3d6;background:linear-gradient(90deg,rgba(0,0,0,.45) 0 6px,rgba(255,255,255,.2) 7px 8px,transparent 10px),linear-gradient(150deg,#2f7d54,#174a31);box-shadow:inset 0 0 0 2px rgba(255,224,150,.55),3px 3px 0 #efe0bb,4px 4px 0 #a08a5c}
 .book:active{box-shadow:inset 0 0 0 2px rgba(255,224,150,.55),1px 1px 0 #efe0bb}
 .handbk{background:linear-gradient(90deg,rgba(0,0,0,.45) 0 6px,rgba(255,255,255,.2) 7px 8px,transparent 10px),linear-gradient(150deg,#a8322f,#6b171b)}
 .book b,.panel b{font-size:clamp(15px,1.35vw,18px)}.book small,.panel small{font-size:13px;margin-top:2px;color:#ffe9b8}
@@ -121,18 +121,13 @@ h2,h3,h4{font-family:var(--slab);font-weight:400;color:var(--green);letter-spaci
 .eduopt{display:flex;flex-direction:column;gap:6px;margin-top:6px}.eduopt.off{display:none}.ages,.cats{display:flex;gap:8px 14px;flex-wrap:wrap}
 .startrow{position:sticky;bottom:0;text-align:center;margin:20px -18px 0;padding:12px 0 calc(16px + env(safe-area-inset-bottom));background:rgba(9,30,20,.94);box-shadow:0 0 0 100vmax rgba(9,30,20,.94);clip-path:inset(0 -100vmax);border-top:3px solid var(--brass);z-index:3}
 
+/* setup: one short card per player */
+.prow{grid-template-columns:104px minmax(0,1fr);gap:10px 14px;padding:14px 12px 10px}.pside{min-height:0;height:124px;align-self:start;align-items:flex-start}.pport svg{width:150%;margin:4px -25% 0}
+.pname small,.pname .job,.whof .wl,.edubox:has(#eduOn:not(:checked)) .tip{display:none}.pname b{font-size:20px}.pf{display:contents}.pname,.chars{grid-column:2}.pname{align-self:end}.pside{grid-row:1/3}.whof,.tip,.pf>label{grid-column:1/-1}.pf>.tip{min-height:0}
+.chbtn{min-height:60px}.chbtn svg{height:50px;width:auto;margin:2px auto 0;display:block}.tyb{min-height:46px;padding:3px 2px}.tyb small{display:none}.presets .btn{flex:1 1 auto}
+
 /* ---- game: top bar ---- */
-#screen-game.on{display:grid;grid-template-columns:272px minmax(0,1fr) 322px;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"top top top" "left map right" "bottom bottom bottom";background:var(--deep)}
-#top{grid-area:top;display:flex;align-items:center;gap:14px;padding:7px 14px 9px;background:linear-gradient(#24664a,#123b28);color:#fff6da;position:relative;border-bottom:4px solid;border-image:var(--rim) 1;z-index:2}
-#top .ttl b{font:400 21px var(--slab);color:#ffe3a0}#top .btn.icon{flex:none}
-.netroom{display:block;font-size:13px;color:#fff}
-.turninfo{display:flex;gap:6px;font-size:14px}.turninfo span{background:var(--soot);border-radius:6px;padding:4px 10px;color:#ffe9b0}.turninfo b{font-family:var(--slab);font-weight:400;font-size:16px}
-.curp{display:flex;align-items:center;gap:10px;padding:3px 16px 3px 4px;border-radius:12px;background:var(--cream);color:var(--ink);box-shadow:0 0 0 3px var(--pc),0 0 0 5px var(--soot);position:relative}
-.curp::after,.pcard.cur::after{content:"";width:13px;height:13px;border-radius:50%;background:#46e07d;box-shadow:0 0 0 3px var(--soot),0 0 10px 4px rgba(70,224,125,.75);animation:lamp 1.4s ease-in-out infinite;flex:none;margin-left:4px}@keyframes lamp{50%{box-shadow:0 0 0 3px var(--soot),0 0 3px 1px rgba(70,224,125,.4)}}
-.curp small{display:block;font-size:13px;color:#4d3d27}.curp b{font-size:16px}
-.scores{display:flex;gap:9px;margin-left:auto}.sc{display:flex;align-items:center;gap:5px;background:var(--soot);border-radius:18px;padding:2px 11px 2px 2px;box-shadow:0 0 0 2px var(--pc)}.sc.cur{box-shadow:0 0 0 3px #ffd34d}
-.sc b{font:400 17px var(--slab);min-width:20px;text-align:center}.pop{animation:pop .7s}@keyframes pop{40%{transform:scale(1.7);color:#ffd34d}}
-.finalbar{position:absolute;left:0;right:0;bottom:-34px;z-index:5;text-align:center;background:var(--bad);color:#fff;font-weight:700;font-size:15px;padding:4px;animation:flash 1.2s infinite}@keyframes flash{50%{background:#cf5128}}
+.finalbar{position:absolute;left:0;right:var(--dock);pointer-events:none;top:var(--cb);z-index:5;text-align:center;background:var(--bad);color:#fff;font-weight:700;font-size:15px;padding:4px;animation:flash 1.2s infinite}@keyframes flash{50%{background:#cf5128}}@media (max-aspect-ratio:1/1){.finalbar{right:0}}
 
 /* ---- game: map ---- */
 #mapwrap{grid-area:map;position:relative;overflow:hidden;min-width:0;min-height:0;background:#63a4ae;box-shadow:inset 0 0 18px rgba(0,0,0,.5)}
@@ -143,6 +138,9 @@ h2,h3,h4{font-family:var(--slab);font-weight:400;color:var(--green);letter-spaci
 .rim{fill:#fff8e4}.route:hover .rim{fill:#ffe9a0}
 .route .obadge{pointer-events:none}.route.owned .sym,.route.owned .shine{display:none}.route:not(.owned) .own{display:none}.route.owned .bed{stroke:#fff;stroke-width:42;opacity:1}.route.owned .ties{stroke:var(--own);stroke-width:35;stroke-dasharray:none;stroke-linecap:round}.route.owned .rim{fill:#111}.route.owned .car{filter:drop-shadow(0 3px 2px rgba(0,0,0,.5))}
 .route.can .rim{fill:#ffd21f;animation:canp 1.6s ease-in-out infinite}@keyframes canp{50%{fill:#fffbe6}}
+.route.plan .bed{stroke:#fff;stroke-width:44;opacity:.95}.city.goal .plate{fill:var(--ox);stroke:#ffd21f;stroke-width:3}.city.goal .pin{fill:#ffd21f}.route.last .obadge circle:first-child{animation:lastp 1s ease-in-out infinite alternate}@keyframes lastp{to{r:26px;stroke-width:7}}
+.route.tip .bed{stroke:#ff8a1f;stroke-width:52;opacity:1;animation:tipp .7s ease-in-out infinite alternate}@keyframes tipp{to{opacity:.25}}
+[data-tip]{outline:5px solid #ff8a1f;outline-offset:2px;animation:tipb .7s ease-in-out infinite alternate}@keyframes tipb{to{outline-color:#ffe08a}}
 .route.sel .rim{fill:#ff8a1f;stroke:#ff8a1f;stroke-width:4;animation:none}.route.blocked{opacity:.4}
 .route .car>*{transform-box:fill-box;transform-origin:center}
 .route.landing .body,.route.landing .own,.route.landing .rim{animation:land .5s both;animation-delay:calc(var(--i,0)*110ms)}@keyframes land{0%{transform:scale(2.2);opacity:0}60%{transform:scale(.86);opacity:1}100%{transform:none}}
@@ -157,16 +155,14 @@ h2,h3,h4{font-family:var(--slab);font-weight:400;color:var(--green);letter-spaci
 .sw2{display:inline-block;width:17px;height:17px;border-radius:4px;border:2px solid var(--soot);vertical-align:middle;flex:none}
 #turnbanner{position:absolute;left:50%;top:18px;transform:translate(-50%,-170%);z-index:6;background:linear-gradient(#2f8a58,#1b5c3a);color:#fff6da;font:400 clamp(18px,2.4vw,25px) var(--slab);padding:11px 28px;border-radius:10px;box-shadow:0 0 0 3px var(--brass),0 0 0 6px #4a3210,0 10px 20px rgba(0,0,0,.45);pointer-events:none;white-space:nowrap}
 #turnbanner.show{animation:banner 2.2s ease both}@keyframes banner{0%{transform:translate(-50%,-170%) rotate(-3deg)}13%{transform:translate(-50%,6px) rotate(1.5deg)}20%,80%{transform:translate(-50%,0)}100%{transform:translate(-50%,-170%)}}
-.practice-tag{position:absolute;left:12px;bottom:12px;z-index:3;background:var(--soot);color:#ffe9b0;border:2px solid var(--brass);border-radius:8px;padding:4px 12px;font-weight:600;font-size:13px;pointer-events:none}
+.practice-tag{position:absolute;left:12px;top:12px;z-index:3;background:var(--soot);color:#ffe9b0;border:2px solid var(--brass);border-radius:8px;padding:4px 12px;font-weight:600;font-size:13px;pointer-events:none}
 
 /* ---- game: side panels ---- */
-#left,#right{background:linear-gradient(rgba(255,250,235,.93),rgba(246,232,200,.95)),repeating-linear-gradient(90deg,#c9a56a 0 34px,#bd9759 34px 36px);overflow:auto;padding:10px 12px;min-height:0;scrollbar-width:thin}
-#left{grid-area:left;border-right:5px solid #5d3b1d}#right{grid-area:right;border-left:5px solid #5d3b1d}
 .sec h3{margin:12px 0 8px;font-size:15.5px;color:#fff3cf;background:var(--green);border-radius:6px;padding:4px 11px 6px;box-shadow:inset 0 0 0 1.5px rgba(255,227,160,.65)}.sec h3:first-child{margin-top:0}
 .pcard{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:9px;align-items:center;padding:6px 10px 6px 6px;border-radius:10px;background:#fffaf0;margin-bottom:9px;box-shadow:inset 7px 0 0 var(--pc),0 0 0 1.5px #c5ab78;padding-left:14px;position:relative}
 .pcard.cur{background:#fff0bd;box-shadow:inset 7px 0 0 var(--pc),0 0 0 3px #d9981a,0 4px 9px rgba(0,0,0,.25)}.pcard.cur::after{position:absolute;right:9px;top:9px;width:10px;height:10px}
 .pi b{font-size:16px}.ai{font-size:12px;background:#e6d5ab;border-radius:5px;padding:1px 6px;font-style:normal;font-weight:600;color:#3c2f1c}
-.stats{display:flex;gap:3px 7px;font-size:14px;font-weight:600;margin-top:3px;flex-wrap:wrap;color:#3c2f1c}.stats span{display:inline-flex;align-items:center;gap:4px}
+.stats{font-size:14px;font-weight:600;margin-top:3px;color:#3c2f1c}
 .proj{font-size:13px;color:#4d3d27;margin-top:3px}.pos{color:var(--ok)}.neg{color:var(--bad)}.pscore{font:400 27px var(--slab);color:var(--deep);padding-top:9px}
 .ic{display:inline-block;width:12px;height:16px;border-radius:2.5px;background:var(--green);box-shadow:inset 0 0 0 1.5px var(--brass),3px -2px 0 -1px var(--ox);vertical-align:-2px}.ic-pl{width:16px;height:16px;border-radius:50%;box-shadow:none;background:radial-gradient(circle at 50% 36%,currentColor 30%,transparent 33%),radial-gradient(ellipse at 50% 105%,currentColor 46%,transparent 49%)}.ic-tk{width:19px;height:12px;background:radial-gradient(circle at 0 50%,transparent 3px,var(--ox) 3.4px);box-shadow:none;border-radius:1px}
 .tk{display:block;width:100%;text-align:left;padding:9px 12px 9px 26px;margin-bottom:8px;border:0;position:relative;min-height:54px;background:radial-gradient(circle at 100% 50%,transparent 7px,#fdf1d2 7.6px);filter:drop-shadow(0 2px 2px rgba(60,40,10,.45))}
@@ -174,21 +170,11 @@ h2,h3,h4{font-family:var(--slab);font-weight:400;color:var(--green);letter-spaci
 .tk:hover{filter:drop-shadow(0 5px 4px rgba(60,40,10,.5))}.tkc{font-weight:700;font-size:16px;color:#33240f}.tkc i{font-style:normal;margin:0 6px;color:var(--ox)}.tst{display:block;font-size:13px;font-weight:600;color:#5f4a2b}.tst.ok{color:var(--ok);font-weight:700}.tst.bad{color:var(--bad)}
 .tk.done{background:radial-gradient(circle at 100% 50%,transparent 7px,#dff0da 7.6px)}.tk.done::after{content:"Arrived";position:absolute;right:15px;bottom:7px;font:400 12px var(--slab);color:var(--ok);border:2px solid;border-radius:5px;padding:0 6px 2px;transform:rotate(-6deg);background:#dff0da}
 .tk.just{animation:tkpop .9s ease-out}.tk.just::after{animation:stamp .6s ease-out}@keyframes tkpop{30%{transform:scale(1.06)}}@keyframes stamp{0%{transform:rotate(12deg) scale(3.4);opacity:0}55%{transform:rotate(-6deg) scale(.88);opacity:1}}
-.market{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;background:#5d3b1d;border-radius:9px;padding:8px 7px;box-shadow:inset 0 3px 7px rgba(0,0,0,.55),0 0 0 2px var(--brass)}
-.slot{border:0;background:none;padding:0;border-radius:6px;transition:transform .12s;min-height:44px}.slot:hover:not([aria-disabled]){transform:translateY(-6px) scale(1.06)}.slot.empty{border:2px dashed #a98a55;aspect-ratio:7/10}
-[aria-disabled=true]{cursor:not-allowed}.slot[aria-disabled=true]{filter:saturate(.75) brightness(.86)}.deck[aria-disabled=true]{opacity:.62}
-.decks{display:flex;gap:10px;margin-top:11px}.deck{flex:1;border:2px solid #a98a55;background:#fffaf0;border-radius:9px;padding:7px;display:flex;align-items:center;gap:9px;font-weight:700;font-size:14px;text-align:left;line-height:1.15}.deck .tcard{width:46px;flex:none;filter:drop-shadow(2px 2px 0 #cbb68b) drop-shadow(2px 2px 0 #8f7a50)}.deck:hover:not([aria-disabled]){background:#fff;border-color:var(--green)}
-.hint{margin:11px 0;padding:9px 12px;border-radius:8px;background:#ead9b2;font-size:14px;line-height:1.4}.hint.live{background:#fff1b0;box-shadow:0 0 0 2px #d9981a}
-.tcard{display:block;width:100%;height:auto}.tcard.mini{width:52px}.hand{display:grid;grid-template-columns:repeat(5,1fr);gap:9px 7px}
-.hc{position:relative;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}.hc.none{opacity:.5;filter:grayscale(.7)}.hc>b{position:absolute;right:-5px;bottom:-6px;min-width:25px;height:25px;border-radius:13px;background:var(--soot);color:#ffe9b0;font:400 14px/22px var(--slab);text-align:center;border:2px solid var(--brass);padding:0 4px}
+.slot.empty{border:2px dashed #a98a55;aspect-ratio:7/10}
 .hc.bump{animation:bump .7s .35s}@keyframes bump{40%{transform:translateY(-10px) scale(1.18)}}
 .fly{position:fixed;z-index:70;pointer-events:none;filter:drop-shadow(0 10px 8px rgba(0,0,0,.45))}
 
 /* ---- departure board (messages), history, toasts ---- */
-#bottom{grid-area:bottom;background:linear-gradient(#2a292d,#121114);color:#ffd98a;position:relative;border-top:3px solid var(--brass)}
-.logbar{padding:4px 14px;min-height:48px;display:flex;align-items:center;gap:12px}.note{flex:1;font-size:16px;font-weight:600}.logbar .btn{min-height:38px;margin-bottom:3px}
-.logfull{display:none;position:absolute;left:0;right:0;bottom:100%;max-height:42vh;overflow:auto;background:rgba(20,19,22,.97);padding:6px 18px;border-top:3px solid var(--brass);z-index:8}.logfull h3{margin:8px 0;color:#ffe3a0}.logfull ol{margin:0;padding:0;list-style:none;font-size:14px}.logfull li{padding:5px 0;border-bottom:1px solid rgba(255,227,160,.18)}
-body[data-drawer=log] .logfull{display:block}#tabs{display:none}
 #toasts{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:9px;align-items:center;pointer-events:none;width:min(94vw,540px)}
 .toast{background:var(--soot);color:#ffe9b0;padding:10px 18px;border-radius:9px;font-weight:600;font-size:15px;box-shadow:0 0 0 2px var(--brass),0 8px 16px rgba(0,0,0,.45);animation:tin .25s;max-width:100%}
 .toast.good{background:#175232;color:#fff}.toast.bad{background:#7a1d1a;color:#fff}.toast.warn{background:#a34a0c;color:#fff}.toast.out{opacity:0;transition:opacity .4s}@keyframes tin{from{transform:translateY(12px);opacity:0}}
@@ -225,7 +211,7 @@ body[data-drawer=log] .logfull{display:block}#tabs{display:none}
 .score tr.win td{background:#ffe9a0;font-weight:700}.score .pn{text-align:left;display:flex;align-items:center;gap:8px;font-weight:700}.score tr.sub td{font-size:13px;text-align:left;background:#f6ebce}.score tr.sub span{display:block;margin:2px 0}.score td>b{font:400 20px var(--slab)}
 .end table.score tbody tr{animation:rowin .45s ease-out both}.end table.score tbody tr:nth-child(2){animation-delay:.2s}.end table.score tbody tr:nth-child(3){animation-delay:.45s}.end table.score tbody tr:nth-child(4){animation-delay:.6s}.end table.score tbody tr:nth-child(5){animation-delay:.85s}.end table.score tbody tr:nth-child(6){animation-delay:1s}.end table.score tbody tr:nth-child(n+7){animation-delay:1.25s}
 @keyframes rowin{from{opacity:0;transform:perspective(500px) rotateX(-85deg)}}
-.confetti{position:absolute;inset:-40px 0 auto;height:100%;z-index:2;pointer-events:none;overflow:hidden}.confetti i{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;animation:fall 3.6s linear 2 both;transform:rotate(var(--r))}@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.confetti{position:absolute;inset:-40px 0 auto;height:330px;z-index:0;pointer-events:none;overflow:hidden}.confetti i{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;animation:fall 3.6s linear 2 both;transform:rotate(var(--r))}@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 
 /* ---- handbook and conductor's training ---- */
 .hbk{display:flex;align-items:center;gap:14px;margin:-20px -22px 12px;padding:10px 22px 0;background:linear-gradient(#a8322f,#7a1a1e);color:#fff3d6;height:86px;overflow:hidden}.hbk span{width:76px;align-self:flex-start;flex:none}.hbk svg{width:76px;height:auto}.hbk b{font:400 27px var(--slab);display:block}.hbk small{font-size:14px;color:#ffdf9e}
@@ -269,20 +255,10 @@ ul.big{padding-left:20px;line-height:1.55}ul.big li{margin:4px 0}ol.steps{paddin
 body.noanim *,body.noanim *::before,body.noanim *::after{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-/* ---- tablets and phones: map first, panels in bottom drawers ---- */
-@media (max-width:1099px),(max-height:620px){
-  #screen-game.on{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"top" "map" "bottom" "tabs"}
-  #top{gap:9px;padding:5px 9px 6px}.ttl{display:none}.netroom{display:block}.curp small{display:none}.curp{padding-right:12px}
-  .scores{flex:1;justify-content:flex-end}
-  #tabs{grid-area:tabs;display:flex;background:linear-gradient(#24664a,#123b28);border-top:3px solid var(--brass);padding-bottom:env(safe-area-inset-bottom)}
-  #tabs button{flex:1;border:0;border-right:1px solid rgba(255,227,160,.25);background:none;color:#fff3cf;padding:6px 2px;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-weight:700}#tabs button span{font-size:13px}#tabs button.on{background:var(--cream);color:var(--deep)}
-  #tabs .ic-pl{width:17px;height:17px;border-radius:50%;background:radial-gradient(circle at 50% 36%,#ffe3a0 32%,transparent 35%),#7fb79a;box-shadow:0 0 0 1.5px #ffe3a0}#tabs .ic-lg{width:16px;height:16px;background:repeating-linear-gradient(#ffe3a0 0 2.5px,var(--soot) 2.5px 5px);box-shadow:0 0 0 1.5px #ffe3a0}#tabs .ic-tk{background:radial-gradient(circle at 0 50%,transparent 3px,#ffd98a 3.4px);height:14px;width:22px}
-  #left,#right{position:fixed;left:0;right:0;bottom:calc(57px + 48px + env(safe-area-inset-bottom));max-height:54dvh;z-index:20;border:0;border-top:5px solid var(--brass);border-radius:16px 16px 0 0;transform:translateY(120%);transition:transform .18s;visibility:hidden;box-shadow:0 -10px 26px rgba(0,0,0,.5)}
-  body[data-drawer=players] #left,body[data-drawer=tickets] #left,body[data-drawer=cards] #right{transform:none;visibility:visible}
-  body[data-drawer=players] .sec-tickets,body[data-drawer=tickets] .sec-players{display:none}
-  .logbar{min-height:45px;padding:3px 10px}.note{font-size:14px;line-height:1.2}#toasts{bottom:auto;top:74px}.zoom{bottom:12px;right:10px}
-  .market{gap:8px;max-width:520px;margin:0 auto}.hand{grid-template-columns:repeat(9,1fr);gap:7px}.hc>b{min-width:21px;height:21px;line-height:18px;font-size:12px;right:-4px}
-}
+.cbar{display:block;height:9px;margin:4px 0 2px;border-radius:5px;background:repeating-linear-gradient(90deg,#8a7350 0 4px,#d9c69c 4px 9px);overflow:hidden}.cbar i{display:block;height:100%;background:var(--ok)}
+.tkcmp{display:grid;gap:11px}.tkmap{display:block;width:100%;max-height:27dvh;border-radius:9px;box-shadow:0 0 0 3px var(--brass),0 0 0 5px #4a3210}
+.tn{width:29px;height:29px;border-radius:50%;background:var(--t);color:#fff;font:400 17px/29px var(--slab);text-align:center;flex:none}.tkc2 .meta em{font-style:normal;background:#cfe8cc;color:#14522b;border-radius:5px;padding:1px 8px;font-weight:700}
+@media (min-width:900px){.tickets .dlg{max-width:940px}.tkcmp{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;gap:18px}.tkmap{max-height:none}}
 @media (max-width:760px){.prows{grid-template-columns:1fr}.netchars,.netlist{grid-template-columns:repeat(2,1fr)}}
 /* tall screens: the train in the upper half, the signs below */
 @media (max-aspect-ratio:17/20){
@@ -295,16 +271,95 @@ body.noanim *,body.noanim *::before,body.noanim *::after{animation:none!importan
 @media (max-width:640px){
   .netmenu{grid-template-columns:1fr;gap:28px}.netmenu .btn{min-height:78px}
   .choices,.cols3,.two{grid-template-columns:1fr}.dlg{padding:16px}.hbk,.settm h3,.podium,.pass-fig{margin-left:-16px;margin-right:-16px;margin-top:-16px}.lbl{font-size:25px}
-  #top:has(.sc:nth-child(3)) .curp{display:none}#top:has(.sc:nth-child(4)) [aria-label*=ound]{display:none}.toast:nth-last-child(n+3){display:none}#top{gap:7px;padding:5px 7px 6px}.turninfo{display:none}.scores{gap:6px;min-width:0}.sc{padding-right:7px}.sc b{font-size:15px;min-width:14px}.curp{min-width:0;padding-right:8px;gap:6px}.curp b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:64px;font-size:14px}.curp .avatar{width:34px;height:34px}.curp::after{display:none}.sc{gap:3px;padding-right:6px}.sc .avatar{width:26px;height:26px}#top .btn.icon{width:44px}
-  .prow{grid-template-columns:118px minmax(0,1fr);gap:11px;padding:14px 10px 10px}.pside{min-height:178px;align-self:start}.pname b{font-size:20px}.chars,.types,.whof,.tip,.pf>label{grid-column:1/-1}.pf{display:contents}.pname{align-self:center}
+  .toast:nth-last-child(n+3){display:none}
+  .prows{gap:28px;padding-top:10px}.helpbar,.presets,.counts{margin:9px 0;gap:8px}.presets .btn{flex:1 1 0;white-space:normal;padding:5px 6px;line-height:1.15}
   .setup-wrap{padding:12px 14px 4px}.startrow{margin:18px -14px 0}.plat{display:none}.tkc2{font-size:18px;padding-left:76px}.dport{width:74px;height:84px}.score{font-size:14px}.score .pn{display:table-cell}.score td,.score th{padding:6px 2px}.score th{font-size:12.5px}.score .pn .avatar{display:none}.score td>b{font-size:18px}
   .tour-host{width:74px;height:84px}
+  .tickets .dport{display:none}.tkc2{min-height:60px;padding:8px 14px 8px 74px;gap:2px 7px}.tkgrid{gap:8px}.tkcmp{gap:12px}
 }
 /* low screens (phone on its side) */
 @media (max-height:480px) and (min-aspect-ratio:1/1){
   .menu-box{left:14px;width:min(58vw,520px);gap:5px}.logo{max-height:27vh}.menu-btns{gap:7px 10px}.ticket{min-height:58px;grid-column:1/-1}.ticket small:first-child,.ticket.ret small,.sign small,.book small,.panel small,.face,.dials{display:none}.ticket .tt b{font-size:23px}.ticket.ret{min-height:44px}.sign{min-height:46px;padding:3px 14px;margin-top:3px}.sign .ch{display:none}.sign .pno{width:32px;height:32px;line-height:32px;font-size:18px}.book,.panel{min-height:46px;padding:4px 4px 4px 12px}
-  .toot{left:62%;width:30%}#top .btn.icon{min-height:38px}#top .avatar{width:34px;height:34px}.logbar{min-height:38px}.logbar .btn{min-height:32px}#tabs button{min-height:46px;flex-direction:row}#left,#right{bottom:calc(49px + 41px);max-height:58dvh}.dlg{padding:12px 16px;max-height:96dvh}.dport{width:52px;height:58px}.dhead{margin-bottom:6px}.tkc2{min-height:52px;padding-top:6px;padding-bottom:6px}.tour-host{width:60px;height:66px}
-  #right .hint{display:none}#right{columns:2;column-gap:16px;column-fill:auto}#right .sec h3{margin-top:0}#right .sec h3:not(:first-child){break-before:column}.market{max-width:330px}.market{padding:5px}.decks{margin-top:7px}.deck{padding:4px 7px}.deck .tcard{width:32px}.hand{gap:8px 10px;grid-template-columns:repeat(5,1fr);max-width:275px;break-inside:avoid}
+  .toot{left:62%;width:30%}
+  .dlg{padding:12px 16px;max-height:96dvh}.dport{width:52px;height:58px}.dhead{margin-bottom:6px}.tkc2{min-height:52px;padding-top:6px;padding-bottom:6px}.tour-host{width:60px;height:66px}
+  .intro ol{margin-top:6px;gap:9px}.intro li{padding:7px 10px}.ipic{min-height:92px}.intro p{font-size:14px;line-height:1.2;margin-top:4px}.i3 .tcard.mini{width:33px}
+  .tkcmp{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);align-items:center}.tkmap{max-height:56dvh}.tkc2{font-size:16px;padding-left:72px}.tkgrid{gap:6px}.tickets .dport{display:none}.tickets .dact{margin-top:8px}.tickets .dlg{max-width:96vw}
+}
+
+/* ---- game screen: players on top, one line of advice, the map, and the station counter ----
+   wide screens: counter on the right. Upright screens: counter below the map. Nothing is hidden in a drawer. */
+:root{--dock:clamp(344px,28vw,410px)}
+#screen-game.on{display:grid;grid-template-columns:minmax(0,1fr) var(--dock);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"top top" "coach dock" "map dock";background:var(--deep)}
+#top{grid-area:top;display:flex;align-items:center;gap:12px;padding:8px 12px 9px;background:linear-gradient(#24664a,#123b28);color:#fff6da;position:relative;border-bottom:4px solid;border-image:var(--rim) 1;z-index:23}
+#top .btn.icon{flex:none}.netroom{font-size:14px;font-weight:700;line-height:1.1}
+.scores{flex:1;display:flex;justify-content:center;gap:12px;min-width:0}
+.sc{display:flex;align-items:center;gap:8px;min-height:46px;border:0;border-radius:23px;padding:2px 14px 2px 3px;background:var(--soot);color:#fff6da;box-shadow:0 0 0 3px var(--pc);min-width:0}
+.sc span:not(.avatar){font-weight:700;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:110px}.sc>b{font:400 21px var(--slab);color:#ffe3a0}
+.sc.cur{background:#fff6da;color:var(--ink);box-shadow:0 0 0 3px var(--pc),0 0 0 6px #ffd34d}.sc.cur>b{color:var(--ink)}
+.pop{animation:pop .7s}@keyframes pop{40%{transform:scale(1.7)}}
+#coach{grid-area:coach;display:flex;align-items:center;gap:12px;padding:8px 14px;background:linear-gradient(#fffaf0,#f6e8c8);border-bottom:4px solid var(--brass);min-height:70px;z-index:3}
+.cwho{flex:none;border-radius:50%;box-shadow:0 0 0 3px var(--pc);line-height:0}.cl{flex:1;min-width:0}
+.cl b{display:block;font:400 22px/1.15 var(--slab);color:var(--deep)}.cl b i{font-style:normal}.cl span{display:block;font-size:16px;font-weight:600;color:#4d3d27;margin-top:2px;line-height:1.25}
+.cshow{flex:none;background:linear-gradient(#ffd34d,#eda51f);color:#3a2600;font-size:16px;white-space:nowrap}.cshow.on{outline:3px solid #ff8a1f}.cshow[aria-disabled]{visibility:hidden}
+
+#right{grid-area:dock;display:flex;flex-direction:column;gap:9px;padding:10px;overflow:auto;min-height:0;scrollbar-width:thin;border-left:5px solid #5d3b1d;background:repeating-linear-gradient(90deg,#c9a56a 0 34px,#bd9759 34px 36px)}
+.zone{flex:none;background:#fffaf0;border-radius:11px;padding:7px 10px 10px;box-shadow:0 0 0 2px #a07b3c,0 3px 5px rgba(60,35,5,.35);min-width:0}
+.zone h3{margin:0 0 7px;font:400 18px/1.2 var(--slab);color:var(--green)}.zone.hot{background:#ffefb0;box-shadow:0 0 0 4px #f0a51c,0 4px 9px rgba(60,35,5,.45)}
+.zone.look{animation:zlook .5s 3 alternate ease-in-out}@keyframes zlook{to{transform:scale(1.02);background:#ffe07a}}
+.zone .muted{margin:4px 0}
+.market{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;align-items:start}
+.slot,.deck{position:relative;border:0;background:none;padding:0;border-radius:6px;min-height:44px;transition:transform .12s}.slot:hover:not([aria-disabled]),.deck:hover:not([aria-disabled]){transform:translateY(-4px)}
+.deck span{position:absolute;left:0;right:0;bottom:0;background:var(--soot);color:#ffe9b0;font-size:12px;font-weight:700;line-height:18px;border-radius:0 0 5px 5px;text-align:center;overflow:hidden}
+.need{position:absolute;left:50%;top:-7px;transform:translateX(-50%);background:var(--ox);color:#fff;font:700 12px/17px Cabin,sans-serif;padding:0 6px;border-radius:9px;box-shadow:0 0 0 1.5px #fff}
+[aria-disabled=true]{cursor:not-allowed}.slot[aria-disabled=true],.deck[aria-disabled=true]{filter:saturate(.55) brightness(.9);opacity:.75}
+.zbtn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:46px;margin-top:9px}.zbtn b{font-size:17px}.zbtn small{font-size:14px;font-weight:600}.zbtn[aria-disabled]{background:#d8cbab;color:#5d5240;box-shadow:0 0 0 2px #b7a47c}
+.tcard{display:block;width:100%;height:auto}.tcard.mini{width:52px}
+/* 1 card = 1 piece: a colour's cards, then the pieces they pay for */
+.hand{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px 8px;margin-top:9px;grid-column:1/-1}.z-build{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 9px;align-items:center}.zone h3{grid-column:1/-1}.z-build .zbtn{width:auto;min-width:98px;margin:0;flex-direction:column;gap:0;line-height:1.15;padding:4px 10px}.z-build:not(:has(.next)) .hand{grid-area:2/1;margin:0}.hand .muted{grid-column:1/-1}
+.hc{display:flex;align-items:center;gap:5px;min-width:0}.hc>span{flex:none;width:32px;height:30px;overflow:hidden;border-radius:5px;box-shadow:0 1px 3px rgba(0,0,0,.45)}.hc>b{font:400 19px/1 var(--slab);color:var(--ink);min-width:13px;text-align:center}
+.tps{display:flex;gap:2px;font-style:normal;min-width:0}.tp{display:block;flex:0 1 30px;height:19px;min-width:0;border-radius:4px;background:var(--c);border:2px solid #1c1b1e;box-shadow:0 0 0 1px #fff8e4;overflow:hidden}.tp svg{display:block;width:100%;height:100%}
+.hc .tp{flex:0 1 17px;height:17px;border-width:1.5px}
+.tp.any{background:linear-gradient(100deg,#d8352f,#ee8a1d,#f3c62f,#2f9a4c,#2766c9,#7a3aa8)}.tp.miss{background:#fff;background:color-mix(in srgb,var(--c) 20%,#fff);border:2px dashed #5d4a2e;box-shadow:none}.tp.miss svg{opacity:.3}
+.rule{font:700 14px/1 Cabin,sans-serif;background:var(--green);color:#fff6da;border-radius:10px;padding:3px 9px 4px;margin-left:5px;white-space:nowrap;vertical-align:2px}
+.next{display:block;width:100%;text-align:left;border:0;border-radius:8px;padding:6px 10px 7px;background:#f3e4bd;box-shadow:0 0 0 1.5px #c9a55c;color:#33240f}.next b{display:block;font-size:16px;line-height:1.2;margin-bottom:4px}.next small{display:block;font-size:14px;font-weight:600;margin-top:5px;line-height:1.15}.next.full{background:#d9efd3;box-shadow:0 0 0 2px var(--ok)}
+.pc{display:inline-flex;flex-direction:column;align-items:center;gap:5px}.pc .tp{flex:none;width:58px;height:26px;border-width:2.5px}.pc .tp.miss{background:#fff3d6}.pays{margin:8px 2px;font-size:16px}
+.intro ol{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.intro li{background:#fffaf0;border-radius:11px;box-shadow:0 0 0 2px #c9a55c;padding:12px;display:flex;flex-direction:column}.intro p{margin:10px 0 0;font-size:16px;line-height:1.35}.intro p b{display:block}
+.ipic{flex:1;min-height:128px;display:flex;align-items:center;justify-content:center;gap:9px;font:400 26px var(--slab)}.ipic .demo-tk{min-width:0;width:100%;font-family:Cabin,sans-serif}.ipic.swap{flex-direction:column;gap:0}.i3{display:flex;gap:5px}.i3 .tcard{width:41px}.i3 .pc{gap:0}.i3 u{width:4px;height:13px;background:var(--ox);text-decoration:none}.swap .demo-route{max-width:226px}
+.introm .dlg{max-width:860px}
+.tks .tk{margin-bottom:7px}.tks .tk:last-child{margin-bottom:0}.tk.now{outline:3px solid #f0a51c;outline-offset:1px}
+
+#bottom{position:absolute;left:12px;bottom:14px;z-index:3;max-width:calc(100% - 200px)}
+.lastmove{border:0;text-align:left;min-height:44px;padding:7px 14px;border-radius:9px;background:rgba(28,27,31,.92);color:#ffe3a0;font-size:15px;font-weight:600;line-height:1.25;box-shadow:0 0 0 2px var(--brass)}
+#left{position:fixed;left:0;top:64px;width:min(94vw,380px);max-height:calc(100dvh - 76px);overflow:auto;z-index:22;padding:12px 14px;background:linear-gradient(#fffaf0,#f6e8c8);border-radius:0 0 14px 0;box-shadow:0 0 0 3px var(--brass),0 14px 34px rgba(0,0,0,.55);visibility:hidden}
+body[data-drawer=players] #left{visibility:visible}#left .x{position:absolute;right:2px;top:2px;width:44px;height:44px;border:0;background:none;color:#fff3cf;font-size:26px;line-height:1;z-index:1}
+.sec-log ol{margin:0;padding:0;list-style:none;font-size:15px}.sec-log li{padding:6px 2px;border-bottom:1px solid #dcc89c}
+#left .sec+.sec{margin-top:14px}
+body[data-screen=game] #toasts{left:calc(50% - var(--dock)/2);width:min(56vw,540px)}
+
+/* upright screens: counter at the bottom, in thumb reach */
+@media (max-aspect-ratio:1/1){
+  #screen-game.on{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"top" "coach" "map" "dock"}
+  #right{border-left:0;border-top:5px solid #5d3b1d;padding:8px 8px calc(8px + env(safe-area-inset-bottom));gap:7px;overflow:visible}
+  body[data-screen=game] #toasts{left:50%;bottom:auto;top:calc(var(--cb,64px) + 74px);width:min(94vw,540px)}
+  .zone.z-tk h3{position:absolute;clip-path:inset(50%)}.hand{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .market{grid-template-columns:repeat(6,minmax(0,66px))}.z-tk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:center}
+  .z-tk .zbtn{width:auto;margin:0;min-width:104px;padding:4px 12px}
+  .tks{display:flex;gap:10px;overflow-x:auto;padding:4px;scrollbar-width:none}.tks .tk{flex:none;width:auto;min-width:210px;margin:0}
+}
+@media (max-width:640px){
+  #top{gap:7px;padding:5px 7px 7px}.scores{gap:10px}.sc:not(.cur) span:not(.avatar),.sc:nth-last-child(n+3):first-child~.sc span:not(.avatar),.sc:nth-last-child(n+3):first-child span:not(.avatar){display:none}.sc{gap:5px;padding-right:10px}.sc .avatar{width:34px;height:34px}.scores:has(.sc:nth-child(4)){gap:7px}.scores:has(.sc:nth-child(4)) .sc{padding-right:7px;gap:3px}
+  #coach{padding:5px 9px;gap:9px;min-height:56px}.cl b{font-size:19px}.cl b i{display:none}.cl b::first-letter{text-transform:uppercase}#right{padding:7px 7px calc(6px + env(safe-area-inset-bottom));gap:6px}.market{grid-template-columns:repeat(6,minmax(0,47px));justify-content:space-between}.cl span{font-size:14.5px;line-height:1.2}.cwho .avatar{width:42px;height:42px}
+  .zone{padding:4px 8px 7px}.zone h3{font-size:16px;margin-bottom:4px}.market{margin-top:7px}.hand{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px 8px;margin-top:7px}.hc{gap:4px}.hc>span{width:26px;height:24px}.hc>b{font-size:17px}.next{padding:4px 8px 5px}.next b{font-size:15px}.next small{margin-top:3px}.zone .tk{min-height:48px;padding:5px 14px 5px 24px}
+  .intro ol{grid-template-columns:1fr;gap:9px;margin-top:8px}.intro li{display:grid;grid-template-columns:148px 1fr;gap:12px;align-items:center;padding:8px 10px}.intro p{margin:0;font-size:15px}.ipic{min-height:84px}.ipic .tkc{font-size:14px}.i3 .tcard{width:32px}.ipic .tcard.mini{width:40px}.i3 .tcard.mini{width:31px}.pc .tp{width:46px;height:22px}
+  .zoom{right:8px;bottom:10px;gap:7px}#bottom{left:8px;bottom:10px;max-width:calc(100% - 172px)}.lastmove{font-size:14px;padding:5px 10px}
+  .tkc2{font:700 17px/1.25 Cabin,sans-serif;padding-left:76px;gap:2px 6px}.tkc2 .tn{width:24px;height:24px;font-size:15px;line-height:24px}.tkc2 .meta{font-weight:600}
+}
+/* phone on its side */
+@media (max-height:480px) and (min-aspect-ratio:1/1){
+:root{--dock:min(41vw,360px)}
+  #top{padding:3px 8px 4px}#coach{min-height:52px;padding:4px 10px}.cl b{font-size:17px}.cl span{font-size:14px;line-height:1.15}.cwho .avatar{width:38px;height:38px}#left{top:52px;max-height:calc(100dvh - 56px)}
+  #right{padding:6px;gap:6px}.zone{padding:3px 8px 6px}.zone h3{font-size:15px;margin-bottom:3px}.z-tk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;align-items:center}.z-build .zbtn,.z-tk .zbtn{width:auto;margin:0;min-width:92px;padding:2px 9px;line-height:1.1;min-height:44px}
+  .hand{gap:3px 8px;margin-top:5px}.hc{gap:4px}.hc>span{width:24px;height:21px}.hc>b{font-size:16px}.hc .tp{height:14px}.next{padding:2px 8px 4px}.next b{font-size:14px;margin-bottom:2px}.next small{margin-top:2px;font-size:13px}.zone.z-tk h3{position:absolute;clip-path:inset(50%)}.tks{display:flex;gap:8px;overflow-x:auto;padding:3px;scrollbar-width:none}.tks .tk{flex:none;width:auto;min-width:190px;margin:0;min-height:46px;padding:4px 14px 4px 22px}.zoom{bottom:8px;right:8px;gap:7px}#bottom{left:8px;bottom:8px;max-width:calc(100% - 172px)}.lastmove{font-size:14px;padding:4px 10px}
 }
 
 </style>
@@ -1731,12 +1786,16 @@ body.noanim *,body.noanim *::before,body.noanim *::after{animation:none!importan
     // ---- state painting ----
     M.paint = function (S, opts) {
       opts = opts || {};
+      Object.keys(M.cities).forEach((id) => M.cities[id].classList.toggle('goal', (opts.goal || []).indexOf(id) >= 0));
       const claimable = opts.claimable || {};
       D.ROUTES.forEach((r) => {
         const ro = M.routes[r.id], o = S.routes[r.id], was = M.owner[r.id];
         const grp = ro.el;
         grp.classList.toggle('owned', o !== undefined);
         grp.classList.toggle('can', !!claimable[r.id] && o === undefined);
+        grp.classList.toggle('plan', !!(opts.plan && opts.plan[r.id]) && o === undefined);
+        grp.classList.toggle('tip', opts.tip === r.id);
+        grp.classList.toggle('last', opts.last === r.id);
         grp.classList.toggle('blocked', o === undefined && S.routes[r.twin] !== undefined && (S.n <= 3 || opts.blockedSelf && opts.blockedSelf[r.id]));
         if (was !== o) {
           M.owner[r.id] = o;
@@ -2015,7 +2074,7 @@ globalThis.RA_FIREBASE = {
   function saveSettings() { store.set(SET_KEY, settings); AU.enabled = settings.sound; }
   AU.enabled = settings.sound;
 
-  const G = { S: null, M: null, viewer: 0, shownFor: null, busy: false, timer: null, eduCount: 0, logIdx: 0, note: '', menuOpen: false, announced: 0, sel: null, tab: '' };
+  const G = { S: null, M: null, viewer: 0, shownFor: null, busy: false, timer: null, eduCount: 0, logIdx: 0, menuOpen: false, announced: 0, sel: null, tab: '', tip: false, last: null };
   const UI = (RA.ui = { G: G, settings: settings });
 
   // ---- tiny helpers --------------------------------------------------------------------------
@@ -2066,10 +2125,11 @@ globalThis.RA_FIREBASE = {
       '<button class="toot" data-a="whistle" aria-label="Blow the engine whistle"><span>Tap the engine!</span></button>' +
       '<div class="menu-box">' + A.logo() +
       '<nav class="menu-btns" aria-label="Main menu">' +
-      '<button class="btn obj ticket" data-a="start"><span class="stub">Admit all</span><span class="tt"><small>Departure ticket</small><b>Start Game</b><small>Any city to any city, 2\u20134 players</small></span><span class="punch"></span></button>' +
       (has ? '<button class="btn obj ticket ret" data-a="continue"><span class="stub">Return</span><span class="tt"><b>Continue Game</b><small>Back to round ' + sv.S.round + '</small></span></button>' : '') +
+      '<button class="btn obj ticket" data-a="quick"><span class="stub">Admit all</span><span class="tt"><small>Departure ticket</small><b>Play now</b><small>You against an easy computer</small></span><span class="punch"></span></button>' +
+      '<button class="btn obj sign opts" data-a="start"><i class="ch"></i><i class="ch"></i><span class="tt"><b>Choose players</b><small>Friends, levels, 2\u20134 players</small></span></button>' +
       '<button class="btn obj sign" data-a="online"><i class="ch"></i><i class="ch"></i><span class="pno">4</span><span class="tt"><b>Play Online</b><small>Meet friends with a 4-number code</small></span></button>' +
-      '<button class="btn obj book guidebk tourbtn' + (settings.tourSeen ? '' : ' new') + '" data-a="tour"><span class="face">' + RA.chars.face(3, { expr: 'happy' }) + '</span><b>Learn to Play</b><small>' + (settings.tourSeen ? 'Conductor\u2019s training' : 'New here? Start here!') + '</small></button>' +
+      '<button class="btn obj book guidebk tourbtn' + (settings.tourSeen ? '' : ' new') + '" data-a="tour"><span class="face">' + RA.chars.face(3, { expr: 'happy' }) + '</span><b>Learn to Play</b><small>' + (settings.tourSeen ? 'Conductor\u2019s training' : '2-minute tour') + '</small></button>' +
       '<button class="btn obj book handbk" data-a="how"><span class="face q">?</span><b>How to Play</b><small>Travel handbook</small></button>' +
       '<button class="btn obj panel" data-a="settings"><span class="dials"><i class="dial"></i><i class="lever"></i><i class="dial two"></i></span><b>Settings</b><small>Cab controls</small></button>' +
       '</nav></div>';
@@ -2096,7 +2156,7 @@ globalThis.RA_FIREBASE = {
     return { n: 2, rows: [{ name: '', char: 0, type: 'human' }, { name: '', char: 1, type: 'normal' }, { name: '', char: 2, type: 'human' }, { name: '', char: 3, type: 'human' }] };
   }
   const TYPE_TIPS = {
-    human: 'A real person. With 2+ people on one device a "pass the device" screen hides your cards.',
+    human: 'A real person, playing on this device.',
     easy: 'Easy computer: plays simply and often wastes cards. Great for learning.',
     normal: 'Normal computer: plans routes for its tickets. A fair match.',
     hard: 'Hard computer: plans carefully and blocks your routes. A real challenge!'
@@ -2121,8 +2181,8 @@ globalThis.RA_FIREBASE = {
     G.hop = null;
     $('#screen-setup').innerHTML =
       '<div class="setup-wrap"><header class="shead"><button class="btn small alt" data-a="menu">\u2190 Menu</button><h2>Boarding area</h2><span class="plat">Platform 1</span></header>' +
-      '<div class="helpbar"><button class="btn small alt" data-a="tour">Take the 2-minute tour</button><button class="btn small alt" data-a="how">How to play</button><span class="tiny">Not sure what to pick? Choose <b>1 player vs computer</b> and press Start.</span></div>' +
-      '<div class="presets"><span>Quick start:</span><button class="btn small" data-a="preset" data-p="vs">1 player vs computer</button><button class="btn small" data-a="preset" data-p="local">Friends on one device</button><button class="btn small" data-a="preset" data-p="watch">Watch computers play</button></div>' +
+      '<div class="helpbar"><span class="tiny">Not sure what to pick? Just press Start.</span><button class="btn small alt" data-a="tour">Take the 2-minute tour</button></div>' +
+      '<div class="presets"><button class="btn small" data-a="preset" data-p="vs">1 player vs computer</button><button class="btn small" data-a="preset" data-p="local">Friends on one device</button><button class="btn small" data-a="preset" data-p="watch">Watch computers play</button></div>' +
       '<div class="counts" role="radiogroup" aria-label="Number of players">Players: ' + [2, 3, 4].map((n) => '<button class="chip' + (n === su.n ? ' on' : '') + '" data-a="count" data-n="' + n + '" role="radio" aria-checked="' + (n === su.n) + '">' + n + '</button>').join('') + '</div>' +
       '<div class="prows">' + rows + '</div>' +
       '<section class="more" aria-label="More options"><h3>For teachers and parents</h3><div class="edubox"><label class="sw"><input type="checkbox" id="eduOn"' + (settings.edu ? ' checked' : '') + '> <b>Educational mode</b> <small>(optional bonus missions between turns)</small></label>' +
@@ -2186,6 +2246,21 @@ globalThis.RA_FIREBASE = {
     newGame({ players: players, edu: settings.edu });
   }
 
+  // one tap from the menu: you against the easy computer (the choices saved in the setup screen are left alone)
+  // the idea of the game in three pictures, before the very first game
+  function showIntro() {
+    const RD = RA.tour.routeDemo, c3 = '<span class="i3">' + ('<span class="pc">' + A.card('red', 'mini') + '<u aria-hidden="true"></u></span>').repeat(3) + '</span>';
+    modal('<div class="intro"><h3>How to win in 3 steps</h3><ol>' +
+      '<li><div class="ipic"><div class="tk demo-tk"><span class="tkc">Frostholm <i>\u2192</i> Stonegate</span><span class="tst">worth 5 points</span></div></div><p><b>Your ticket is your goal.</b> Join its two cities with track.</p></li>' +
+      '<li><div class="ipic cards2">' + A.card('red', 'mini') + '<span>+</span>' + A.card('red', 'mini') + '</div><p><b>Take 2 cards each turn.</b> Collect the colour of the track you want.</p></li>' +
+      '<li><div class="ipic swap">' + c3 + RD('red', 3, 'Track with three red pieces') + '</div><p><b>1 card pays for 1 piece.</b> 3 red pieces cost 3 red cards.</p></li>' +
+      '</ol><div class="dact"><button class="btn go big" data-g="quickgo">Let\u2019s play!</button></div></div>', 'introm');
+  }
+  function quickGame() {
+    if (!settings.intro) { settings.intro = true; saveSettings(); showIntro(); return; }
+    newGame({ players: [{ name: CH[0].short, char: 0, ai: null }, { name: CH[1].short, char: 1, ai: 'easy' }], edu: settings.edu });
+  }
+
   // ---- game lifecycle ------------------------------------------------------------------------
   function newGame(cfg, opts) {
     clearTimeout(G.timer); netOff();
@@ -2196,7 +2271,7 @@ globalThis.RA_FIREBASE = {
     while (G.practice && G.S.phase === 'init') E.keepTickets(G.S, G.S.pending.pid, G.S.pending.options.slice(0, 2));
     const firstHuman = G.S.players.find((p) => !p.ai);
     G.viewer = firstHuman ? firstHuman.id : 0;
-    G.shownFor = null; G.eduCount = 0; G.logIdx = G.S.log.length; G.announced = 0; G.busy = false; G.note = ''; G.sel = null;
+    G.shownFor = null; G.eduCount = 0; G.logIdx = G.S.log.length; G.announced = 0; G.busy = false; G.sel = null; G.tip = false; G.last = null;
     closeModal();
     enterGame();
     if (!G.practice) { depart('All aboard!', 'The Aurelia Express departs'); AU.play('depart'); }
@@ -2226,7 +2301,7 @@ globalThis.RA_FIREBASE = {
     if (!d) { toast('No saved game found.', 'bad'); return; }
     clearTimeout(G.timer); netOff(); G.practice = false; G.tourOn = false;
     G.S = d.S; G.viewer = d.meta.viewer || 0; G.eduCount = d.meta.eduCount || 0; G.cfg = d.meta.cfg || null;
-    G.logIdx = G.S.log.length; G.shownFor = null; G.busy = false; G.announced = 0; G.note = '';
+    G.logIdx = G.S.log.length; G.shownFor = null; G.busy = false; G.announced = 0; G.tip = false; G.last = null;
     closeModal(); enterGame(); proceed();
   }
   UI.exportState = () => G.S;
@@ -2236,7 +2311,7 @@ globalThis.RA_FIREBASE = {
   function netStart(S, net) {
     clearTimeout(G.timer); netOff();
     G.practice = false; G.tourOn = false; G.net = net; G.cfg = null; G.S = S;
-    G.viewer = net.seat; G.shownFor = net.seat; G.eduCount = 0; G.logIdx = S.log.length; G.announced = 0; G.busy = false; G.note = ''; G.sel = null;
+    G.viewer = net.seat; G.shownFor = net.seat; G.eduCount = 0; G.logIdx = S.log.length; G.announced = 0; G.busy = false; G.sel = null; G.tip = false; G.last = null;
     if (net.host) net.onAction(netAction);
     closeModal(); enterGame(); depart('All aboard!', 'Room ' + esc(net.code) + ' departs'); AU.play('depart'); save(); proceed();
   }
@@ -2244,7 +2319,7 @@ globalThis.RA_FIREBASE = {
   function netView(S) {
     if (!G.net || G.net.host) return;
     const old = G.S, was = old ? (old.phase === 'init' && old.pending ? old.pending.pid : old.cur) : -1, evs = [];
-    G.S = S; G.netWait = false; clearTimeout(G.netT);
+    G.S = S; G.netWait = false; G.tip = false; clearTimeout(G.netT);
     Object.keys(S.routes).forEach((rid) => { if (!old || old.routes[rid] === undefined) evs.push({ t: 'claim', rid: rid, pid: S.routes[rid] }); });
     if (S.final && !(old && old.final)) evs.push({ t: 'final' });
     if (S.over && !(old && old.over)) evs.push({ t: 'over' });
@@ -2267,25 +2342,25 @@ globalThis.RA_FIREBASE = {
       res = E.claimRoute(S, seat, String(a.rid), pay);
     } else if (a.t === 'keep' && Array.isArray(a.ids)) res = E.keepTickets(S, seat, a.ids.map(String));
     if (!res || !res.ok) return false;
-    G.note = '';
     after(res, seat);
     return true;
   }
   // guest: send a move and lock the screen until the host's answer arrives
   function netSend(a) {
-    G.netWait = true; G.net.send(a); render();
+    G.netWait = true; G.last = null; G.net.send(a); render();
     clearTimeout(G.netT);
     G.netT = setTimeout(() => { if (G.netWait) { G.netWait = false; toast('The host has not answered yet. Try again in a moment.', 'bad'); render(); } }, 12000);
   }
 
   function buildGameDom() {
     $('#screen-game').innerHTML =
-      '<header id="top"></header>' +
+      '<header id="top"></header><section id="coach" aria-label="What to do next"></section><div id="cline" class="sr" aria-live="polite"></div>' +
       '<section id="mapwrap"><div id="mapbox"></div>' +
       '<div class="zoom"><button class="btn icon" data-g="zin" aria-label="Zoom in">+</button><button class="btn icon" data-g="zout" aria-label="Zoom out">\u2212</button><button class="btn icon" data-g="zreset" aria-label="Reset map view">\u2316</button></div>' +
-      '<div id="infopop" hidden></div><div id="turnbanner"></div></section>' +
-      '<aside id="left"></aside><aside id="right"></aside><footer id="bottom"></footer>' +
-      '<nav id="tabs" aria-label="Panels"><button data-g="tab" data-t="players"><i class="ic ic-pl"></i><span>Players</span></button><button data-g="tab" data-t="tickets"><i class="ic ic-tk"></i><span>Tickets</span></button><button data-g="tab" data-t="cards"><i class="ic ic-cd"></i><span>Cards</span></button><button data-g="tab" data-t="log"><i class="ic ic-lg"></i><span>Log</span></button></nav>';
+      '<div id="infopop" hidden></div><div id="turnbanner"></div><div id="bottom"></div></section>' +
+      '<aside id="right" aria-label="Station counter"></aside><aside id="left" aria-label="Players"></aside>';
+    // messages start below the next-step line, whatever its height
+    new ResizeObserver(() => { const c = $('#coach'); if (c) document.documentElement.style.setProperty('--cb', Math.round(c.getBoundingClientRect().bottom) + 'px'); }).observe($('#coach'));
   }
 
   // ---- turn driver ---------------------------------------------------------------------------
@@ -2317,10 +2392,10 @@ globalThis.RA_FIREBASE = {
     const pid = actor(), p = G.S.players[pid];
     const r = AI.act(G.S, pid, p.ai);
     if (!r.res.ok) { toast('Computer could not move: ' + (r.res.err || ''), 'bad'); return; }
-    G.note = (r.step && r.step.why) ? p.name + ' is ' + r.step.why + '.' : '';
     after(r.res, pid);
   }
   function after(res, pid) {
+    G.tip = false; if (!G.S.players[pid].ai) G.last = null;
     playEvents(res.evs, pid);
     save();
     G.busy = true;
@@ -2348,7 +2423,6 @@ globalThis.RA_FIREBASE = {
     const pid = actor();
     const res = fn(pid);
     if (!res.ok) { toast(res.err, 'bad'); AU.play('error'); return false; }
-    G.note = '';
     after(res, pid);
     return true;
   }
@@ -2359,7 +2433,9 @@ globalThis.RA_FIREBASE = {
       if (e.t === 'draw') { AU.play('card'); if (anim()) flyCard(e); }
       else if (e.t === 'claim') {
         AU.play('claim');
-        const c = col(S.players[e.pid]);
+        const c = col(S.players[e.pid]), rt = D.ROUTE[e.rid];
+        if (e.pid === G.viewer && !S.players[e.pid].ai) banner('Route built! +' + D.routePoints(rt.len) + ' points');
+        else { G.last = e.rid; if (G.tab) { G.tab = ''; render(); } look([rt.a, rt.b]); } // the player must see what the others build
         if (anim() && G.M) { G.M.animateClaim(e.rid, c); }
         if (G.M) G.M.paint(S, paintOpts());
       } else if (e.t === 'ticketDone') {
@@ -2381,8 +2457,8 @@ globalThis.RA_FIREBASE = {
   // a drawn card travels from where it was taken to the player who took it; a card from the deck stays face down for the others
   function flyCard(e) {
     const seen = (el) => { if (!el) return null; const b = el.getBoundingClientRect(); return b.width > 8 && b.top < root.innerHeight - 4 && b.left < root.innerWidth && getComputedStyle(el).visibility !== 'hidden' ? b : null; };
-    const own = e.pid === G.viewer && !G.S.players[e.pid].ai && mine(), a = seen($(e.src === 'market' ? '.slot[data-i="' + e.idx + '"]' : '.deck[data-g=deck]')) || seen($('#tabs [data-t=cards]'));
-    const b = (own && seen($('.hand'))) || (own && seen($('#tabs [data-t=cards]'))) || seen($$('.pcard .avatar')[e.pid]) || seen($$('#top .sc')[e.pid]); if (!a || !b) return;
+    const own = e.pid === G.viewer && !G.S.players[e.pid].ai && mine(), a = seen($(e.src === 'market' ? '.slot[data-i="' + e.idx + '"]' : '.deck[data-g=deck]'));
+    const b = (own && seen($('.hand'))) || seen($$('#top .sc')[e.pid]); if (!a || !b) return;
     const d = document.createElement('div'), w = Math.min(84, a.width); d.className = 'fly'; d.style.cssText = 'left:' + a.left + 'px;top:' + a.top + 'px;width:' + w + 'px';
     d.innerHTML = own || e.src === 'market' ? A.card(e.card) : A.cardBack(); document.body.append(d);
     const dx = b.left + b.width / 2 - a.left - w / 2, dy = b.top + b.height / 2 - a.top - w * 0.7;
@@ -2396,29 +2472,113 @@ globalThis.RA_FIREBASE = {
     if (S && settings.hints && !S.over && !S.players[actor()].ai && S.phase === 'main' && mine() && !G.netWait) {
       D.ROUTES.forEach((r) => { if (E.canClaim(S, actor(), r.id)) claimable[r.id] = true; });
     }
-    return { claimable: claimable };
+    const v = S && S.phase !== 'init' && viewerPlayer(), g = v && !S.over && settings.hints ? goalOf(v) : null, ad = G.tip ? advice(v) : null, plan = {};
+    if (g) g.path.forEach((rid) => { plan[rid] = true; });
+    return { claimable: claimable, plan: plan, goal: g ? [g.t.a, g.t.b] : [], tip: ad && ad.d.type === 'claim' ? ad.d.rid : null, last: G.last };
   }
-  const trainsLeftIcon = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="3" y="7" width="18" height="10" rx="3" fill="currentColor"/><circle cx="8" cy="18" r="2.4" fill="currentColor"/><circle cx="16" cy="18" r="2.4" fill="currentColor"/></svg>';
+
+  // ---- next-step strip: whose turn, the next tap, the goal and one suggested move ----------------
+  // the way still to build for a ticket: path with my own track free, as in the ticket list
+  function trip(p, tid) {
+    const S = G.S, t = D.TICKET[tid];
+    const w = D.shortest(t.a, t.b, (r) => { const o = S.routes[r.id]; if (o === p.id) return 0; if (o !== undefined || E.blockedFor(S, p.id, r.id)) return Infinity; return r.len; });
+    const total = w.path.reduce((s, rid) => s + D.ROUTE[rid].len, 0);
+    return { t: t, left: w.cost, total: total, laid: total - w.cost, path: w.path };
+  }
+  const openTrips = (p) => p.tickets.map((id) => trip(p, id)).filter((x) => x.left > 0 && x.left <= p.trains).sort((a, b) => a.left - b.left);
+  const goalOf = (p) => openTrips(p)[0] || null;
+  const between = (r) => D.cityName(r.a) + ' \u2013 ' + D.cityName(r.b);
+  // cards for one route: the colour to use and how many of the needed cards I hold
+  function cardsFor(p, r, want) {
+    const c = r.color === 'grey' && want && want !== 'loco' ? want : r.color === 'grey' ? D.COLORS.slice().sort((a, b) => p.hand[b] - p.hand[a])[0] : r.color;
+    return { c: c, have: Math.min(r.len, Math.min(p.hand[c], r.len - r.need) + p.hand.loco) };
+  }
+  // one good move, thought out by the computer player from what this player may see (it never plays the move)
+  function advice(p) {
+    const S = G.S;
+    if (!p || S.over || actor() !== p.id || (S.phase !== 'main' && S.phase !== 'draw2')) return null;
+    // it thinks about the goal on screen only, so the advice and the goal always agree
+    const trips = openTrips(p).slice(0, 1);
+    const see = Object.assign({}, S, { players: S.players.map((q) => (q.id === p.id ? Object.assign({}, q, { tickets: trips.map((x) => x.t.id) }) : q)) });
+    if (!trips.length && p.trains < 24) see.tdeck = []; // too late to start a new trip: go for long track instead
+    let d = AI.decide(see, p.id, 'hard'), saving = false;
+    if (!d) return null;
+    // nothing left to connect: three short tracks earn less than one long one, so collect one colour first (measured in tests/browser/hint.js)
+    if (!trips.length && !S.final && d.type === 'claim' && D.ROUTE[d.rid].len < 5 && p.trains > 6 && E.handCount(p) < 14) {
+      let idx = -1;
+      S.market.forEach((c, i) => { if (c && c !== 'loco' && p.hand[c] > (idx < 0 ? 0 : p.hand[S.market[idx]])) idx = i; });
+      d = idx >= 0 ? { type: 'market', idx: idx } : { type: 'deck' }; saving = true;
+    }
+    if (d.type === 'claim') {
+      const r = D.ROUTE[d.rid], t = trips.find((x) => x.path.indexOf(d.rid) >= 0);
+      return { d: d, rid: d.rid, line: 'build your next track', tap: 'Tap the flashing track on the map', why: between(r) + ': +' + D.routePoints(r.len) + ' points' + (t ? ' and closer to your goal.' : '.') };
+    }
+    if (d.type === 'tickets') return { d: d, line: 'get new tickets', tap: 'Tap the flashing New ticket button', why: 'Your trips are done. New tickets give you new goals.' };
+    const c = d.type === 'market' ? S.market[d.idx] : null;
+    let rid = null, col1 = null;
+    let why = saving ? 'Save up for long track: 6 pieces earn 15 points, 2 pieces only 2.' : 'More cards let you build longer track.';
+    for (const x of trips) {
+      const r = x.path.map((id) => D.ROUTE[id]).find((q) => S.routes[q.id] === undefined && cardsFor(p, q, c).have < q.len && (!c || c === 'loco' || q.color === c || q.color === 'grey'));
+      if (!r) continue;
+      const h = cardsFor(p, r, c); rid = r.id; col1 = h.c;
+      why = 'You need ' + plural(r.len - h.have, 'more ' + D.COLOR_NAME[h.c].toLowerCase() + ' card') + (r.color === 'grey' ? ' for a grey track.' : '.');
+      if (r.need && !p.hand.loco) why = 'This ferry needs a golden locomotive too.';
+      break;
+    }
+    const name = c && (c === 'loco' ? 'golden locomotive' : D.COLOR_NAME[c].toLowerCase() + ' card');
+    return { d: d, rid: rid, c: col1, line: S.phase === 'draw2' ? 'take 1 more card' : c === 'loco' ? 'take the locomotive' : 'take 2 cards', tap: c ? 'Tap the flashing ' + name : 'Tap the flashing card deck', why: why };
+  }
+  function coachHtml(v) {
+    const S = G.S, cur = S.players[actor()], my = !S.over && !cur.ai && mine() && !G.netWait;
+    const ad = my ? advice(v) : null, use = ad && (settings.hints || G.tip) ? ad : null;
+    let line, why = '';
+    if (S.over) line = 'The game is over.';
+    else if (G.netWait) line = 'Sending your move\u2026';
+    else if (cur.ai) { line = cur.name + '\u2019s turn'; why = 'The computer is playing.'; }
+    else if (!my) line = G.net ? 'Waiting for ' + cur.name + ' to play' : 'Pass the device to ' + cur.name;
+    else if (S.phase === 'init' || S.phase === 'tickets') line = 'Your turn: choose your tickets';
+    else {
+      line = G.tip && use ? use.tap : (S.final ? 'Last turn: ' : 'Your turn: ') + (use ? use.line : S.phase === 'draw2' ? 'take 1 more card' : 'take cards, build, or get a ticket');
+      why = use ? use.why : '';
+    }
+    const cards = my && (S.phase === 'main' || S.phase === 'draw2');
+    return '<span class="cwho" style="--pc:' + col(cur) + '">' + A.avatar(cur.char, 48, null, cur.ai ? 'think' : 'happy') + '</span><div class="cl"><b>' + esc(line).replace(/^Your turn: /, '<i>Your turn: </i>') + '</b>' + (why ? '<span>' + esc(why) + '</span>' : '') + '</div>' +
+      (my || cur.ai ? '<button class="btn small cshow' + (G.tip ? ' on' : '') + '" data-g="showme"' + (cards ? '' : ' aria-disabled="true"') + ' aria-label="Help me: show a good move">Help me</button>' : '');
+  }
+  function look(ids) { // move the map only when one of these cities is out of view
+    if (!G.M) return;
+    const b = $('#mapbox').getBoundingClientRect();
+    if (ids.some((id) => { const c = M_pin(id); return c.x < b.left + 10 || c.x > b.right - 10 || c.y < b.top + 10 || c.y > b.bottom - 10; })) G.M.focusCities(ids, G.M.scale);
+  }
+  const M_pin = (id) => { const r = $('.pin', G.M.cities[id]).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
+  function openCards() { G.tab = ''; render(); const z = $('.z-take'); if (z) { z.scrollIntoView({ block: 'nearest' }); z.classList.add('look'); } }
+  // why a greyed-out button does nothing, in one sentence
+  function whyNot(t) {
+    const S = G.S, cur = S.players[actor()], g = t.dataset.g;
+    if (S.over) return 'The game is over.';
+    if (cur.ai || !mine()) return 'Wait for your turn. ' + cur.name + ' is playing.';
+    if (G.busy || G.netWait) return 'One moment, your last move is still running.';
+    if (S.phase === 'draw2') return g === 'mkt' ? 'A locomotive can only be your first card. Pick another card.' : 'First take your second card.';
+    if (g === 'build') return 'You do not have enough matching cards for any track yet. Take cards first.';
+    return g === 'newtk' ? 'There are no tickets left.' : 'You cannot do that right now.';
+  }
   function render() {
     const S = G.S;
     if (!S || !$('#top')) return;
     const cur = S.players[actor()];
-    // top
-    const phaseText = S.over ? 'Game over' : S.phase === 'init' ? 'Choosing starting tickets' : S.phase === 'tickets' ? 'Choosing tickets' : S.phase === 'draw2' ? 'Draw a second card' : 'Choose an action';
+    // top: one button per player (points, whose turn); it opens the players sheet
     $('#top').innerHTML =
-      '<button class="btn icon" data-g="menu" aria-label="Menu">\u2630</button><div class="ttl"><b>Railway Adventure</b>' + (G.net ? '<small class="netroom">Room ' + esc(G.net.code) + '</small>' : '') + '</div>' +
-      '<div class="turninfo"><span>Round <b>' + S.round + '</b></span><span>Turn <b>' + S.turnNo + '</b></span></div>' +
-      '<div class="curp" style="--pc:' + col(cur) + '">' + A.avatar(cur.char, 48, null, cur.ai ? 'think' : 'happy') + '<div><b>' + esc(cur.name) + '</b><small>' + (cur.ai ? 'Computer \u00b7 ' : '') + phaseText + '</small></div></div>' +
-      '<div class="scores" aria-label="Scores">' + S.players.map((p) => '<div class="sc' + (p.id === cur.id ? ' cur' : '') + '" style="--pc:' + col(p) + '" title="' + esc(p.name) + '">' + A.avatar(p.char, 26) + '<b data-v="' + p.rpoints + '">' + p.rpoints + '</b></div>').join('') + '</div>' +
+      '<button class="btn icon" data-g="menu" aria-label="Menu">\u2630</button>' + (G.net ? '<small class="netroom">Room ' + esc(G.net.code) + '</small>' : '') +
+      '<div class="scores">' + S.players.map((p) => '<button class="sc' + (p.id === cur.id && !S.over ? ' cur' : '') + '" data-g="tab" data-t="players" style="--pc:' + col(p) + '" title="' + esc(p.name) + '" aria-label="' + esc(p.name) + ', ' + plural(p.rpoints, 'point') + '. Show all players">' + A.avatar(p.char, 38) + '<span>' + esc(p.name) + '</span><b data-v="' + p.rpoints + '">' + p.rpoints + '</b></button>').join('') + '</div>' +
       '<button class="btn icon" data-g="help" aria-label="Help and tutorial">?</button>' +
-      '<button class="btn icon" data-g="sound" aria-label="Sound ' + (settings.sound ? 'on' : 'off') + '">' + ('<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3z" fill="currentColor"/>' + (settings.sound ? '<path d="M16 8.5q3 3.5 0 7M18.5 6q5.500 6 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' : '<path d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>') + '</svg>') + '</button>' +
       (S.final && !S.over ? '<div class="finalbar" role="status">FINAL ROUND \u2014 ' + plural(S.final.left, 'turn') + ' left</div>' : '');
     const viewer = viewerPlayer();
-    $('#left').innerHTML = playersHtml(viewer) + ticketsHtml(viewer);
-    $('#right').innerHTML = rightHtml(viewer);
-    $('#bottom').innerHTML = bottomHtml();
+    $('#coach').innerHTML = coachHtml(viewer);
+    const line = $('#coach .cl b').textContent; if ($('#cline').textContent !== line) $('#cline').textContent = line;
+    $('#left').innerHTML = playersHtml(viewer);
+    $('#right').innerHTML = counterHtml(viewer);
+    $('#bottom').innerHTML = lastMoveHtml();
     document.body.dataset.drawer = G.tab;
-    $$('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.t === G.tab));
     if (G.M) G.M.paint(S, paintOpts());
     // pop score numbers that changed
     $$('#top .sc b').forEach((b) => { const v = b.dataset.v, k = 'sc' + b.parentNode.title; if (UI._last && UI._last[k] !== undefined && UI._last[k] !== v) { b.classList.add('pop'); } (UI._last = UI._last || {})[k] = v; });
@@ -2430,70 +2590,89 @@ globalThis.RA_FIREBASE = {
   }
   function playersHtml(viewer) {
     const S = G.S;
-    return '<section class="sec sec-players"><h3>Players</h3>' + S.players.map((p) => {
+    return '<button class="x" data-g="tab" data-t="players" aria-label="Close">\u00d7</button><section class="sec sec-players"><h3>Players \u00b7 round ' + S.round + '</h3>' + S.players.map((p) => {
       const isV = viewer && viewer.id === p.id;
       const proj = isV ? projected(p) : null;
       return '<div class="pcard' + (p.id === actor() && !S.over ? ' cur' : '') + (isV ? ' me' : '') + '" style="--pc:' + col(p) + '">' + A.avatar(p.char, 48, null, p.id === actor() && !S.over ? (p.ai ? 'think' : 'happy') : 'neutral') +
-        '<div class="pi"><b>' + esc(p.name) + (p.ai ? ' <i class="ai">' + AI.LEVELS[p.ai].name + ' AI</i>' : '') + '</b>' +
-        '<div class="stats"><span title="Train pieces left">' + trainsLeftIcon + ' ' + p.trains + '</span><span title="Train cards in hand"><i class="ic ic-cd"></i> ' + (p.handN !== undefined ? p.handN : E.handCount(p)) + '</span><span title="Destination tickets"><i class="ic ic-tk"></i> ' + p.tickets.length + '</span>' + (p.stars ? '<span title="Bonus stars">' + A.star + ' ' + p.stars + '</span>' : '') + '</div>' +
-        (isV ? '<div class="proj">Score <b>' + p.rpoints + '</b> from routes' + (p.tickets.length ? ' \u00b7 tickets done <b class="' + (proj.d ? 'pos' : '') + '">' + proj.d + '/' + p.tickets.length + '</b> (' + (proj.t >= 0 ? '+' : '') + proj.t + ' if final)' : '') + '</div>' : '') + '</div>' +
+        '<div class="pi"><b>' + esc(p.name) + (p.ai ? ' <i class="ai">' + AI.LEVELS[p.ai].name + ' computer</i>' : '') + '</b>' +
+        '<div class="stats">' + p.trains + ' track pieces left, ' + plural(p.handN !== undefined ? p.handN : E.handCount(p), 'card') + ', ' + plural(p.tickets.length, 'ticket') + (p.stars ? '<span title="Bonus stars">' + A.star + ' ' + p.stars + '</span>' : '') + '</div>' +
+        (isV ? '<div class="proj">' + p.rpoints + ' points from track' + (p.tickets.length ? '<br>Tickets so far: <b class="' + (proj.t >= 0 ? 'pos' : '') + '">' + (proj.t >= 0 ? '+' : '\u2212') + Math.abs(proj.t) + '</b>' : '') + '</div>' : '') + '</div>' +
         '<div class="pscore" data-v="' + p.rpoints + '">' + p.rpoints + '</div></div>';
-    }).join('') + '</section>';
+    }).join('') + '</section><section class="sec sec-log"><h3>What happened</h3><ol>' + S.log.slice(-60).reverse().map((l) => '<li>' + esc(l.text) + '</li>').join('') + '</ol></section>';
   }
   function projected(p) {
     const S = G.S; let t = 0, d = 0;
     p.tickets.forEach((id) => { const ok = E.ticketDone(S, p.id, id); if (ok) d++; t += ok ? D.TICKET[id].value : -D.TICKET[id].value; });
     return { t: t, d: d };
   }
-  function myCost(p, tid) {
-    const S = G.S, t = D.TICKET[tid];
-    return D.shortest(t.a, t.b, (r) => { const o = S.routes[r.id]; if (o === p.id) return 0; if (o !== undefined) return Infinity; if (r.twin && S.routes[r.twin] !== undefined && (S.n <= 3 || S.routes[r.twin] === p.id)) return Infinity; return r.len; }).cost;
+  // the station counter: the three things a turn can be, always on screen
+  function counterHtml(v) {
+    const S = G.S, act = canActNow(), main = act && S.phase === 'main', ad = act && (settings.hints || G.tip) ? advice(v) : null, k = ad ? ad.d.type : '';
+    const tipOn = (ty, i) => (G.tip && ad && k === ty && (i === undefined || ad.d.idx === i) ? ' data-tip' : ''), off = (ok) => (ok ? '' : ' aria-disabled="true"');
+    const zone = (c, hot, title, body) => '<section class="zone ' + c + (hot ? ' hot' : '') + '"><h3>' + title + '</h3>' + body + '</section>';
+    // colours the goal still needs get a "need" flag in the market
+    const want = {}, g = v && settings.hints && S.phase !== 'init' ? goalOf(v) : null;
+    if (g) g.path.map((id) => D.ROUTE[id]).forEach((r) => { if (S.routes[r.id] === undefined && r.color !== 'grey' && cardsFor(v, r).have < r.len) want[r.color] = true; });
+    if (ad && ad.c) want[ad.c] = true;
+    const market = S.market.map((c, i) => !c ? '<div class="slot empty"></div>' : '<button class="slot" data-g="mkt" data-i="' + i + '"' + off(act && !(c === 'loco' && S.phase === 'draw2')) + tipOn('market', i) + ' aria-label="Take face-up ' + D.COLOR_NAME[c] + ' card' + (want[c] ? ', needed for your ticket' : '') + '">' + A.card(c) + (want[c] ? '<i class="need">Need</i>' : '') + '</button>').join('');
+    const n = main ? D.ROUTES.filter((r) => E.canClaim(S, actor(), r.id)).length : 0;
+    const nx = nextTrack(v, ad);
+    return zone('z-take', k === 'market' || k === 'deck', act && S.phase === 'draw2' ? 'Take 1 more card' : 'Take 2 cards',
+      '<div class="market">' + market + '<button class="deck" data-g="deck"' + off(act) + tipOn('deck') + ' aria-label="Take a surprise card from the deck">' + A.cardBack(E.deckSize(S)) + '<span>Surprise</span></button></div>') +
+      zone('z-build', k === 'claim', 'Build track <em class="rule">1 card = 1 piece</em>', (nx ? nextHtml(v, nx, ad && ad.rid === nx.id ? ad.c : null) : '') +
+        '<button class="btn go zbtn" data-g="build"' + off(main && n) + '><b>Build</b><small>' + (!main ? 'wait' : k === 'claim' ? 'this track' : n ? n + ' ready' : 'need cards') + '</small></button>' + (v ? handHtml(v) : '<p class="muted">Cards are hidden until it is your turn.</p>')) +
+      zone('z-tk', k === 'tickets', 'My tickets', '<div class="tks">' + ticketsHtml(v) + '</div><button class="btn zbtn" data-g="newtk"' + off(main && S.tdeck.length) + tipOn('tickets') + '><b>New ticket</b></button>');
   }
-  function ticketsHtml(viewer) {
-    if (!viewer) return '<section class="sec sec-tickets"><h3>My destination tickets</h3><p class="muted">Tickets are hidden until it is your turn.</p></section>';
-    const S = G.S;
-    const list = viewer.tickets.map((id) => {
-      const t = D.TICKET[id], done = E.ticketDone(S, viewer.id, id), cost = done ? 0 : myCost(viewer, id);
-      const st = done ? '<span class="tst ok">\u2714 Complete +' + t.value + '</span>' : !isFinite(cost) ? '<span class="tst bad">\u2716 Blocked \u2212' + t.value + '</span>' : '<span class="tst">' + (settings.hints ? 'needs ~' + plural(cost, 'train') + ' \u00b7 ' : '') + t.value + ' pts</span>';
-      return '<button class="tk ' + t.difficulty + (done ? ' done' : '') + '" data-g="ticket" data-id="' + id + '"><span class="tkc">' + esc(D.cityName(t.a)) + '<i>\u2192</i>' + esc(D.cityName(t.b)) + '</span>' + st + '</button>';
-    }).join('');
-    return '<section class="sec sec-tickets"><h3>My destination tickets</h3>' + (list || '<p class="muted">No tickets yet.</p>') + '<p class="tiny">Tap a ticket to see its cities on the map.</p></section>';
-  }
-  function rightHtml(viewer) {
-    const S = G.S, myTurn = canActNow();
-    let m = '<section class="sec sec-cards"><h3>Train card market</h3><div class="market">';
-    S.market.forEach((c, i) => {
-      if (!c) { m += '<div class="slot empty"></div>'; return; }
-      const dis = !myTurn || (c === 'loco' && S.phase === 'draw2');
-      m += '<button class="slot" data-g="mkt" data-i="' + i + '"' + (dis ? ' aria-disabled="true"' : '') + ' aria-label="Take face-up ' + D.COLOR_NAME[c] + ' card">' + A.card(c) + '</button>';
-    });
-    m += '</div><div class="decks"><button class="deck" data-g="deck"' + (myTurn ? '' : ' aria-disabled="true"') + ' aria-label="Draw from the train card deck">' + A.cardBack(E.deckSize(S)) + '<span>Draw from deck</span></button>' +
-      '<button class="deck" data-g="tickets"' + (myTurn && S.phase === 'main' && S.tdeck.length ? '' : ' aria-disabled="true"') + ' aria-label="Draw destination tickets">' + A.ticketBack(S.tdeck.length) + '<span>Draw tickets</span></button></div>';
-    m += '<div class="hint ' + (myTurn ? 'live' : '') + '">' + hintText(myTurn) + '</div>';
-    m += '<h3>My train cards</h3>' + (viewer ? handHtml(viewer) : '<p class="muted">Cards are hidden until it is your turn.</p>') + '</section>';
-    return m;
+  function ticketsHtml(v) {
+    if (!v) return '<p class="muted">Tickets are hidden until it is your turn.</p>';
+    const S = G.S, g = S.phase !== 'init' ? goalOf(v) : null;
+    // the ticket to work on first, finished ones last
+    const list = v.tickets.map((id) => ({ t: D.TICKET[id], w: trip(v, id), done: E.ticketDone(S, v.id, id) })).sort((a, b) => a.done - b.done || a.w.left - b.w.left);
+    return list.map((x) => '<button class="tk ' + x.t.difficulty + (x.done ? ' done' : g && g.t.id === x.t.id ? ' now' : '') + '" data-g="ticket" data-id="' + x.t.id + '"><span class="tkc">' + esc(D.cityName(x.t.a)) + '<i>\u2192</i>' + esc(D.cityName(x.t.b)) + '</span>' +
+      (x.done ? '<span class="tst ok">\u2714 Done +' + x.t.value + '</span>' : !isFinite(x.w.left) ? '<span class="tst bad">\u2716 Blocked \u2212' + x.t.value + '</span>' : '<span class="cbar"><i style="width:' + Math.round(100 * x.w.laid / x.w.total) + '%"></i></span><span class="tst">' + x.w.laid + ' of ' + x.w.total + ' pieces \u00b7 ' + x.t.value + ' points</span>') + '</button>').join('') || '<p class="muted">No tickets yet.</p>';
   }
   function canActNow() { return canAct(); }
-  function hintText(myTurn) {
-    const S = G.S;
-    if (S.over) return 'The game is over.';
-    if (!myTurn) return G.S.players[actor()].ai ? 'The computer is thinking\u2026' : G.netWait ? 'Sending your move\u2026' : G.net ? 'Waiting for ' + esc(G.S.players[actor()].name) + '\u2026' : 'Please wait\u2026';
-    if (S.phase === 'draw2') return '<b>Draw one more card.</b> Take a face-up card (not a locomotive) or draw from the deck.';
-    return '<b>Choose ONE action:</b> \u2460 draw 2 train cards \u00b7 \u2461 tap a route on the map to claim it \u00b7 \u2462 draw destination tickets';
+  // one piece of track, drawn like the ones on the map; an empty one still waits for its card
+  const piece = (c, on) => '<i class="tp' + (on ? '' : ' miss') + (c === 'loco' ? ' any' : '') + '" style="--c:' + D.COLOR_HEX[c] + '"><svg viewBox="-12 -12 24 24" aria-hidden="true">' + A.symbol(c, 0, 0, 17, c === 'yellow' || c === 'white' ? '#3b3320' : '#fff', c === 'white' || c === 'yellow' ? '#fff' : 'rgba(0,0,0,.6)') + '</svg></i>';
+  // the cards I would use for a track, one per piece
+  function fill(p, r, want) {
+    const h = cardsFor(p, r, want), use = [];
+    for (let i = 0; i < Math.min(p.hand[h.c], r.len - r.need); i++) use.push(h.c);
+    for (let i = 0; i < p.hand.loco && use.length < r.len; i++) use.push('loco');
+    return use;
   }
+  // the track to build next: its pieces, filled by the cards I hold
+  function nextTrack(v, ad) {
+    if (!v || G.S.over || G.S.phase === 'init') return null;
+    if (ad && ad.rid) return D.ROUTE[ad.rid];
+    const g = settings.hints ? goalOf(v) : null, free = g ? g.path.map((id) => D.ROUTE[id]).filter((r) => G.S.routes[r.id] === undefined) : [];
+    return free.find((r) => cardsFor(v, r).have < r.len) || free[0] || null;
+  }
+  function nextHtml(v, r, want) {
+    const use = fill(v, r, want), n = use.length, c = cardsFor(v, r, want).c, what = D.COLOR_NAME[c].toLowerCase() + ' pieces';
+    return '<button class="next' + (n === r.len ? ' full' : '') + '" data-g="route" data-rid="' + r.id + '"><b>' + esc(between(r)) + '</b><span class="tps">' + Array.from({ length: r.len }, (_, i) => piece(c, !!use[i])).join('') + '</span><small>' +
+      (n === r.len ? 'You have all ' + n + ' cards!' : 'You can pay ' + n + ' of ' + r.len + ' ' + what + '.') + '</small></button>';
+  }
+  // every colour I hold and the pieces of track those cards can pay for
   function handHtml(p) {
     const prev = UI._hand || {};
-    const cards = D.COLORS.concat(['loco']).map((c) => {
+    const cards = D.COLORS.concat(['loco']).filter((c) => p.hand[c]).map((c) => {
       const n = p.hand[c], bump = prev[p.id + c] !== undefined && prev[p.id + c] < n;
-      (UI._hand = UI._hand || {})[p.id + c] = n;
-      return '<div class="hc' + (n ? '' : ' none') + (bump ? ' bump' : '') + '" title="' + D.COLOR_NAME[c] + '">' + A.card(c) + '<b>' + n + '</b></div>';
+      return '<div class="hc' + (bump ? ' bump' : '') + '" role="img" aria-label="' + plural(n, D.COLOR_NAME[c] + ' card') + ', enough for ' + plural(n, 'piece') + ' of track"><span>' + A.card(c) + '</span><b>' + n + '</b><em class="tps">' + piece(c, true).repeat(Math.min(n, 6)) + '</em></div>';
     }).join('');
-    return '<div class="hand">' + cards + '</div>';
+    D.COLORS.concat(['loco']).forEach((c) => { (UI._hand = UI._hand || {})[p.id + c] = p.hand[c]; });
+    return '<div class="hand">' + (cards || '<p class="muted">No cards yet. Take some first.</p>') + '</div>';
   }
-  function bottomHtml() {
-    const S = G.S, lines = S.log.slice(-60).reverse();
-    return '<div class="logbar"><div class="note">' + esc(G.note || (lines[0] ? lines[0].text : 'Welcome aboard!')) + '</div><button class="btn small alt histbtn" data-g="tab" data-t="log">History</button></div>' +
-      '<div class="logfull"><h3>Action history</h3><ol>' + lines.map((l) => '<li><b>' + l.n + '.</b> ' + esc(l.text) + '</li>').join('') + '</ol></div>';
+  function lastMoveHtml() {
+    const S = G.S, lines = S.log.slice(-60).reverse(), l0 = lines[0];
+    // everything the last player did in that turn, as one sentence
+    let did = 'Welcome aboard!';
+    if (l0) {
+      const nm = S.players[l0.p].name, all = lines.filter((l) => l.n === l0.n && l.p === l0.p && l.text.indexOf(nm) === 0 && !/is choosing/.test(l.text)).reverse().map((l) => l.text.replace(/\.$/, ''));
+      const acts = all.filter((x) => !/ kept \d/.test(x)), say = acts.length ? acts : all;
+      did = say.length && l0.text.indexOf(nm) === 0 ? say.map((t, i) => (i ? t.slice(nm.length + 1) : t)).join(', then ') + '.' : l0.text;
+    }
+    return '<button class="lastmove" data-g="tab" data-t="players" aria-label="Last move: ' + esc(did) + ' Show all moves">' + esc(did) + '</button>';
   }
 
   // ---- map interaction -----------------------------------------------------------------------
@@ -2508,7 +2687,7 @@ globalThis.RA_FIREBASE = {
     G.M.markCities([id]);
     const rows = D.adj[id].map((e) => {
       const r = D.ROUTE[e.rid], o = S.routes[r.id], other = e.to;
-      return '<button class="rt" data-g="route" data-rid="' + r.id + '"><span class="sw2" style="background:' + D.COLOR_HEX[r.color] + '"></span>' + esc(D.cityName(other)) + ' <small>' + plural(r.len, 'train') + (r.need ? ' \u00b7 ferry' : '') + '</small><em>' + (o === undefined ? 'free' : esc(S.players[o].name)) + '</em></button>';
+      return '<button class="rt" data-g="route" data-rid="' + r.id + '"><span class="sw2" style="background:' + D.COLOR_HEX[r.color] + '"></span>' + esc(D.cityName(other)) + ' <small>' + plural(r.len, 'piece') + (r.need ? ' \u00b7 ferry' : '') + '</small><em>' + (o === undefined ? 'free' : esc(S.players[o].name)) + '</em></button>';
     }).join('');
     infoPop('<h4>' + esc(c.name) + '</h4><p class="muted">' + D.REGIONS[c.region] + '</p><div class="rts">' + rows + '</div>');
   }
@@ -2516,14 +2695,14 @@ globalThis.RA_FIREBASE = {
     click();
     const S = G.S, r = D.ROUTE[rid], o = S.routes[rid];
     G.M.setSelected(rid);
-    if (o !== undefined) { infoPop('<h4>' + esc(D.cityName(r.a)) + ' \u2013 ' + esc(D.cityName(r.b)) + '</h4><p>Owned by <b>' + esc(S.players[o].name) + '</b> \u00b7 ' + plural(r.len, 'train') + '</p>'); return; }
+    if (o !== undefined) { infoPop('<h4>' + esc(D.cityName(r.a)) + ' \u2013 ' + esc(D.cityName(r.b)) + '</h4><p>Owned by <b>' + esc(S.players[o].name) + '</b> \u00b7 ' + plural(r.len, 'piece') + '</p>'); return; }
     if (!canAct()) { infoPop(routeText(r, true)); return; }
     infoPop('');
     if (S.phase !== 'main') { toast('Finish drawing your cards first.', 'bad'); return; }
     openClaim(rid);
   }
   function routeText(r, viewOnly) {
-    return '<h4>' + esc(D.cityName(r.a)) + ' \u2013 ' + esc(D.cityName(r.b)) + '</h4><p><span class="sw2" style="background:' + D.COLOR_HEX[r.color] + '"></span> ' + plural(r.len, 'train') + ' \u00b7 ' + D.COLOR_NAME[r.color] + ' \u00b7 worth <b>' + D.routePoints(r.len) + '</b> points' + (r.need ? '<br>\u2693 Ferry: needs at least 1 locomotive' : '') + '</p>' + (viewOnly ? '<p class="muted">Wait for your turn to claim routes.</p>' : '');
+    return '<h4>' + esc(D.cityName(r.a)) + ' \u2013 ' + esc(D.cityName(r.b)) + '</h4><p><span class="sw2" style="background:' + D.COLOR_HEX[r.color] + '"></span> ' + plural(r.len, 'piece') + ' \u00b7 ' + D.COLOR_NAME[r.color] + ' \u00b7 worth <b>' + D.routePoints(r.len) + '</b> points' + (r.need ? '<br>\u2693 Ferry: needs at least 1 locomotive' : '') + '</p>' + (viewOnly ? '<p class="muted">Wait for your turn to claim routes.</p>' : '');
   }
 
   // ---- claim dialog --------------------------------------------------------------------------
@@ -2531,7 +2710,7 @@ globalThis.RA_FIREBASE = {
     const S = G.S, pid = actor(), p = S.players[pid], r = D.ROUTE[rid];
     const opts = E.payOptions(S, pid, rid);
     const blockedMsg = E.checkClaim(S, pid, rid, opts.length ? opts[0].pay : { loco: r.len });
-    let head = '<h3>' + esc(D.cityName(r.a)) + ' \u2192 ' + esc(D.cityName(r.b)) + '</h3><div class="chips"><span class="chip2">' + plural(r.len, 'train') + '</span><span class="chip2" style="background:' + D.COLOR_HEX[r.color] + ';color:' + (r.color === 'white' || r.color === 'yellow' ? '#222' : '#fff') + '">' + D.COLOR_NAME[r.color] + '</span><span class="chip2 pts">+' + D.routePoints(r.len) + ' points</span>' + (r.need ? '<span class="chip2">\u2693 needs a locomotive</span>' : '') + '</div>';
+    let head = '<h3>' + esc(D.cityName(r.a)) + ' \u2192 ' + esc(D.cityName(r.b)) + '</h3><div class="chips"><span class="chip2">' + plural(r.len, 'piece') + '</span><span class="chip2" style="background:' + D.COLOR_HEX[r.color] + ';color:' + (r.color === 'white' || r.color === 'yellow' ? '#222' : '#fff') + '">' + D.COLOR_NAME[r.color] + '</span><span class="chip2 pts">+' + D.routePoints(r.len) + ' points</span>' + (r.need ? '<span class="chip2">\u2693 needs a locomotive</span>' : '') + '</div>';
     if (!opts.length || (blockedMsg && /double|train pieces|taken/i.test(blockedMsg))) {
       let why = blockedMsg, slots = '';
       if (!why || !/double|train pieces|taken/i.test(why)) {
@@ -2542,11 +2721,10 @@ globalThis.RA_FIREBASE = {
         const use = [];
         for (let i = 0; i < Math.min(p.hand[best], r.len - r.need); i++) use.push(best);
         for (let i = 0; i < p.hand.loco && use.length < r.len; i++) use.push('loco');
-        slots = '<div class="havneed" aria-label="Cards you have for this route"><div class="hn-row">' +
-          Array.from({ length: r.len }, (_, i) => use[i] ? '<span class="hn-slot ok">' + A.card(use[i]) + '</span>' : '<span class="hn-slot miss" title="Missing card">?</span>').join('') +
-          '</div><p class="muted">You have <b>' + Math.min(use.length, r.len) + '</b> of the <b>' + r.len + '</b> cards this route needs' + (r.color === 'grey' ? ' (any one colour)' : '') + '.</p></div>';
+        slots = '<div class="paycards" aria-label="Cards you have for this track">' + Array.from({ length: r.len }, (_, i) => '<span class="pc">' + (use[i] ? A.card(use[i], 'mini') : '<span class="hn-slot miss" title="Missing card">?</span>') + piece(r.color === 'grey' ? best : r.color, !!use[i]) + '</span>').join('') + '</div>' +
+          '<p class="pays"><b>1 card pays for 1 piece.</b> This track has ' + r.len + ' pieces. You can pay for ' + Math.min(use.length, r.len) + '.</p>';
       }
-      modal(head + slots + '<p class="warn">' + esc(why) + '</p><div class="dact"><button class="btn" data-g="closem">OK</button></div>', 'claim');
+      modal(head + slots + '<p class="warn">' + esc(why) + '</p><div class="dact"><button class="btn' + (slots ? ' alt' : '') + '" data-g="closem">OK</button>' + (slots ? '<button class="btn go" data-g="getcards">Take cards</button>' : '') + '</div>', 'claim');
       return;
     }
     UI._claim = { rid: rid, opt: 0, locos: opts[0].pay.loco || 0, opts: opts };
@@ -2561,28 +2739,47 @@ globalThis.RA_FIREBASE = {
     const pay = o.color ? {} : { loco: r.len };
     if (o.color) { if (r.len - c.locos > 0) pay[o.color] = r.len - c.locos; if (c.locos > 0) pay.loco = c.locos; }
     c.pay = pay;
-    const cards = Object.keys(pay).map((k) => Array(pay[k]).fill('<span class="pc">' + A.card(k, 'mini') + '</span>').join('')).join('');
+    const cards = Object.keys(pay).map((k) => Array(pay[k]).fill('<span class="pc">' + A.card(k, 'mini') + piece(r.color === 'grey' ? o.color || 'loco' : r.color, true) + '</span>').join('')).join('');
     const pick = c.opts.length > 1 ? '<div class="paypick"><span>Pay with:</span>' + c.opts.map((x, i) => '<button class="chip' + (i === c.opt ? ' on' : '') + '" data-g="payopt" data-i="' + i + '" style="--cc:' + (x.color ? D.COLOR_HEX[x.color] : D.COLOR_HEX.loco) + '">' + (x.color ? D.COLOR_NAME[x.color] + ' (' + p.hand[x.color] + ')' : 'Locomotives') + '</button>').join('') + '</div>' : '';
     const adj = o.color && hi > lo ? '<div class="loco-adj">Locomotives: <button class="btn icon sm" data-g="locodn" aria-label="Fewer locomotives">\u2212</button><b>' + c.locos + '</b><button class="btn icon sm" data-g="locoup" aria-label="More locomotives">+</button><small>(wild cards \u2014 keep them if you can!)</small></div>' : '';
-    modal(head + pick + '<div class="paycards" aria-label="Cards you will use">' + cards + '</div>' + adj +
+    modal(head + pick + '<div class="paycards" aria-label="Cards you will use">' + cards + '</div><p class="pays"><b>1 card pays for 1 piece.</b> ' + plural(r.len, 'card') + ' = ' + plural(r.len, 'piece') + ' of track.</p>' + adj +
       '<div class="dact"><button class="btn alt" data-g="closem">Cancel</button><button class="btn go" data-g="confirmclaim">Build this route</button></div>', 'claim');
   }
 
   // ---- ticket chooser (initial + later) ------------------------------------------------------
   function showTicketChooser() {
     const S = G.S, pd = S.pending, p = S.players[pd.pid];
-    UI._keep = pd.options.slice();
+    // only the shortest are ticked: every ticket that stays unfinished costs points
+    const left = (id) => (pd.initial ? D.TICKET[id].base : trip(p, id).left);
+    UI._keep = pd.options.slice().sort((a, b) => left(a) - left(b)).slice(0, pd.min);
     drawTicketChooser();
-    void p;
   }
   function drawTicketChooser() {
     const S = G.S, pd = S.pending, p = S.players[pd.pid], keep = UI._keep;
-    const cards = pd.options.map((id) => {
-      const t = D.TICKET[id], on = keep.indexOf(id) >= 0;
-      return '<button class="tkc2 ' + t.difficulty + (on ? ' on' : '') + '" data-g="tkpick" data-id="' + id + '" role="checkbox" aria-checked="' + on + '"><span class="chk">' + (on ? '\u2714' : '') + '</span><b>' + esc(D.cityName(t.a)) + '</b><i>\u2192</i><b>' + esc(D.cityName(t.b)) + '</b><span class="meta">' + t.value + ' points \u00b7 about ' + plural(t.base, 'train') + ' \u00b7 ' + t.difficulty + '</span></button>';
+    const trips = pd.options.map((id) => trip(p, id));
+    const easy = trips.slice().sort((a, b) => a.left - b.left).slice(0, pd.initial ? pd.min : 1).map((x) => x.t.id);
+    const cards = trips.map((x, i) => {
+      const t = x.t, on = keep.indexOf(t.id) >= 0;
+      return '<button class="tkc2 ' + t.difficulty + (on ? ' on' : '') + '" data-g="tkpick" data-id="' + t.id + '" role="checkbox" aria-checked="' + on + '"><span class="chk">' + (on ? '\u2714' : '') + '</span><span class="tn" style="--t:' + TRIP_COL[i] + '">' + (i + 1) + '</span><b>' + esc(D.cityName(t.a)) + '</b><i>\u2192</i><b>' + esc(D.cityName(t.b)) + '</b><span class="meta">' + (easy.indexOf(t.id) >= 0 ? '<em>' + (pd.initial ? 'Good first ticket' : 'Shortest trip') + '</em> ' : '') + (isFinite(x.left) ? plural(x.left, 'piece') : 'Blocked') + ' \u00b7 ' + t.value + ' points</span></button>';
     }).join('');
-    modal('<div class="dhead"><span class="dport">' + RA.chars.portrait(p.char, { pose: 'think' }) + '</span><div><h3>' + (pd.initial ? 'Your starting destinations' : 'New destination tickets') + '</h3><p>' + esc(p.name) + ': keep at least <b>' + pd.min + '</b>. Connect both cities with <em>your own</em> trains to score; unfinished tickets cost you points!</p></div></div><div class="tkgrid">' + cards + '</div>' +
-      '<div class="dact"><button class="btn go" data-g="tkkeep"' + (keep.length >= pd.min ? '' : ' disabled') + '>Keep ' + keep.length + ' ticket' + (keep.length === 1 ? '' : 's') + '</button></div>', 'tickets', { dismiss: false });
+    const miss = pd.min - keep.length;
+    modal('<div class="dhead"><span class="dport">' + RA.chars.portrait(p.char, { pose: 'think' }) + '</span><div><h3>' + (pd.initial ? 'Choose your tickets' : 'New tickets') + '</h3><p>' + (humans().length > 1 ? esc(p.name) + ': join' : 'Join') + ' both cities with your own track. Keep at least <b>' + pd.min + '</b>.' + ' Not sure? Keep what we ticked.' + '</p></div></div><div class="tkcmp">' + tripMap(trips, keep) + '<div class="tkgrid">' + cards + '</div></div>' +
+      '<div class="dact"><button class="btn go" data-g="tkkeep"' + (miss <= 0 ? '' : ' disabled') + '>' + (miss > 0 ? 'Pick ' + miss + ' more' : 'Keep ' + plural(keep.length, 'ticket')) + '</button></div>', 'tickets', { dismiss: false });
+  }
+  const TRIP_COL = ['#c5281c', '#1b57c4', '#6d2a9c'];
+  // the trips drawn on a small map; the numbers match the tickets
+  function tripMap(trips, keep) {
+    const I = RA.img, b = I.mapBox, P = (id) => D.CITY[id];
+    let ends = '';
+    const L = trips.map((x, i) => {
+      let at = x.t.a; const pts = [P(at)].concat(x.path.map((rid) => { const r = D.ROUTE[rid]; at = r.a === at ? r.b : r.a; return P(at); }));
+      if (!isFinite(x.left)) pts.push(P(x.t.b));
+      const d = 'M' + pts.map((q) => (q.x + (i - 1) * 9) + ' ' + (q.y + (i - 1) * 9)).join('L'), on = keep.indexOf(x.t.id) >= 0;
+      const op = ' opacity="' + (on ? 1 : 0.45) + '"';
+      ends += [x.t.a, x.t.b].map((id) => '<g' + op + '><circle cx="' + (P(id).x + (i - 1) * 9) + '" cy="' + (P(id).y + (i - 1) * 9) + '" r="38" fill="' + TRIP_COL[i] + '" stroke="#fff" stroke-width="9"/><text x="' + (P(id).x + (i - 1) * 9) + '" y="' + (P(id).y + (i - 1) * 9 + 18) + '" text-anchor="middle" font-size="52" font-weight="700" fill="#fff">' + (i + 1) + '</text></g>').join('');
+      return '<g' + op + ' fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="' + d + '" stroke="#fff" stroke-width="30"/><path d="' + d + '" stroke="' + TRIP_COL[i] + '" stroke-width="17"' + (isFinite(x.left) ? '' : ' stroke-dasharray="6 30"') + '/></g>';
+    }).join('');
+    return '<svg class="tkmap" viewBox="60 60 1480 890" role="img" aria-label="Map of the trips"><rect x="-200" y="-200" width="2200" height="1500" fill="' + I.sea + '"/><image href="' + I.map + '" x="' + b[0] + '" y="' + b[1] + '" width="' + b[2] + '" height="' + b[3] + '" preserveAspectRatio="none"/>' + L + ends + '</svg>';
   }
 
   // ---- hot-seat hand-over --------------------------------------------------------------------
@@ -2619,9 +2816,9 @@ globalThis.RA_FIREBASE = {
     const tied = f.winners.length > 1;
     const rows = f.ranked.map((r) => {
       const p = S.players[r.pid];
-      const nm = (ids) => ids.map((id) => esc(D.ticketText(D.TICKET[id]))).join('<br>') || '\u2014';
+      const nm = (ids, mk) => ids.map((id) => mk + ' ' + esc(D.ticketText(D.TICKET[id]))).join('<br>');
       return '<tr class="' + (r.rank === 1 ? 'win' : '') + '"><td>' + r.rank + '</td><td class="pn">' + A.avatar(p.char, 34) + ' ' + esc(p.name) + '</td><td>' + r.route + '</td><td class="pos">+' + r.plus + '</td><td class="neg">\u2212' + r.minus + '</td><td>' + (r.bonus ? '+' + r.bonus : '0') + '</td><td><b>' + r.total + '</b></td></tr>' +
-        '<tr class="sub"><td></td><td colspan="6"><span>\u2714 ' + (r.done.length ? nm(r.done) : 'No completed tickets') + '</span><span class="neg">\u2716 ' + (r.failed.length ? nm(r.failed) : 'No incomplete tickets') + '</span><span>Routes ' + r.routes + ' \u00b7 Longest railway ' + r.longest + ' \u00b7 Trains left ' + r.trains + (r.stars ? ' \u00b7 ' + r.stars + ' bonus star' + (r.stars > 1 ? 's' : '') : '') + '</span></td></tr>';
+        '<tr class="sub"><td></td><td colspan="6"><span class="pos">' + (r.done.length ? nm(r.done, '\u2714') : 'No completed tickets') + '</span><span class="neg">' + (r.failed.length ? nm(r.failed, '\u2716') : 'No incomplete tickets') + '</span><span>Routes ' + r.routes + ' \u00b7 Longest railway ' + r.longest + ' \u00b7 Pieces left ' + r.trains + (r.stars ? ' \u00b7 ' + r.stars + ' bonus star' + (r.stars > 1 ? 's' : '') : '') + '</span></td></tr>';
     }).join('');
     clearToasts();
     modal('<div class="end"><div class="arr" aria-hidden="true"><img alt="" src="' + RA.img.cards.side + '"></div><div class="confetti" aria-hidden="true"></div><div class="podium">' + f.ranked.map((r) => { const q = S.players[r.pid], w = f.winners.indexOf(r.pid) >= 0; return '<div class="pod ' + (w ? 'win' : 'lose') + '" style="--pc:' + col(q) + '">' + RA.chars.figure(q.char, { pose: w ? 'victory' : 'defeat', height: w ? 230 : 140, live: w }) + '<b>' + esc(q.name) + '</b></div>'; }).join('') + '</div>' +
@@ -2653,7 +2850,7 @@ globalThis.RA_FIREBASE = {
   function sw(k, label) { return '<label class="sw"><input type="checkbox" data-s="' + k + '"' + (settings[k] ? ' checked' : '') + '> ' + label + '</label>'; }
   function showGameMenu() {
     G.menuOpen = true;
-    modal('<div class="gmenu"><h3>Menu</h3><button class="btn go" data-g="closem">\u25b6 Resume</button>' + (G.net ? '' : '<button class="btn" data-g="savenow">Save game</button>') + '<button class="btn alt" data-g="how">How to play</button><button class="btn alt" data-g="settings">Settings</button>' +
+    modal('<div class="gmenu"><h3>Menu</h3><button class="btn go" data-g="closem">\u25b6 Resume</button>' + (G.net ? '' : '<button class="btn" data-g="savenow">Save game</button>') + '<button class="btn alt" data-g="how">How to play</button><button class="btn alt" data-g="sound">Sound: ' + (settings.sound ? 'on' : 'off') + '</button><button class="btn alt" data-g="settings">Settings</button>' +
       (G.net ? '<button class="btn alt" data-g="netguide">How online play works</button><button class="btn alt" data-g="tomenu">Leave online game</button>' : '<button class="btn alt" data-g="newg">New game</button><button class="btn alt" data-g="tomenu">Main menu</button>') +
       ((G.S && humans().length === 0 && !G.S.over) ? '<button class="btn" data-g="skip">\u23e9 Skip to the end</button>' : '') + '</div>', 'menum');
   }
@@ -2669,17 +2866,32 @@ globalThis.RA_FIREBASE = {
     const t = e.target.closest('[data-g]');
     if (!t) return;
     const g = t.dataset.g, S = G.S;
-    if (t.getAttribute('aria-disabled') === 'true') { toast(S.players[actor()].ai ? 'Wait for your turn.' : 'You cannot do that right now.', 'bad'); AU.play('error'); return; }
+    if (t.getAttribute('aria-disabled') === 'true') { toast(whyNot(t), 'bad'); AU.play('error'); return; }
     switch (g) {
       case 'menu': click(); showGameMenu(); break;
       case 'help': click(); RA.tour.helpMenu(); break;
-      case 'sound': settings.sound = !settings.sound; saveSettings(); click(); render(); break;
       case 'zin': G.M.zoomCenter(1.4); break;
       case 'zout': G.M.zoomCenter(1 / 1.4); break;
       case 'zreset': G.M.reset(); break;
       case 'tab': G.tab = G.tab === t.dataset.t ? '' : t.dataset.t; click(); render(); break;
       case 'closeinfo': infoPop(''); G.M.markCities([]); break;
       case 'route': onRoute(t.dataset.rid); break;
+      case 'newtk': click(); modal('<h3>Get a new ticket?</h3><p>You see 3 tickets and keep at least 1. A finished ticket <b>wins</b> its points. An unfinished one <b>loses</b> them at the end. This uses your whole turn.</p><div class="dact"><button class="btn alt" data-g="closem">Not now</button><button class="btn go" data-g="drawtk">Show me 3 tickets</button></div>', 'askm'); break;
+      case 'build': {
+        click(); G.tab = ''; const ok = D.ROUTES.filter((r) => E.canClaim(S, actor(), r.id)), ad = advice(viewerPlayer());
+        render();
+        if (ad && ad.d.type === 'claim') { onRoute(ad.d.rid); break; }
+        const to = ok[0];
+        toast('Tap a glowing track to build it.'); look([to.a, to.b]);
+        break;
+      }
+      case 'showme': {
+        const ad = advice(viewerPlayer()); if (!ad) break;
+        click(); G.tip = true; G.tab = ''; render();
+        const tp = $('[data-tip]'); if (tp) tp.scrollIntoView({ block: 'nearest' });
+        if (ad.d.type === 'claim') { const to = D.ROUTE[ad.d.rid]; look([to.a, to.b]); }
+        break;
+      }
       case 'ticket': {
         const tk = D.TICKET[t.dataset.id]; click();
         G.M.markCities([tk.a, tk.b]); G.M.focusCities([tk.a, tk.b], 1.3);
@@ -2688,7 +2900,6 @@ globalThis.RA_FIREBASE = {
       }
       case 'mkt': human((pid) => E.drawMarket(S, pid, +t.dataset.i), { t: 'mkt', i: +t.dataset.i }); break;
       case 'deck': human((pid) => E.drawDeck(S, pid), { t: 'deck' }); break;
-      case 'tickets': human((pid) => E.drawTickets(S, pid), { t: 'tickets' }); break;
       default: break;
     }
   }
@@ -2701,8 +2912,13 @@ globalThis.RA_FIREBASE = {
       case 'how': click(); showHow(); break;
       case 'netguide': click(); closeModal(); clearTimeout(G.timer); { const n = G.net; G.net = null; if (n) n.leave(); } RA.online.guide(); break;
       case 'settings': click(); showSettings(true); break;
+      case 'sound': settings.sound = !settings.sound; saveSettings(); click(); showGameMenu(); break;
       case 'gfx': settings.gfx = t.dataset.v; saveSettings(); click(); $$('.gfx .chip').forEach((b) => { b.classList.toggle('on', b === t); b.setAttribute('aria-checked', b === t); }); if (document.body.dataset.screen === 'menu') { if (RA.station) RA.station.unmount(); station(true); } break;
       case 'savenow': save(); toast(G.practice ? 'Practice games are not saved.' : 'Game saved.', G.practice ? '' : 'good'); click(); break;
+      case 'quickgo': click(); quickGame(); break;
+      case 'keepsave': click(); continueGame(); break;
+      case 'getcards': click(); closeModal(); G.M.setSelected(null); openCards(); proceed(); break;
+      case 'drawtk': closeModal(); human((pid) => E.drawTickets(S, pid), { t: 'tickets' }); break;
       case 'newg': click(); closeModal(); buildSetup(); show('setup'); break;
       case 'tomenu': click(); goMenu(); break;
       case 'again': click(); if (G.cfg) newGame({ players: G.cfg.players, edu: G.cfg.edu }); else { buildSetup(); show('setup'); closeModal(); } break;
@@ -2725,7 +2941,7 @@ globalThis.RA_FIREBASE = {
         const pid = S.pending.pid; const keep = UI._keep.slice(); closeModal();
         if (G.net && !G.net.host) { netSend({ t: 'keep', ids: keep }); break; }
         const res = E.keepTickets(S, pid, keep);
-        if (!res.ok) { toast(res.err, 'bad'); showTicketChooser(); } else { AU.play('ticket'); after(res, pid); }
+        if (!res.ok) { toast(res.err, 'bad'); showTicketChooser(); } else { AU.play('ticket'); after(res, pid); const g = goalOf(S.players[pid]); if (g) look([g.t.a, g.t.b]); }
         break;
       }
       case 'passok': click(); G.shownFor = actor(); G.viewer = actor(); closeModal(); proceed(); break;
@@ -2747,6 +2963,7 @@ globalThis.RA_FIREBASE = {
     const a = t.dataset.a;
     AU.unlock(); if (a !== 'whistle') click();
     if (a === 'whistle') { AU.play('whistle'); if (RA.station) RA.station.whistle(); t.classList.remove('tooting'); void t.offsetWidth; t.classList.add('tooting'); }
+    else if (a === 'quick') { if (loadSave()) modal('<h3>Start a new game?</h3><p>Your saved game will be replaced.</p><div class="dact"><button class="btn alt" data-g="keepsave">Continue saved game</button><button class="btn go" data-g="quickgo">Start new game</button></div>', 'askm'); else quickGame(); }
     else if (a === 'start') { buildSetup(); show('setup'); }
     else if (a === 'continue') continueGame();
     else if (a === 'online') RA.online.open();
@@ -2755,7 +2972,7 @@ globalThis.RA_FIREBASE = {
     else if (a === 'settings') showSettings(false);
   }
 
-  UI.api = {
+  UI.api = { advice: advice,
     modal: modal, closeModal: closeModal, show: show, netStart: netStart, netView: netView, newGame: newGame, proceed: proceed, render: render, saveSettings: saveSettings,
     click: click, esc: esc, toast: toast, buildMenu: buildMenu, buildSetup: buildSetup
   };
@@ -3145,6 +3362,7 @@ globalThis.RA_FIREBASE = {
     s += '</svg>';
     return s;
   }
+  T.routeDemo = routeDemo;
   const card = (c) => A.card(c, 'mini');
   const cards = (c, n) => Array.from({ length: n }, () => card(c)).join('');
   const arrow = '<span class="demo-arrow" aria-hidden="true">\u279c</span>';
@@ -3154,9 +3372,9 @@ globalThis.RA_FIREBASE = {
   const PAGES = [
     { id: 'goal', icon: '', name: 'Goal', html: () =>
       '<h3>Your mission</h3><p>You are a railway builder in the land of <b>Aurelia</b>. Build train tracks to connect cities and finish your secret <b>destination tickets</b>. The player with the most points at the end wins!</p>' +
-      '<div class="fig">' + routeDemo('red', 3, 'Three red train cars between two cities') + '<p class="cap">Tracks join cities. Each coloured box is one train car.</p></div>' +
+      '<div class="fig">' + routeDemo('red', 3, 'Three red train cars between two cities') + '<p class="cap">Track joins cities. Each coloured box is one piece of track, and one card pays for one piece.</p></div>' +
       '<div class="fig">' + ticketDemo(t0()) + '<p class="cap">A ticket names two cities. Connect them with <b>your own</b> tracks (they can go through other cities) to score its points. If you fail, you lose them!</p></div>' +
-      '<ul class="big"><li>You start with <b>45 trains</b> and <b>4 cards</b>.</li><li>You start with at least <b>2 tickets</b>.</li><li>A game takes about 20\u201340 minutes.</li></ul>' },
+      '<ul class="big"><li>You start with <b>45 track pieces</b> and <b>4 cards</b>.</li><li>You start with at least <b>2 tickets</b>.</li><li>A game takes about 20\u201340 minutes.</li></ul>' },
     { id: 'turn', icon: '', name: 'Your turn', html: () =>
       '<h3>On your turn, do just ONE of these</h3>' +
       '<div class="cols3">' +
@@ -3167,8 +3385,8 @@ globalThis.RA_FIREBASE = {
       '<div class="note">After your action the turn passes to the next player. The top bar shows whose turn it is.</div>' },
     { id: 'route', icon: '', name: 'Build routes', html: () =>
       '<h3>How to claim a route</h3>' +
-      '<ol class="steps"><li>Tap a route on the map (routes you can afford glow ).</li><li>A window shows the price. Check the cards, then press <b>Build this route</b>.</li><li>Your trains move onto the track and you score points right away.</li></ol>' +
-      '<div class="fig row"><div>' + routeDemo('red', 3, 'Red route of length three') + '<p class="cap">A red route of length 3 costs</p></div>' + arrow + '<div class="cards">' + cards('red', 3) + '</div></div>' +
+      '<ol class="steps"><li>Tap a route on the map (routes you can afford glow ).</li><li>A window shows the price. Check the cards, then press <b>Build this route</b>.</li><li>Your track is built and you score points right away.</li></ol>' +
+      '<div class="fig row"><div>' + routeDemo('red', 3, 'Red route of length three') + '<p class="cap">3 red pieces cost 3 red cards</p></div>' + arrow + '<div class="cards">' + cards('red', 3) + '</div></div>' +
       '<h4>Special routes</h4><div class="rules">' +
       '<div class="rl">' + routeDemo('grey', 3, 'Grey route') + '<p><b>Grey routes</b> accept any one colour \u2013 but all cards must match.</p></div>' +
       '<div class="rl"><span class="bigico">' + card('loco') + '</span><p><b>Locomotives</b> can stand in for any card.</p></div>' +
@@ -3182,14 +3400,14 @@ globalThis.RA_FIREBASE = {
     { id: 'score', icon: '', name: 'Scoring', html: () => {
       const rows = Object.keys(D.ROUTE_POINTS).map((k) => '<tr><td>' + k + '</td><td>' + D.ROUTE_POINTS[k] + '</td></tr>').join('');
       return '<h3>Scoring</h3><div class="two"><table class="score pts"><thead><tr><th>Route length</th><th>Points</th></tr></thead><tbody>' + rows + '</tbody></table>' +
-        '<ul class="big"><li>Longer routes are worth much more per train.</li><li>Finished tickets <b>add</b> points; unfinished ones <b>subtract</b> them.</li><li>The <b>longest continuous railway</b> gets <b>+' + D.LONGEST_BONUS + '</b> bonus points.</li></ul></div>' +
-        '<h4>How the game ends</h4><p>When a player has <b>' + D.FINAL_TRAINS + ' or fewer trains</b>, a red banner appears: it is the <b>final round</b>. Every player (including that one) gets <b>one last turn</b>. Then points are counted and the winner is shown. A tie goes to the player with more finished tickets.</p>';
+        '<ul class="big"><li>Longer routes are worth much more per piece.</li><li>Finished tickets <b>add</b> points; unfinished ones <b>subtract</b> them.</li><li>The <b>longest continuous railway</b> gets <b>+' + D.LONGEST_BONUS + '</b> bonus points.</li></ul></div>' +
+        '<h4>How the game ends</h4><p>When a player has <b>' + D.FINAL_TRAINS + ' or fewer track pieces</b> left, a red banner appears: it is the <b>final round</b>. Every player (including that one) gets <b>one last turn</b>. Then points are counted and the winner is shown. A tie goes to the player with more finished tickets.</p>';
     } },
     { id: 'tips', icon: '', name: 'Tips & help', html: () =>
-      '<h3>Smart tips</h3><ul class="big"><li>Plan a <b>path</b> for each ticket and collect the colours you need.</li><li>Long routes between busy cities get taken fast \u2013 claim the important ones early.</li><li>Don\u2019t hoard too long: trains left on your pile are wasted points.</li><li>Late in the game, drawing more tickets is risky.</li></ul>' +
+      '<h3>Smart tips</h3><ul class="big"><li>Plan a <b>path</b> for each ticket and collect the colours you need.</li><li>Long routes between busy cities get taken fast \u2013 claim the important ones early.</li><li>Don\u2019t hoard too long: track pieces left over are wasted points.</li><li>Late in the game, drawing more tickets is risky.</li></ul>' +
       '<h3>Controls</h3><ul class="big"><li><b>Tap</b> a route to claim it, a city to see its routes.</li><li>\u2194 <b>Drag</b> the map to move; <b>pinch</b>, mouse wheel or +/\u2212 to zoom; \u2316 resets the view.</li><li>\u2328 Keyboard: <b>Tab</b> to move, <b>Enter</b> to choose, <b>Esc</b> to close windows.</li><li>The <b>?</b> button in the game gives help any time. \u2630 saves and returns to the menu.</li></ul>' +
       '<h3>Questions</h3><div class="faq">' +
-      '<details><summary>Why can\u2019t I claim a route?</summary><p>You may not have enough cards of its colour, not enough trains left, or the other track of a double route is already used (2\u20133 players). The window tells you exactly why.</p></details>' +
+      '<details><summary>Why can\u2019t I claim a route?</summary><p>You may not have enough cards of its colour, not enough track pieces left, or the other track of a double route is already used (2\u20133 players). The window tells you exactly why.</p></details>' +
       '<details><summary>What is the \u2693 symbol?</summary><p>A ferry. Its price must include at least that many locomotives.</p></details>' +
       '<details><summary>What do the little shapes on cards mean?</summary><p>Each colour has its own symbol so colours are easy to tell apart (helpful for colour-blind players).</p></details>' +
       '<details><summary>Can the computer see my cards?</summary><p>No. Computer players follow the same rules and only see what a real player could see.</p></details>' +
@@ -3254,14 +3472,14 @@ globalThis.RA_FIREBASE = {
   const STEPS = [
     { title: 'Welcome aboard, trainee!', text: 'I am Conductor Luna. This quick tour shows you every part of the game screen. It takes about 2 minutes. Press <b>Next</b> to begin.' },
     { sel: '#mapbox', title: 'The map of Aurelia', text: 'Cities are the round station signs. Coloured boxes are <b>routes</b> you can build. <b>Drag</b> to move the map, <b>pinch</b> or use + / \u2212 to zoom.' },
-    { sel: '#top', title: 'Whose turn is it?', text: 'The bar at the top shows the current player and everybody\u2019s <b>score</b>. A red banner here later means the <b>final round</b>.' },
-    { sel: '.sec-tickets', drawer: 'tickets', title: 'Your secret tickets', text: 'These are your goals. Each one names two cities and how many points it is worth. Tap a ticket to see its cities flash on the map.' },
-    { sel: '.sec-players', drawer: 'players', title: 'The players', text: 'See how many <b>trains</b>, <b>cards</b> and <b>tickets</b> everyone has. The player whose turn it is has a gold frame and a green lamp.' },
-    { sel: '.market', drawer: 'cards', title: 'The train card market', text: 'Five cards are face-up. On your turn you may take two of them (one if it is a golden <b>locomotive</b>, because that is your whole turn).' },
-    { sel: '.decks', drawer: 'cards', title: 'Two more ways to draw', text: '<b>Draw from deck</b> gives you a mystery train card. <b>Draw tickets</b> lets you look at 3 new destination tickets and keep at least 1.' },
-    { sel: '.hand', drawer: 'cards', title: 'Your train cards', text: 'Only <b>you</b> can see these. The number shows how many of each colour you hold. You need cards of a route\u2019s colour to build it.' },
-    { sel: ['.route.can', '#mapbox'], title: 'Building a route', text: 'Routes that glow are ones you can afford right now. <b>Tap a route</b>, check the price and press <b>Build this route</b>. Grey routes take any one colour; locomotives are wild.' },
-    { sel: '#bottom', title: 'What just happened?', text: 'This bar tells you what the computer did. Press <b>History</b> to read the full list of moves.' },
+    { sel: '#coach', title: 'What do I do now?', text: 'This line always tells you whose turn it is and a good thing to do. <b>Help me</b> makes the best move flash.' },
+    { sel: '.z-tk', title: 'Your secret tickets', text: 'These are your goals: join the two cities with your own track. Tap a ticket to see its cities on the map. <b>New ticket</b> gives you more goals.' },
+    { sel: '.market', title: 'Take 2 cards', text: 'Tap a card to take it. You may take two each turn, but a golden <b>locomotive</b> is your whole turn. Cards marked <b>Need</b> help your ticket.' },
+    { sel: '.deck[data-g=deck]', title: 'The surprise card', text: 'Nothing useful to take? The deck gives you a surprise card. It counts as one of your two cards.' },
+    { sel: '.hand', title: 'Your train cards', text: 'Only <b>you</b> can see these. <b>1 card pays for 1 piece</b> of track of the same colour. The little boxes show how many pieces your cards can pay for.' },
+    { sel: ['.route.can', '#mapbox'], title: 'Building track', text: 'Track that glows is track you can pay for right now. <b>Tap it</b>, check the price and press <b>Build this route</b>. Grey track takes any one colour; locomotives count as any colour.' },
+    { sel: '.scores', title: 'Players and points', text: 'Everybody\u2019s <b>points</b>. The player with the gold ring is playing. Tap here to see track pieces, cards and every move so far.' },
+    { sel: '#bottom', title: 'What just happened?', text: 'This sign tells you what the last player did. Tap it to read all the moves.' },
     { sel: '[data-g=help]', title: 'Help is always here', text: 'Tap <b>?</b> any time to see this tour again or open the how-to-play guide. The \u2630 button saves your game or returns to the menu.' },
     { title: 'You are ready!', text: 'Remember: each turn do <b>ONE</b> thing \u2013 draw cards, build a route, or draw tickets. Finish your tickets, build long routes, and have fun!' }
   ];
@@ -3308,7 +3526,7 @@ globalThis.RA_FIREBASE = {
     if (!tour) return;
     tour.i = clamp(i, 0, STEPS.length - 1);
     const mine = tour.i, st = STEPS[mine], ov = tour.ov;
-    document.body.dataset.drawer = st.drawer || '';
+    document.body.dataset.drawer = '';
     $('.tour-step', ov).textContent = 'Step ' + (mine + 1) + ' of ' + STEPS.length;
     $('h3', ov).innerHTML = st.title; $('p', ov).innerHTML = st.text;
     $('.tour-dots', ov).innerHTML = STEPS.map((_, k) => '<i class="' + (k === mine ? 'on' : k < mine ? 'done' : '') + '"></i>').join('');
@@ -3320,7 +3538,6 @@ globalThis.RA_FIREBASE = {
     if (last && tour.practice) { const m = document.createElement('button'); m.className = 'btn small alt tmenu'; m.textContent = 'Back to menu'; $('.tour-act', ov).insertBefore(m, $('.tnext', ov)); }
     ov.dataset.step = mine;
     await sleep(document.body.classList.contains('noanim') ? 40 : 330);
-    await Promise.all(['#left', '#right'].flatMap((q) => $(q).getAnimations()).map((x) => x.finished.catch(() => {}))); // slow device: the drawer may still be sliding
     if (!tour || tour.i !== mine) return;
     reposition();
     const n = $('.tnext', ov); if (n) n.focus({ preventScroll: true });

@@ -6140,6 +6140,8 @@ const rb=$('#ribbon');let lt=null,rt;setInterval(()=>{const G=window.__m5&&__m5.
 const seen={};setInterval(()=>{const G=window.__m5&&__m5.G;if(!G||!G.players){for(const k in seen)delete seen[k];return}G.players.forEach((p,i)=>{const n=Object.keys(p.crystals||{}).length;if(seen[i]!==undefined&&n>seen[i]){const c=$$('#chips .chip')[i];c&&c.animate([{filter:'brightness(1)'},{filter:'brightness(1.7)',transform:'scale(1.06)'},{filter:'brightness(1)'}],{duration:900})}seen[i]=n})},300);
 /* keep the room code beside the card tabs, never over a card */
 setInterval(()=>{const c=$('#codePill'),t=$('#tray .th');if(c&&t&&t.offsetWidth&&!app.hidden){const r=t.getBoundingClientRect();c.style.setProperty('--pt',r.top+'px');const g=t.querySelector('.tg'),x=(g.offsetWidth?g:t.querySelector('#trDet')).getBoundingClientRect().left/* crystals or buttons on the right: stand beside them */;c.style.setProperty('--pr',(innerWidth-(x>r.left+r.width/2?x-10:r.right))+'px');c.classList.add('at')/* the game's own timer keeps writing style.top, so the place comes from the stylesheet */}},400);
+/* on phones a friend's pop-up and the lost-connection notice stand below the player cards, turn label and chat button */
+setInterval(()=>{const b=app.hidden?0:Math.max(...['#chips','#turnBar','#chatFab:not([data-moved="1"])'].map(s=>{const e=$(s);return e&&e.offsetHeight?e.getBoundingClientRect().bottom:0}));document.documentElement.style.setProperty('--below',(b||2)+'px')},400);
 /* settings */
 function open(){const U=window.__m5ui,mu=U.music(),row=(k,l,ic)=>`<div class="setr"><label class="tgl"><input type="checkbox" data-k="${k}" ${P[k]?'checked':''}><span>${ic} ${l}</span></label><input type="range" min="0" max="100" value="${Math.round(P[k+'V']*100)}" data-v="${k}V" aria-label="${l} volume"></div>`;
  U.sheet(`<div class="top"><h2>Settings</h2><button class="ib xbtn" aria-label="Close">✕</button></div>${row('mus','Music','🎵')}${row('sfx','Sound effects','🔊')}<h3>Music style</h3><div class="styles">${mu.list.map((n,i)=>`<button class="sty ${!mu.own&&i===mu.cur?'on':''}" data-i="${i}">${n}</button>`).join('')}<button class="sty ${mu.own?'on':''}" data-i="own">My own music file</button></div><h3>Graphics</h3><div class="styles gfx">${[['auto','Auto'],['high','Best looking'],['low','Smoothest']].map(([k,n])=>`<button class="sty ${P.gfx===k?'on':''}" data-g="${k}">${n}</button>`).join('')}</div><p class="mute">Auto lowers the detail by itself if this device gets slow.</p>`);
@@ -6217,12 +6219,68 @@ svg.art{width:1.25em;height:1.25em;vertical-align:-.28em;flex:none}svg.ic{width:
 #chatSheet .chHead,#chatSheet .chHead b{color:var(--ink)!important;font-size:20px}
 @media(min-width:900px),(max-height:520px) and (min-width:700px){
 body:not(.title) #chatFab:not([data-moved="1"]){top:12px!important;left:322px!important;right:auto!important}
-#chatSheet:not([data-moved="1"]){left:14px!important;right:auto!important;bottom:14px!important;width:380px;border:3px solid var(--edge);border-radius:18px}
+#chatSheet:not([data-moved="1"]){left:14px!important;right:auto!important;width:380px;border:3px solid var(--edge);border-radius:18px}
 #turnBar{left:calc((100vw - 340px)/2 + 130px)!important;top:16px!important}}
 @media(max-height:520px) and (min-width:700px){body:not(.title) #chatFab:not([data-moved="1"]){top:5px!important;left:304px!important}#turnBar{left:calc((100vw - 290px)/2)!important;top:auto!important;bottom:8px!important}}
 
 #codePill.at{top:var(--pt)!important;right:var(--pr)!important;left:auto!important;bottom:auto!important}
 .mc.t-mission{width:184px!important;display:grid;grid-template-columns:44px 1fr;grid-template-rows:auto 1fr;gap:2px 7px;align-items:center;text-align:left;padding:7px 9px;background:linear-gradient(90deg,var(--k2) 0 54px,#fffaf0 54px)}.mc.t-mission .mi{grid-area:1/1/3/2;align-self:start;text-align:center;margin-top:6px}.mc.t-mission small{grid-area:2/1;align-self:end;text-align:center;font-weight:800}.mc.t-mission b{grid-area:1/2;font-size:15px}.mc.t-mission .md{grid-area:2/2;align-self:start;font-size:14px;line-height:1.12;color:var(--ink)}
+
+/* phones and tablets, 2026-12-27: everything reachable and readable. The last block (phone held sideways) must stay last. */
+#board3d{overflow:clip!important}
+#toast,#rcBanner{width:max-content;max-width:min(94vw,520px);box-sizing:border-box}#rcBanner{white-space:nowrap}#rcGo{min-height:44px}
+#lbMsg[style*="255, 180, 180"]{color:#a3162c!important;font-weight:800}#lbMsg:not(:empty){position:sticky;bottom:0;z-index:6;padding:6px 0;background:#f6e6bd}
+#lbStart,#lbReady{box-shadow:inset 0 0 0 2px #fff1bd,0 4px 0 #8a4f12,0 0 0 6px #f3e0b4!important}#lbStart:disabled{opacity:1;filter:none;color:#5a4630;background:#dfcfa4}
+.chEmpty{color:var(--ink2);font-size:15px}.hrow .tx .tag{display:block;margin:2px 0 0}.rcode{font-family:var(--fb);font-weight:800;line-height:1.2;padding-bottom:6px}.rcode,#codePill,#lobby input{font-variant-numeric:lining-nums tabular-nums}/* the heading font has no even-height numbers */
+#win .wtop,#win .wbtns{flex:none}#win .wbot{display:flex;flex-direction:column;min-height:0}#win .wtable{min-height:0;overflow:auto;padding:3px}body:has(#win.open) #chips{visibility:hidden}#win{padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}#overlay.peek{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}#winBack{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))!important}
+@media(max-width:899px),(max-height:520px){
+.ptab,#tray .tb,#chatX,#chatSheet .chQuick button{min-height:44px}@media(min-width:700px){.ptab{min-width:44px}}#tray .tb,#chatX,#chatSheet .chQuick button,.bt.kick{min-width:44px}#tray .tb{flex:none}#codePill::after{content:'';position:absolute;inset:-9px 0}
+.ptab small,.you,#overlay.peek .slot{font-size:12px}#overlay.peek .slot{width:56px}.ptabs{min-width:0}#lobby .prow .bt.kick{min-width:44px;padding:0}
+.ptab:first-child:nth-last-child(n+4) small,.ptab:first-child:nth-last-child(n+4)~.ptab small{display:none}
+#toast{top:calc(env(safe-area-inset-top,0px) + 8px);bottom:auto}#setup,#lobby{scroll-padding-bottom:90px}
+#chatFab{z-index:65}body:has(#win.open) #chatFab{z-index:150}
+#sheet .top{position:sticky;top:-11px;z-index:3;margin:-10px -8px 4px;padding:10px 8px 4px;background:#fdf3d7;border-radius:10px}
+#actions .btn{white-space:normal;line-height:1.1;flex-basis:104px;padding:4px 6px}
+.chip .meta span{white-space:nowrap}#overlay.spect{padding-top:calc(var(--below,144px) + 6px)}#rcBanner{top:calc(var(--below,2px) + 6px)}}
+@media(max-width:699px){
+.ptabs{flex:1}.ptab{flex:1 1 0;min-width:0;justify-content:center}
+.prow{gap:7px}.prow .sw{width:62px;height:62px}.prow input{padding:0 9px;font-size:16px}.prow .bt{min-width:84px;padding:0 7px}#lobby .prow input[readonly]{font-size:15px}#lobby .prow .bt.st{min-width:72px;padding:0 5px}
+.chip:first-child:nth-last-child(n+4),.chip:first-child:nth-last-child(n+4)~.chip{padding:4px 3px;column-gap:3px}}
+/* the Chat button sits top right in the room: keep the title clear of it */
+@media(max-width:599px){body:has(#chatFab[style*="grid"]) #lobby .logo,body:has(#chatFab[style*="grid"]) #lobby .tag{align-self:flex-start;text-align:left}}
+/* short upright phones: room code, next step and first player together on one screen */
+@media(max-width:599px) and (max-height:700px){#lbRoom{padding-top:12px}#lbRoom h2{margin:4px 0!important}#lbRoom h2:first-child{float:left;line-height:44px;margin:0 10px 0 0!important}#lbRoom .rcode{display:flow-root;font-size:34px;line-height:36px;padding-block:2px;margin:0 0 6px}#lbRoom .rbtns{flex-wrap:nowrap;gap:6px}#lbRoom .rbtns .btn{flex:1 1 0;min-width:0;padding:4px;font-size:14px}#lbRoom .hintsmall{margin:6px 0 1px;line-height:1.2}#lbRoom .seg{margin:0 0 6px}#lbRoom .seg button{min-height:44px;padding-block:6px}#lbRoom .prow{margin-bottom:6px}}
+@media(max-width:379px){header h1{font-size:20px!important}body:has(#chatFab[style*="grid"]) #turnBar{left:calc(50% + 29px)!important}}
+@media(max-height:700px){#modal:has(.gcard) .bigemoji svg.art{width:56px;height:56px}#win .bigemoji svg{width:44px;height:44px}}
+/* four or five narrow player cards: stars over cards beside the portrait, resting shown as a small badge */
+@media(max-width:699px),(max-height:520px) and (min-width:700px){
+.chip:first-child:nth-last-child(n+5) .pdot,.chip:first-child:nth-last-child(n+5)~.chip .pdot{width:24px;height:28px}
+.chip:first-child:nth-last-child(n+5) .meta,.chip:first-child:nth-last-child(n+5)~.chip .meta{flex-direction:column;gap:0;font-size:12.5px;line-height:15px}
+.chip:first-child:nth-last-child(n+5) .meta span:nth-child(3),.chip:first-child:nth-last-child(n+5)~.chip .meta span:nth-child(3){position:absolute;left:2px;top:-8px;padding:0 3px;border-radius:6px;background:#fff;border:1px solid var(--edge)}}
+@media(max-width:379px){.chip:first-child:nth-last-child(5) .pdot,.chip:first-child:nth-last-child(5)~.chip .pdot{width:20px;height:26px}.chip:first-child:nth-last-child(5) .meta,.chip:first-child:nth-last-child(5)~.chip .meta{font-size:12px;letter-spacing:-.3px}}
+@media(max-width:699px){
+.chip:first-child:nth-last-child(4) .pdot,.chip:first-child:nth-last-child(4)~.chip .pdot{width:26px;height:28px}
+.chip:first-child:nth-last-child(4) .meta,.chip:first-child:nth-last-child(4)~.chip .meta{flex-direction:column;gap:0;line-height:15px}
+.chip:first-child:nth-last-child(4) .meta span:nth-child(3),.chip:first-child:nth-last-child(4)~.chip .meta span:nth-child(3){position:absolute;left:2px;top:-8px;padding:0 3px;border-radius:6px;background:#fff;border:1px solid var(--edge)}}
+@media(max-height:520px) and (min-width:700px){
+#app{--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);grid-template-columns:minmax(0,1fr) calc(290px + var(--sr))}
+header{padding-left:calc(8px + var(--sl));padding-right:calc(8px + var(--sr))}#chips{padding-right:calc(8px + var(--sr));padding-top:9px}#dock{margin-right:calc(8px + var(--sr));margin-bottom:max(8px,env(safe-area-inset-bottom,0px));padding-bottom:9px}
+#tray{right:calc(298px + var(--sr));padding-left:calc(8px + var(--sl));padding-bottom:max(8px,env(safe-area-inset-bottom,0px))}#homeBtn{right:calc(306px + var(--sr))!important}#trTog{display:none}.ptab{min-width:44px;justify-content:center}
+#chips:has(.chip:nth-child(5)){grid-template-columns:repeat(3,minmax(0,1fr))!important}#actions .btn{flex-basis:90px;font-size:14px;padding:3px 4px}#dockrow{gap:7px}#mainDie{width:44px;height:44px}#dock{padding-top:5px}#chips:has(.chip:nth-child(5)) .chip{padding:3px 4px}
+#setup .setupbtns{display:contents}#startBtn,#lbStart,#lbReady{position:sticky;bottom:max(-18px,calc(env(safe-area-inset-bottom,0px) - 28px))/* the page already keeps 28px free below */;z-index:4;min-height:48px;flex:none}
+#setup{padding-top:4px}#setup .logo{font-size:38px!important;margin:0}#setup .gemrow{margin:0}#setup .gemrow svg{width:24px;height:28px}#setup .tag{margin:2px 0 6px;font-size:16px;max-width:none}#setup .card-setup{padding-top:10px}#setup .card-setup h2{margin:0 0 4px;font-size:20px}#setup .seg{margin-bottom:6px}#setup .seg button{min-height:44px;padding-block:6px}
+#lobby{padding-top:4px}#lobby .logo{font-size:38px!important;margin:0}#lobby .tag{margin:0 0 4px;font-size:16px;max-width:none}#lbRoom{padding-top:10px}#lbRoom h2{margin:0 0 4px!important;font-size:20px}#lbRoom h2:first-child,#lbRoom h2:has(+.seg){float:left;line-height:44px;margin:0 12px 0 0!important}
+#lbRoom .rcode{display:flow-root;font-size:34px;line-height:36px;padding-block:2px;margin:0 0 6px}#lbRoom .rbtns{flex-wrap:nowrap}#lbRoom .rbtns .btn{flex:1 1 0;min-height:44px;padding:4px;font-size:14px}#lbRoom .hintsmall{margin:5px 0 1px;line-height:1.2}#lbRoom .seg{margin:0 0 3px}#lbRoom .prow{margin-bottom:6px}#lbRoom .prow .sw{width:56px;height:56px}#lbRoom .seg button{min-height:44px;padding-block:6px}
+#modal{width:min(100%,560px);padding:12px 16px}#modal h2{font-size:25px}#modal .btns{flex-direction:row;flex-wrap:wrap;gap:8px;margin-top:8px}#modal .btns .btn{width:auto;flex:1 1 150px}#modal .btns.row .btn{flex-basis:90px}#overlay:not(.peek) #modal .btns{position:sticky;bottom:0;z-index:2}#modal:has(.gcard) .bigemoji{display:none}#modal p{margin:3px 0}#modal .die{width:64px;height:64px}
+#modal .gcard{width:min(100%,420px)!important;margin-inline:auto;display:grid;grid-template-columns:92px 1fr;column-gap:14px;align-items:center;text-align:left;padding:12px 16px}.gcard .ico{grid-area:1/1/9/2;width:88px;height:88px;margin:0;font-size:56px;border-radius:44px 44px 12px 12px}.gcard>:not(.ico){grid-column:2;margin:1px 0}.gcard .rb{justify-self:start}
+.gemb{min-height:78px!important;padding:4px!important}.gemb svg{width:38px!important;height:44px!important}
+#overlay.spect{padding-top:56px;padding-right:300px}#rcBanner{top:56px}
+#turnBar{left:calc((100vw - 290px)/2 - 26px)!important}body:not(.title) #chatFab:not([data-moved="1"]){left:calc(304px + env(safe-area-inset-left,0px))!important}
+#win{padding:10px max(18px,var(--er)) calc(10px + env(safe-area-inset-bottom,0px)) max(18px,var(--el))}#win .inner{width:min(100%,760px)}#win .bigemoji{display:none}body:has(#chatFab[style*="grid"]) #win .wtop{margin-top:46px}#win h1{font-size:30px!important}#win .wtable{display:grid;grid-template-columns:1fr 1fr;gap:6px}#win .wtable>*{margin:0!important}
+#chatSheet:has(#chatIn:focus) .chQuick{display:none}
+:root{--el:env(safe-area-inset-left,0px);--er:env(safe-area-inset-right,0px)}#chatSheet:not([data-moved="1"]){margin-left:var(--el)}body.title #chatFab:not([data-moved="1"]){margin-right:var(--er)}#codePill:not(.at){margin-left:var(--el)}
+#app:has(.chip:nth-child(5)) #dock{margin-bottom:8px}#chips:has(.chip:nth-child(5)){padding-top:5px;row-gap:3px}#chips:has(.chip:nth-child(5)) .chip .meta{line-height:13.5px!important}}
+@media(min-width:900px),(max-height:520px) and (min-width:700px){#chatSheet:not([data-moved="1"]){margin-bottom:14px}}
 </style>
 </body>
 </html>
