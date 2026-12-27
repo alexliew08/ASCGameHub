@@ -2545,7 +2545,9 @@ const HI=['Welcome in!','Fresh pot coming up!','Good luck with your order!','Sme
 new MutationObserver(()=>{const o=$('#ov');I.swap(o,'[style*="word-break"] b,.pnames,.chMsg');const h=o.querySelector('h2'),win=h&&/wins?!/.test(h.textContent)&&G&&G.over&&!o.querySelector('.rank');
  if(!h&&o.style.display==='none')o.classList.remove('results');else if(h&&!/wins?!/.test(h.textContent))o.classList.remove('results');
  if(win){o.classList.add('results');const L=G.players.map((p,i)=>({p,i})).sort((a,b)=>b.p.coffees.length-a.p.coffees.length);const d=document.createElement('div');d.className='rank';d.innerHTML=L.map(({p,i})=>`<div>${hasGL()?`<img alt="" src="${T3.portraitOf(i)}">`:''}<b>${esc(i===0&&!G.hot?'You':p.name)}</b>${p.coffees.length} of ${G.target} coffees</div>`).join('');(o.querySelector('.pick')||h).after(d)}
- if(o.querySelector('.modal')&&!G)T3.home=true;}).observe($('#ov'),{childList:true,subtree:true,attributes:true,attributeFilter:['style']});
+ if(o.querySelector('.modal')&&!G)T3.home=true;
+ /* a friend online draws the game while the waiting room is still up: leave the welcome view when it closes, not at the next move */
+ if(G&&T3.home&&o.style.display==='none')home(false);}).observe($('#ov'),{childList:true,subtree:true,attributes:true,attributeFilter:['style']});
 new MutationObserver(()=>{const b=document.getElementById('chB');if(b&&!b.dataset.i){b.dataset.i=1;const t=b.firstChild;if(t&&t.nodeType===3){const s=document.createElement('span');s.innerHTML=I.svg('chat');t.replaceWith(s.firstChild)}}const c=document.getElementById('cnt');if(c)I.swap(c)}).observe(document.body,{childList:true});
 ['#top','#menu','#hint','#rec'].forEach(s=>I.swap($(s)));$('#bMenu').innerHTML=I.svg('list');$('#bRecX').innerHTML=I.svg('x');
 new MutationObserver(()=>{I.swap($('#bNew'));I.swap($('#bRej'))}).observe($('#bNew'),{childList:true});
