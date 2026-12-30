@@ -38,7 +38,7 @@ main{position:relative}
 #arrows{position:absolute;z-index:2;right:clamp(16px,4vw,60px);bottom:24px;display:flex;gap:12px}
 #rail{position:relative;display:flex;gap:14px;overflow-x:auto;padding:14px clamp(16px,4vw,60px) max(26px,env(safe-area-inset-bottom));scrollbar-width:none;scroll-snap-type:x proximity}#rail::-webkit-scrollbar{display:none}
 #rail button{position:relative;flex:1 0 104px;max-width:200px;scroll-snap-align:center;border-radius:14px;overflow:hidden;background:#1b2338;transition:transform .16s;text-align:center;display:flex;flex-direction:column}
-#rail i{display:block;width:100%;aspect-ratio:1.7;background-size:cover;flex:none}#rail em{position:absolute;left:5px;top:5px}.left{font:400 14px/1 "Lilita One",sans-serif;padding:5px 7px;border-radius:8px;background:#d3222f;color:#fff;white-space:nowrap;box-shadow:0 2px 5px #0008}.row .left{font-size:20px;padding:11px 15px;border-radius:12px}#rail b{flex:1;display:grid;place-items:center;padding:7px 5px 9px;font-size:16px;line-height:1.12}
+#rail i{display:block;width:100%;aspect-ratio:1.7;background-size:cover;flex:none}#rail em{position:absolute;left:2px;top:4px;padding:5px 3px;font-size:13px}.left{font:400 14px/1 "Lilita One",sans-serif;padding:5px 7px;border-radius:8px;background:#d3222f;color:#fff;white-space:nowrap;box-shadow:0 2px 5px #0008}.row .left{font-size:20px;padding:11px 15px;border-radius:12px}#rail b{flex:1;display:grid;place-items:center;padding:7px 5px 9px;font-size:16px;line-height:1.12}
 #rail button:hover{transform:translateY(-4px)}#rail button[aria-current=true]{box-shadow:0 0 0 5px #ffc531;transform:translateY(-6px)}#rail .lock i{filter:grayscale(1)}#rail .lock .left{white-space:normal;right:5px;background:#3a3f4a;text-align:center}
 noscript{position:relative;z-index:3;padding:100px 24px 30px;background:#0c1120;display:grid;gap:6px;font-size:20px}noscript a{padding:10px 0}
 /* very large monitors: everything a third bigger */
@@ -92,11 +92,11 @@ let cur=0,ac,sound=true;try{sound=localStorage.ascHubSound!=='0'}catch{}
 $('#heroes').innerHTML=G.flatMap(g=>g.o?[[g,0],[g,1]]:[[g,0]]).map(([g,o])=>`<div class="hero" data-k="${g.id+o}"><i style="${pic(g,0,o)}"></i></div>`).join('');
 /* games with end:1 count down and close for everyone but the owner (UTC+8 midnights: 31 December, 1 January). The key is only in lock/PRIVATE_owner_key.txt */
 const D1=Date.UTC(2026,11,30,16),D2=Date.UTC(2026,11,31,16),HASH='c62486c3732a2b1b14c300e0015efca70f4997b6da60cc6406268e15afc2ad37';let me=location.protocol=='file:',shown;
-const stage=()=>Date.now()<D1?0:Date.now()<D2?1:2,shut=g=>g.lock||g.end&&stage()==2&&!me,left=g=>g.end?`<em class="left">${['2 days left','1 day left',me?'Only you':'No longer available'][stage()]}</em>`:'';
+const stage=()=>Date.now()<D1?0:Date.now()<D2?1:2,hrs=()=>Math.ceil((D2-Date.now())/36e5),day=()=>hrs()>23?'1 day left':hrs()+(hrs()>1?' hours left':' hour left'),now=()=>stage()+'|'+me+(stage()==1?day():''),shut=g=>g.lock||g.end&&stage()==2&&!me,left=g=>g.end?`<em class="left">${['2 days left',day(),me?'Only you':'No longer available'][stage()]}</em>`:'';
 function rail(){$('#rail').innerHTML=G.map((g,i)=>`<button data-c="${i}"${shut(g)?' class="lock"':''}${i==cur?' aria-current="true"':''}><i style="${pic(g,1,old[g.id])}"></i>${left(g)}<b>${g.n}</b></button>`).join('')}
-function draw(){shown=stage()+''+me;rail();info()}
+function draw(){shown=now();rail();info()}
 async function owner(k){try{const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(k));if([...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join('')!=HASH)return;localStorage.ascOwner=k;me=true;draw()}catch{}}
-rail();setInterval(()=>{if(shown!=stage()+''+me)draw()},5000);
+rail();setInterval(()=>{if(shown!=now())draw()},5000);
 $('#snd').setAttribute('aria-pressed',sound);
 function tune(notes){if(!sound)return;try{ac=ac||new AudioContext();ac.resume();notes.forEach((f,i)=>{const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+i*.09;o.type='triangle';o.frequency.value=f;v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(.09,t+.015);v.gain.exponentialRampToValueAtTime(.001,t+.32);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+.34)})}catch{}}
 /* words, buttons and both pictures of the chosen game and version */
@@ -118,6 +118,6 @@ document.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d||e.altKe
 let sx,sy=null;document.addEventListener('touchstart',e=>{sy=e.touches.length>1||e.target.closest('#rail')?null:e.touches[0].clientY;sx=e.touches[0].clientX},{passive:true});
 document.addEventListener('touchend',e=>{if(sy==null)return;const t=e.changedTouches[0],x=t.clientX-sx;if(Math.abs(x)>50&&Math.abs(x)>1.5*Math.abs(t.clientY-sy))pick(cur+(x<0?1:-1));sy=null},{passive:true});
 /* old links to "Another World" still land on those games */
-const hash=()=>{const h=location.hash.slice(1),i=G.findIndex(g=>g.id==(h=='another-world'?'virus':h));if(i>=0)pick(i,1);if(h.startsWith('key=')){history.replaceState(null,'',location.pathname);owner(h.slice(4))}};addEventListener('hashchange',hash);pick(0,1);shown=stage()+''+me;hash();
+const hash=()=>{const h=location.hash.slice(1),i=G.findIndex(g=>g.id==(h=='another-world'?'virus':h));if(i>=0)pick(i,1);if(h.startsWith('key=')){history.replaceState(null,'',location.pathname);owner(h.slice(4))}};addEventListener('hashchange',hash);pick(0,1);shown=now();hash();
 try{if(localStorage.ascOwner)owner(localStorage.ascOwner)}catch{}
 </script></body></html>
