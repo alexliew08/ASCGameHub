@@ -400,9 +400,23 @@ class Guest{
       if(la&&la.qid===v.qid){if(Date.now()-la.at>3000){la.at=Date.now();this.send({t:'answer',qid:la.qid,value:la.value})}return}
       this.onAsk(v)}catch(e){}},1500));
     this.timers.push(setInterval(()=>{b.update(R(c,'players/'+this.UID),{seen:b.now(),connected:true}).then(()=>{this.lastOk=Date.now()},()=>{})},4000));
+    this.timers.push(setInterval(()=>this.watchHost(),3000));
   }
   setReady(v){return this.b.update(R(this.code,'players/'+this.UID),{ready:!!v})}
   again(){return this.b.set(R(this.code,'inbox/'+this.UID+'/i'+(++this.seq)),{t:'again',seq:this.seq})}
+  /* the host is judged by watching its check-ins on this device, so device clocks do not matter */
+  async watchHost(){
+    const m=this.meta,old=m&&m.host,e=old&&this.pl[old],now=Date.now(),gap=now-(this.tickAt||now);this.tickAt=now;
+    if(!old||old===this.UID||this.claiming||!this.pl[this.UID])return;
+    if(gap>8000||!this.hostAt||(e&&e.seen)!==this.hostSeen){this.hostSeen=e&&e.seen;this.hostAt=now;return}
+    const heirs=this.players().filter(p=>!p.bot&&p.id!==old).sort((a,z)=>(z.connected?1:0)-(a.connected?1:0));
+    const rank=heirs.findIndex(p=>p.id===this.UID);
+    if(rank<0||!this.alive()||now-this.hostAt<(root.NET.hostGoneMs||30000)+rank*8000)return;
+    this.claiming=true;
+    try{if((await this.b.get(R(this.code,'meta/host')))===old){await this.b.update(R(this.code,'meta'),{host:this.UID});if(this.on.promote)await this.on.promote()}}
+    catch(x){console.warn('could not take over',x&&x.message)}
+    this.hostAt=Date.now();this.claiming=false;
+  }
   hook(){const N=root.NET,self=this;N.role='guest';N.send=it=>self.send(it)}
   send(it){
     const G=root.NET.getG();it=Object.assign({},it,{seq:++this.seq});
@@ -487,6 +501,7 @@ class Host{
     this.timers.push(setInterval(()=>{b.update(R(c,'players/'+this.UID),{seen:b.now(),connected:true}).then(()=>{this.lastOk=Date.now()},()=>{})},4000));
     this.timers.push(setInterval(()=>{const t=Date.now();for(const id of Object.keys(this.pend)){const pd=this.pend[id];if(pd&&t-(pd.at||0)>3500){pd.at=t;this.b.set(R(c,'ask/'+id),{qid:pd.qid,spec:pd.spec})}}},1500));
     this.timers.push(setInterval(()=>this.checkAbsence(),root.NET&&root.NET.tickMs||1000));
+    this.unsubs.push(b.listen(R(c,'meta'),m=>{if(m&&m.host&&m.host!==this.UID&&this.on.replaced)this.on.replaced()}));
   }
   players(){return Object.entries(this.pl).map(([id,p])=>({id,name:p.name,seat:p.seat==null?99:p.seat,bot:!!p.bot,host:id===this.UID,connected:p.connected!==false,ready:!!p.ready})).sort((a,z)=>a.seat-z.seat||String(a.name).localeCompare(z.name)||(a.id<z.id?-1:1))}
   async addBot(){
@@ -616,6 +631,7 @@ class Host{
   async backToLobby(){
     const b=this.b,c=this.code;this.unhooks();
     await b.update(R(c,'meta'),{status:'lobby'});
+    if(this.exHost&&(this.pl[this.exHost]||{}).connected===false){await b.remove(R(c,'players/'+this.exHost));delete this.pl[this.exHost];this.exHost=null}
     await Promise.all(Object.keys(this.pl||{}).filter(id=>id!==this.UID&&!(this.pl[id]||{}).bot).map(id=>b.update(R(c,'players/'+id),{ready:false}).catch(()=>{})));
     await Promise.all(['inbox','ask','hands','pub','save'].map(k=>b.remove(R(c,k))));
     this.unsubs=this.unsubs.filter(u=>{return true});
@@ -658,7 +674,28 @@ async function resume({backend,code}){
   else{G.phase='bot';root.render();root.botTurn(cur)}
   h.schedule(true);return h;
 }
-root.NetHost={open,resume};
+/* meta/host already names this device: turn the old host into an ordinary player, then resume */
+async function takeover({backend,code}){
+  const UID=await backend.init(),meta=await backend.get(R(code,'meta'));
+  if(!meta||meta.host!==UID)throw err('NOTHOST');
+  const pl=(await backend.get(R(code,'players')))||{},old=Object.keys(pl).find(id=>id!==UID&&pl[id].host),mySeat=(pl[UID]||{}).seat;
+  if(old){if(meta.status==='lobby')await backend.remove(R(code,'players/'+old));else await backend.update(R(code,'players/'+old),{host:false,connected:false,seat:mySeat==null?99:mySeat})}
+  const sv=await backend.get(R(code,'save'));
+  if(sv){const t=NC.thaw(sv),G=t.G,n=G.players.length,k=G.players.findIndex(p=>p.id===UID);
+    if(k>0){
+      /* the host is always players[0]: turn the list until this player is first, keeping the turn order */
+      G.players=G.players.slice(k).concat(G.players.slice(0,k));G.cur=(G.cur-k+n)%n;
+      G.players.forEach(p=>{p.human=p.id===UID;p.remote=p.id!==UID&&!p.bot});
+      if(G.phase==='remote')G.phase=G.rphase||'draw';
+      G.rphase=G.phase;
+      await backend.set(R(code,'save'),NC.freeze(G,t.uid));
+    }}
+  const h=await resume({backend,code});h.exHost=old;
+  const name=((await backend.get(R(code,'players/'+UID)))||{}).name||'Another player';
+  h.notice={n:Date.now(),t:'👑 '+name+' is the host now.'};if(!h.inLobby)h.schedule(true);
+  return h;
+}
+root.NetHost={open,resume,takeover};
 })(typeof window!=='undefined'?window:globalThis);
 
 </script>
@@ -727,7 +764,7 @@ function reconnectScreen(){
   const code=NC.cleanCode($('#oc4').value);if(code.length<4)return note(MSG.NOROOM||'Enter the 4-digit room code.');
   $('#oj').disabled=true;
   try{
-   if(rh&&code===rh){await resumeHost(code);return}
+   if(rh&&code===rh){try{await resumeHost(code);return}catch(e){if(!e||e.code!=='NOTHOST')throw e;store.del('cs-host')}}
    {const bk=backend(),me=await bk.init(),mt=await bk.get('rooms/'+code+'/meta');if(mt&&mt.host===me){await resumeHost(code);return}}
    const name=(sg&&sg.name)||myName();
    S.guest=await root.NetGuest.join({backend:backend(),code,name});store.set('cs-guest',JSON.stringify({code:S.guest.code,name}));wireGuest();UI='lobby';lobby()}
@@ -783,12 +820,32 @@ async function resumeHost(code){
  if(S.host.inLobby){UI='lobby';lobby()}else UI='game';
 }
 function wireHost(){
- const h=S.host;h.on.lobby=()=>{if(UI==='lobby')lobby()};
+ const h=S.host;
+  h.on.replaced=async()=>{
+    h.on.replaced=null;h.timers.forEach(clearInterval);h.timers=[];h.unsubs.forEach(u=>u());h.unsubs=[];h.unhooks();root.NET.setG(null);
+    S.host=null;store.del('cs-host');
+    try{const nm=myName()||'Player';S.guest=await root.NetGuest.join({backend:backend(),code:h.code,name:nm});store.set('cs-guest',JSON.stringify({code:h.code,name:nm}));wireGuest();
+      const st=await backend().get('rooms/'+h.code+'/meta/status');if(st==='playing'&&root.NET.getG()){const o=$('#ov');o.style.display='none';o.innerHTML='';UI='game'}else if(st==='playing')UI='game';else{UI='lobby';lobby()}
+      try{root.toast&&root.toast('👑 Another player is the host now. You are still in the room.',6000)}catch(e){}}
+    catch(e){menu();note(err(e))}
+  };
+ h.on.lobby=()=>{if(UI==='lobby')lobby()};
  h.on.again=async()=>{if(UI==='over'){await h.backToLobby();UI='lobby';lobby()}};
  h.on.win=p=>{UI='over';endScreen(p.name,true,p.coffees);return true};
 }
 function wireGuest(){
  const g=S.guest;
+  g.on.promote=async()=>{
+    g.teardown();g.leaveGame();S.guest=null;store.del('cs-guest');store.set('cs-host',g.code);
+    try{
+      S.host=await root.NetHost.takeover({backend:backend(),code:g.code});wireHost();
+      const G=root.NET.getG();
+      if(S.host.inLobby){UI='lobby';lobby()}
+      else if(G&&G.over){UI='over';const w=G.players.find(p=>p.coffees.length>=G.target)||G.players.find(p=>p.id===G.winner);endScreen(w?w.name:'Nobody',true,w?w.coffees:[])}
+      else UI='game';
+      try{root.toast&&root.toast('👑 The host left, so you are the host now.',6000)}catch(e){}
+    }catch(e){menu();note(err(e))}
+  };
  g.on.lobby=()=>{if(UI!=='game'||(g.meta&&g.meta.status==='lobby')){UI='lobby';lobby()}};
  g.on.game=()=>{UI='game'};
  g.on.over=w=>{UI='over';endScreen(w?w.name:'Nobody',false,w?w.coffees:[])};

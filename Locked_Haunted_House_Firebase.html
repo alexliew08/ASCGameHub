@@ -26995,6 +26995,48 @@ html,body{margin:0;height:100%;overflow:hidden;background:#07080c;color:var(--bo
       }
     }
   }, 1e3);
+  /* ---------- host takeover ---------- */
+  var HOST_MS = window.__HOSTGONE || 3e4, upSince = Date.now(), lastTick = Date.now(), hostWas = null, claiming = false, sat = [];
+  async function claimHost(old) {
+    const me = mySeatIdx(), lobby = !(NET.room && NET.room.state === "playing");
+    claiming = true;
+    try {
+      const d = (await RDOC().get()).data();
+      if (!d || d.host !== NET.host) return;
+      await RDOC().update({ host: NET.me });
+      await SDOC(me).update({ host: true, ready: true });
+      if (old) await SDOC(old.i).update(lobby ? { host: false, ready: false, owner: "", name: "" } : { host: false });
+    } catch (e) {
+    } finally {
+      claiming = false;
+    }
+  }
+  setInterval(() => {
+    const now = Date.now();
+    if (now - lastTick > 5e3) upSince = now; /* this device was asleep: look again before deciding anything */
+    lastTick = now;
+    if (!NET.on || !NET.room || !NET.code) {
+      hostWas = null;
+      return;
+    }
+    /* a newly taken seat must not inherit the last check-in of whoever sat there before */
+    (NET.seats || []).forEach((s, i) => {
+      const o = s && s.owner || "";
+      if (o && sat[i] !== o) PRES.set(i, { hb: (PRES.get(i) || {}).hb, seen: now });
+      sat[i] = o;
+    });
+    const seats = (NET.seats || []).filter((s) => s && !s.removed && !s.cpu && s.owner);
+    if (hostWas && hostWas !== NET.host) {
+      const s = seats.find((x) => x.owner === NET.host);
+      toast(NET.host === NET.me ? "\u{1F451} The host left, so you are the host now." : "\u{1F451} " + (s && s.name || "Another player") + " is the host now.", 7e3);
+    }
+    hostWas = NET.host;
+    if (claiming || NET.host === NET.me || mySeatIdx() < 0 || now - upSince < HOST_MS || !meHealthy()) return;
+    const old = seats.find((s) => s.owner === NET.host);
+    if (old && seenAgo(old.i) < HOST_MS) return;
+    const heir = seats.find((s) => s !== old && (s.owner === NET.me || seenAgo(s.i) < DISC_MS));
+    if (heir && heir.owner === NET.me) claimHost(old);
+  }, 1e3);
   function fbAdapter(base) {
     base = String(base).replace(/\/+$/, "");
     const key = (p) => p.replace(/\//g, "~");

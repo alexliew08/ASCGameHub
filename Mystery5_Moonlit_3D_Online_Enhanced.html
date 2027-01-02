@@ -5349,7 +5349,7 @@ Object.assign(NET,{
   NET.lobby=lobbyData();bcast(NET.lobby);renderLobbyRoom();
  },
  close(){
-  if(NET.role==='host'){bcast({k:'end'});try{ls.set('hostsave','');}catch(e){}}
+  if(NET.role==='host'){bcast({k:'end'});try{ls.set('hostsave','');}catch(e){}dropSave(NET.code);}
   NET.role='off';NET.phase='lobby';NET.seats=[];NET.lobby=null;NET.snap={};
   const p=NET.peer;NET.peer=null;NET.conn=null;if(p)setTimeout(()=>{try{p.destroy()}catch(e){}},200);
   document.body.classList.remove('botturn','net');$('#overlay').classList.remove('spect','spectx');
@@ -5506,7 +5506,7 @@ function openPeer(id,force){
   const opt=Object.assign({debug:0,config:{iceServers:CFG.ice}},CFG.peer);if(force)opt.force=true;
   let p;try{const PC=CFG.relay?RelayPeer:CFG.firebase?FbPeer:Peer;p=id?new PC(id,opt):new PC(opt);}catch(e){rej({type:'init'});return;}
   const to=setTimeout(()=>{try{p.destroy()}catch(e){}rej({type:'timeout'});},15000);
-  p.on('open',()=>{clearTimeout(to);NET.peer=p;res(p);});
+  p.on('open',()=>{clearTimeout(to);if(!id&&NET.role==='host'){p.destroy();rej({type:'init'});return;}NET.peer=p;res(p);});
   p.on('error',e=>{clearTimeout(to);if(NET.peer===p){peerError(e);}else{try{p.destroy()}catch(_){}rej(e);}});
  });
 }
@@ -5544,7 +5544,7 @@ async function hostCreate(){
  const p=NET.peer;
  p.on('connection',c=>{c.on('data',m=>hostData(c,m));c.on('close',()=>connClosed(c));c.on('error',()=>connClosed(c));});
  p.on('disconnected',()=>{if(NET.peer===p){try{p.reconnect()}catch(e){}}});
- setMsg('');NET.lobby=lobbyData();renderLobbyRoom();
+ setMsg('');freshRoom(NET.code);NET.lobby=lobbyData();renderLobbyRoom();
 }
 
 /* ============ HOST: save + resume (host can reconnect until they leave on purpose) ============ */
@@ -5560,11 +5560,82 @@ function saveHost(){
   const hs={v:1,t:Date.now(),code:NET.code,phase:NET.phase,setup:{n:setup.n,names:setup.names.slice(),colors:setup.colors.slice(),bots:setup.bots.slice()},
    seats:NET.seats.map(s=>({kind:s.kind,cid:s.cid||null,name:s.name||'',named:!!s.named})),chat:(NET.chatLog||[]).slice(-60)};
   if(NET.phase==='game'&&G&&G.started&&!G.over&&G.players&&G.players.length)hs.G=serG();
-  ls.set('hostsave',JSON.stringify(hs));
+  ls.set('hostsave',JSON.stringify(hs));pushSave(hs);
  }catch(e){}
 }
 setInterval(saveHost,1500);
 window.addEventListener('pagehide',saveHost);
+/* ---- host takeover ---- */
+const HOSTGONE=window.__HOSTGONE||30000,STEP=8000;
+const saveUrl=code=>CFG.firebase+'/m5/save/'+code+'.json';
+const shared=()=>!!CFG.firebase&&!CFG.relay;
+/* the save travels as one string: the database drops empty lists and objects, which the game needs back */
+const readSave=async code=>{try{const r=await fetch(saveUrl(code));if(!r.ok)return undefined;const v=await r.json();return v&&v.j?Object.assign(JSON.parse(v.j),{t:v.t,ep:v.ep,hcid:v.hcid}):null;}catch(e){return undefined;}};
+const dropSave=code=>{if(shared()&&code)fetch(saveUrl(code),{method:'DELETE'}).catch(()=>{});};
+let EP=0,lastSent='',sentAt=0,pushing=false;
+/* a reused code may hold an old save: nothing is written or compared until it is gone */
+async function freshRoom(code){EP=0;if(!shared())return;pushing=true;try{await fetch(saveUrl(code),{method:'DELETE'});}catch(e){}finally{pushing=false;}}
+async function pushSave(hs){
+ if(!shared()||pushing)return;
+ const out=Object.assign({},hs,{t:0,hcid:CID,ep:EP,seats:hs.seats.map((s,i)=>Object.assign({on:!!(NET.seats[i]&&NET.seats[i].conn)},s))}),body=JSON.stringify(out);
+ if(body===lastSent&&Date.now()-sentAt<4000)return;
+ pushing=true;
+ try{
+  const cur=await readSave(hs.code);
+  if(cur===undefined||NET.role!=='host'||NET.code!==hs.code)return;
+  if(cur&&cur.ep>EP){demote(hs.code);return;}
+  const r=await fetch(saveUrl(hs.code),{method:'PUT',body:JSON.stringify({t:Date.now(),ep:EP,hcid:CID,j:body})});
+  if(r.ok){lastSent=body;sentAt=Date.now();}
+ }catch(e){}finally{pushing=false;}
+}
+/* this device was host but someone else has taken over: drop quietly and come back as a player */
+function demote(code){
+ const p=NET.peer;NET.peer=null;NET.role='off';NET.seats=[];GEN++;
+ if(p){p._conns&&p._conns.clear();p.id=null;p._claim=null;try{p.destroy()}catch(e){}}
+ ls.set('hostsave','');
+ document.body.classList.remove('botturn','net');$('#app').hidden=true;$('#win').classList.remove('open');$('#winBack').style.display='none';M5_3D.endParty&&M5_3D.endParty();closeModal(true);closeSheet();G=null;
+ showLobbyHome(code);toast('Another player is hosting now. Rejoining…',1);guestJoin(true);
+}
+async function takeover(sv){
+ const k=sv.seats.findIndex((s,i)=>i>0&&s.cid===CID);if(k<0)return;
+ const inGame=!!(sv.G&&sv.phase==='game'),n=sv.setup.n,old={kind:'guest',cid:sv.hcid,name:sv.setup.names[0],named:true};
+ if(inGame){
+  /* the host is always seat 0, so turn every seat list until this player is first: the turn order stays the same */
+  const rot=a=>a.slice(0,n).map((_,i)=>a[(i+k)%n]).concat(a.slice(n));
+  sv.seats[0]=old;sv.seats=rot(sv.seats);for(const key of['names','colors','bots'])sv.setup[key]=rot(sv.setup[key]);
+  sv.G.players=rot(sv.G.players);sv.G.cur=(sv.G.cur-k+n)%n;(sv.chat||[]).forEach(m=>{if(m.s<n)m.s=(m.s-k+n)%n;});
+ }else{
+  const c=sv.setup.colors;[c[0],c[k]]=[c[k],c[0]];sv.setup.names[0]=sv.setup.names[k]=sv.seats[k].name||sv.setup.names[k];
+  sv.seats[0]=sv.seats[k];sv.seats[k]={kind:'open'};sv.phase='lobby';sv.G=null;
+ }
+ const p=NET.peer;NET.peer=null;NET.conn=null;NET.role='off';NET.seat=-1;if(p)try{p.destroy()}catch(e){}
+ ss.set('room','');EP=(sv.ep||0)+1;
+ await hostResume(sv);
+ if(NET.role==='host'){saveHost();toast('👑 The host left, so you are the host now.',1);}
+ else{NET.role='guest';NET.seat=k;hostLost(null);}
+}
+let beat=null,beatAt=0,checking=false;
+setInterval(async()=>{
+ if(!shared()||checking||NET.role!=='guest'||!(NET.seat>=0)||NET.leaving||(NET.conn&&Date.now()-NET.lastMsg<10000)){beat=null;return;}
+ checking=true;
+ try{
+  const code=NET.code,sv=await readSave(code);
+  if(!sv||NET.role!=='guest'||NET.code!==code){beat=null;return;}
+  if(sv.t!==beat){beat=sv.t;beatAt=Date.now();return;}
+  const g=sv.seats.filter((s,i)=>i>0&&s.kind==='guest'),rank=g.filter(s=>s.on).concat(g.filter(s=>!s.on)).findIndex(s=>s.cid===CID);
+  if(rank>=0&&Date.now()-beatAt>=HOSTGONE+rank*STEP){beat=null;await takeover(sv);}
+ }finally{checking=false;}
+},3000);
+/* Reconnect pressed by a former host */
+async function reclaim(code,L){
+ if(L.cid){CID=L.cid;ss.set('cid',L.cid);}
+ if(!$('#lbName').value&&L.name)$('#lbName').value=L.name;
+ const r=shared()?await readSave(code):null;
+ if(r&&r.hcid!==CID){$('#lbCode').value=code;guestJoin(true);return;}
+ const sv=loadHostSave(code);
+ if(sv){EP=(r&&r.ep)||0;hostResume(sv);return;}
+ setMsg('This room was closed (the host left it), so it cannot be resumed.',true);
+}
 const loadHostSave=code=>{try{const h=JSON.parse(ls.get('hostsave')||'null');if(h&&h.v===1&&h.code===code&&Date.now()-h.t<24*3600*1000)return h;}catch(e){}return null;};
 async function hostResume(sv){
  setMsg('Resuming your room…');$('#lbReconn').disabled=true;$('#lbCreate').disabled=true;$('#lbJoin').disabled=true;
@@ -5894,7 +5965,7 @@ const lastRoom=()=>{try{return JSON.parse(ls.get('last')||'null')||null;}catch(e
   if(code.length!==4){setMsg('Room codes have 4 numbers.',true);return;}
   const L=lastRoom();
   if(L&&L.code===code){
-   if(L.role==='host'){const sv=loadHostSave(code);if(sv){if(!$('#lbName').value&&L.name)$('#lbName').value=L.name;hostResume(sv);return;}setMsg('This room was closed (the host left it), so it cannot be resumed.',true);return;}
+   if(L.role==='host'){reclaim(code,L);return;}
    if(L.cid){CID=L.cid;ss.set('cid',L.cid);}
    if(!$('#lbName').value&&L.name)$('#lbName').value=L.name;
   }
